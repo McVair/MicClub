@@ -17,7 +17,7 @@ import {
   ArrowLeft, Download, Plus, Tv, Lock, Shield, 
   Check, Sparkles, FileText, Users, Award, 
   Trash2, Edit, FileSpreadsheet, X, Link as LinkIcon, 
-  QrCode, Copy, Flame, Image, RefreshCw, Zap
+  QrCode, Copy, Flame, Image, RefreshCw, Zap, Calendar
 } from 'lucide-react';
 
 const PROGRAM_MODULES_LIST: { key: keyof ProgramModulesConfig; label: string }[] = [
@@ -46,7 +46,7 @@ export function AdminPage({
 }) {
   const [authed, setAuthed] = useState(false);
   const [passInput, setPassInput] = useState('');
-  const [adminTab, setAdminTab] = useState<'director' | 'participants' | 'program' | 'special_votes' | 'links' | 'settings'>('director');
+  const [adminTab, setAdminTab] = useState<'director' | 'events' | 'participants' | 'program' | 'special_votes' | 'links' | 'settings'>('director');
   
   const [events, setEvents] = useState<Record<string, EventEntity>>({});
   const [participants, setParticipants] = useState<Record<string, Participant>>({});
@@ -60,6 +60,18 @@ export function AdminPage({
   // Formulario nuevo evento
   const [newEventName, setNewEventName] = useState('');
   const [newEventDate, setNewEventDate] = useState('');
+  const [newEventTime, setNewEventTime] = useState('21:00');
+  const [newEventVenue, setNewEventVenue] = useState('Stanley Bar');
+  const [newEventCapacity, setNewEventCapacity] = useState(80);
+  const [newEventFreeCap, setNewEventFreeCap] = useState(20);
+
+  // Edición del evento seleccionado
+  const [editEventName, setEditEventName] = useState('');
+  const [editEventDate, setEditEventDate] = useState('');
+  const [editEventTime, setEditEventTime] = useState('21:00');
+  const [editEventVenue, setEditEventVenue] = useState('Stanley Bar');
+  const [editEventCapacity, setEditEventCapacity] = useState(80);
+  const [editEventFreeCap, setEditEventFreeCap] = useState(20);
 
   // Formulario nueva votación especial
   const [newVoteTitle, setNewVoteTitle] = useState('');
@@ -111,6 +123,96 @@ export function AdminPage({
   }, [activeEventId]);
 
   const currentEvent = events[activeEventId] || Object.values(events)[0];
+
+  useEffect(() => {
+    if (currentEvent) {
+      setEditEventName(currentEvent.name || '');
+      setEditEventDate(currentEvent.date || '');
+      setEditEventTime(currentEvent.time || '21:00');
+      setEditEventVenue(currentEvent.venue || 'Stanley Bar');
+      setEditEventCapacity(currentEvent.capacity || 80);
+      setEditEventFreeCap(currentEvent.freeKaraokeCap || 20);
+    }
+  }, [activeEventId, currentEvent]);
+
+  const handleCreateEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEventName.trim() || !newEventDate.trim()) {
+      alert('Por favor completá el Nombre y la Fecha del evento.');
+      return;
+    }
+
+    const existingIds = Object.keys(events);
+    let nextId = 'event2';
+    if (!existingIds.includes('event2')) {
+      nextId = 'event2';
+    } else {
+      let counter = 3;
+      while (existingIds.includes(`event${counter}`)) {
+        counter++;
+      }
+      nextId = `event${counter}`;
+    }
+
+    const createdEvent: EventEntity = {
+      id: nextId,
+      name: newEventName.trim(),
+      date: newEventDate.trim(),
+      time: newEventTime.trim() || '21:00',
+      venue: newEventVenue.trim() || 'Stanley Bar',
+      capacity: Number(newEventCapacity) || 80,
+      freeKaraokeCap: Number(newEventFreeCap) || 20,
+      status: 'live',
+      votingOpen: false,
+      bonusActive: false,
+      showRunning: false,
+      programModules: DEFAULT_PROGRAM_MODULES,
+      activeModules: {
+        contestants: true,
+        freeKaraoke: true,
+        officialVoting: true,
+        specialVotes: false,
+        jury: true,
+      },
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    try {
+      await EventService.saveEvent(createdEvent);
+      onSelectEvent(nextId);
+      setNewEventName('');
+      setNewEventDate('');
+      alert(`🎉 ¡Evento "${createdEvent.name}" creado con éxito con ID ${nextId}! Ahora está seleccionado para administrar.`);
+    } catch (err) {
+      console.error(err);
+      alert('Error creando el evento.');
+    }
+  };
+
+  const handleUpdateCurrentEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentEvent) return;
+
+    const updated: EventEntity = {
+      ...currentEvent,
+      name: editEventName.trim(),
+      date: editEventDate.trim(),
+      time: editEventTime.trim() || '21:00',
+      venue: editEventVenue.trim() || 'Stanley Bar',
+      capacity: Number(editEventCapacity) || 80,
+      freeKaraokeCap: Number(editEventFreeCap) || 20,
+      updatedAt: Date.now()
+    };
+
+    try {
+      await EventService.saveEvent(updated);
+      alert('✅ ¡Datos del evento actualizados con éxito en Firebase!');
+    } catch (err) {
+      console.error(err);
+      alert('Error actualizando el evento.');
+    }
+  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,24 +487,47 @@ export function AdminPage({
 
       {/* Selector de Evento */}
       <Card className="mb-6 bg-micclub-card2">
-        <label className="text-xs font-bold text-micclub-gold uppercase tracking-wider block mb-1">
-          Evento en Administración:
-        </label>
-        <select
-          value={activeEventId}
-          onChange={e => onSelectEvent(e.target.value)}
-          className="w-full bg-micclub-card border border-micclub-border rounded-lg px-3 py-2 text-sm text-micclub-text"
-        >
-          {Object.values(events).map(ev => (
-            <option key={ev.id} value={ev.id}>{ev.name} ({ev.date})</option>
-          ))}
-        </select>
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-xs font-bold text-micclub-gold uppercase tracking-wider block">
+            Evento en Administración:
+          </label>
+          <button
+            type="button"
+            onClick={() => setAdminTab('events')}
+            className="text-xs text-micclub-gold hover:underline font-bold flex items-center gap-1 cursor-pointer"
+          >
+            <Calendar className="w-3.5 h-3.5" /> + Gestionar / Crear Eventos
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={activeEventId}
+            onChange={e => onSelectEvent(e.target.value)}
+            className="flex-1 min-w-[240px] bg-micclub-card border border-micclub-border rounded-lg px-3 py-2 text-sm text-micclub-text"
+          >
+            {Object.values(events).map(ev => (
+              <option key={ev.id} value={ev.id}>
+                {ev.name} ({ev.date}) — ID: {ev.id}
+              </option>
+            ))}
+          </select>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => setAdminTab('events')}
+            className="whitespace-nowrap flex items-center gap-1.5 shadow-glow-gold"
+          >
+            <Plus className="w-3.5 h-3.5" /> Crear Nuevo Evento
+          </Button>
+        </div>
       </Card>
 
       {/* Pestañas de Admin */}
       <div className="flex gap-2 overflow-x-auto pb-2 mb-6 border-b border-micclub-border/40">
         {[
           { id: 'director', label: '📺 Emisión Pantalla Bar' },
+          { id: 'events', label: `📅 Eventos & Fechas (${Object.keys(events).length})` },
           { id: 'participants', label: `🎤 Participantes (${partList.length})` },
           { id: 'program', label: '📜 Módulos del Programa' },
           { id: 'special_votes', label: '✨ Votaciones Especiales' },
@@ -715,6 +840,184 @@ export function AdminPage({
               <span className="text-xs text-micclub-text-muted">canciones máximas permitidas</span>
             </div>
           </Card>
+        </div>
+      )}
+
+      {/* TAB: GESTIÓN DE EVENTOS */}
+      {adminTab === 'events' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Formulario Crear Nuevo Evento */}
+          <Card className="border-micclub-gold/40">
+            <h2 className="font-display text-lg text-micclub-gold mb-2 flex items-center gap-2">
+              <Calendar className="w-5 h-5" /> CREAR NUEVO EVENTO / FECHA
+            </h2>
+            <p className="text-xs text-micclub-text-muted mb-4">
+              Configurá una nueva fecha de certamen. Se guardará en Firebase y convivirá en simultáneo con las demás fechas.
+            </p>
+
+            <form onSubmit={handleCreateEvent} className="flex flex-col gap-3">
+              <Input
+                label="Nombre de la Fecha / Temática"
+                placeholder="Ej: Noche Retro · Años 80 y 90"
+                value={newEventName}
+                onChange={e => setNewEventName(e.target.value)}
+                required
+              />
+
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Fecha (Día/Mes/Año)"
+                  placeholder="Ej: 16/10/2026"
+                  value={newEventDate}
+                  onChange={e => setNewEventDate(e.target.value)}
+                  required
+                />
+                <Input
+                  label="Horario"
+                  placeholder="Ej: 21:00 hs"
+                  value={newEventTime}
+                  onChange={e => setNewEventTime(e.target.value)}
+                />
+              </div>
+
+              <Input
+                label="Lugar / Venue"
+                placeholder="Ej: Stanley Bar"
+                value={newEventVenue}
+                onChange={e => setNewEventVenue(e.target.value)}
+              />
+
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Capacidad del Salón"
+                  type="number"
+                  min="10"
+                  max="500"
+                  value={newEventCapacity}
+                  onChange={e => setNewEventCapacity(Number(e.target.value))}
+                />
+                <Input
+                  label="Cupo Karaoke Libre"
+                  type="number"
+                  min="5"
+                  max="50"
+                  value={newEventFreeCap}
+                  onChange={e => setNewEventFreeCap(Number(e.target.value))}
+                />
+              </div>
+
+              <Button type="submit" variant="primary" className="w-full mt-2 shadow-glow-gold">
+                + CREAR Y ACTIVAR EVENTO
+              </Button>
+            </form>
+          </Card>
+
+          {/* Formulario Editar Evento Seleccionado + Lista de Eventos */}
+          <div className="flex flex-col gap-6">
+            <Card className="border-micclub-purple/40">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="font-display text-lg text-micclub-purple-light flex items-center gap-2">
+                  <Edit className="w-5 h-5" /> EDITAR EVENTO ACTIVO
+                </h2>
+                <Badge variant="purple">{activeEventId}</Badge>
+              </div>
+              <p className="text-xs text-micclub-text-muted mb-4">
+                Modificá los parámetros en caliente del evento actualmente seleccionado.
+              </p>
+
+              <form onSubmit={handleUpdateCurrentEvent} className="flex flex-col gap-3">
+                <Input
+                  label="Nombre del Evento"
+                  value={editEventName}
+                  onChange={e => setEditEventName(e.target.value)}
+                  required
+                />
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="Fecha"
+                    value={editEventDate}
+                    onChange={e => setEditEventDate(e.target.value)}
+                    required
+                  />
+                  <Input
+                    label="Horario"
+                    value={editEventTime}
+                    onChange={e => setEditEventTime(e.target.value)}
+                  />
+                </div>
+
+                <Input
+                  label="Lugar / Venue"
+                  value={editEventVenue}
+                  onChange={e => setEditEventVenue(e.target.value)}
+                />
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="Capacidad del Salón"
+                    type="number"
+                    value={editEventCapacity}
+                    onChange={e => setEditEventCapacity(Number(e.target.value))}
+                  />
+                  <Input
+                    label="Cupo Karaoke Libre"
+                    type="number"
+                    value={editEventFreeCap}
+                    onChange={e => setEditEventFreeCap(Number(e.target.value))}
+                  />
+                </div>
+
+                <Button type="submit" variant="secondary" className="w-full mt-2">
+                  GUARDAR CAMBIOS DEL EVENTO
+                </Button>
+              </form>
+            </Card>
+
+            {/* Lista de Todos los Eventos */}
+            <Card>
+              <h3 className="font-display text-sm text-micclub-gold mb-3 flex items-center gap-1.5">
+                <Calendar className="w-4 h-4" /> TODOS LOS EVENTOS EN BASE DE DATOS ({Object.keys(events).length})
+              </h3>
+              <div className="flex flex-col gap-2 max-h-60 overflow-y-auto">
+                {Object.values(events).map(ev => {
+                  const isCurrent = ev.id === activeEventId;
+                  return (
+                    <div
+                      key={ev.id}
+                      className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+                        isCurrent
+                          ? 'bg-micclub-gold/15 border-micclub-gold shadow-glow-gold'
+                          : 'bg-micclub-card2 border-micclub-border'
+                      }`}
+                    >
+                      <div>
+                        <div className="font-bold text-xs text-white">{ev.name}</div>
+                        <div className="text-[10px] text-micclub-text-muted">
+                          {ev.date} · {ev.venue || 'Stanley Bar'} · ID: <span className="font-mono text-micclub-gold">{ev.id}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {isCurrent ? (
+                          <Badge variant="gold">ACTIVO</Badge>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onSelectEvent(ev.id)}
+                            className="text-[11px] py-1 px-2.5"
+                          >
+                            Seleccionar
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          </div>
         </div>
       )}
 
