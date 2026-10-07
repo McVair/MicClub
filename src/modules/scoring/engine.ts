@@ -12,7 +12,7 @@ export interface ScoreBreakdown {
   totalScore: number;
 }
 
-export function calcBaseScore(p: Participant): number {
+export function calcBaseScore(p: Participant, bonusActive: boolean = false): number {
   if (!p.attended && !p.songConfirmed && p.people === 0 && p.extraPts === 0 && !hasAnyPrize(p)) {
     return 0;
   }
@@ -21,6 +21,7 @@ export function calcBaseScore(p: Participant): number {
   pts += (p.people || 0); // 1 pt por cada persona de mesa/hinchada
   if (p.songConfirmed) pts += 3; // Canción elegida
   pts += (p.extraPts || 0); // Extra manual admin
+  if (bonusActive) pts += 5; // Bonus general de la fecha
 
   if (p.prizes?.bestSong) pts += 10;
   if (p.prizes?.bestPerf) pts += 10;
@@ -69,7 +70,7 @@ export function calculatePodiumRanks<T extends { id: string }>(
   return results;
 }
 
-export function computeEventScores(participants: Participant[]): Record<string, ScoreBreakdown> {
+export function computeEventScores(participants: Participant[], bonusActive: boolean = false): Record<string, ScoreBreakdown> {
   const pubSongPodium = calculatePodiumRanks(participants, p => p.votes?.song || 0);
   const pubPerfPodium = calculatePodiumRanks(participants, p => p.votes?.perf || 0);
   const jurySongPodium = calculatePodiumRanks(participants, p => getJuryTotal(p, 'song'));
@@ -82,7 +83,7 @@ export function computeEventScores(participants: Participant[]): Record<string, 
     result[p.id] = {
       participantId: p.id,
       name: p.name,
-      baseScore: calcBaseScore(p),
+      baseScore: calcBaseScore(p, bonusActive),
       podiumPubSongPts: 0,
       podiumPubPerfPts: 0,
       podiumJurySongPts: 0,

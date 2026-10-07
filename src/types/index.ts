@@ -71,7 +71,10 @@ export interface EventEntity {
   freeKaraokeCap?: number;
   status: EventStatus;
   adminPassword?: string;
+  votingOpen?: boolean;
   bonusActive?: boolean;
+  showRunning?: boolean;
+  nextEventFlyer?: string;
   programModules?: ProgramModulesConfig;
   activeModules: {
     contestants: boolean;
@@ -98,7 +101,7 @@ export interface Participant {
   songConfirmed: boolean;
   attended: boolean;
   extraPts: number;
-  micclubPts?: number; // Puntos históricos acumulados
+  micclubPts?: number;
   referrerEmail?: string;
   prizes?: {
     bestSong?: boolean;
@@ -164,6 +167,9 @@ export type BarScreenMode =
   | 'ranking'
   | 'qr_voting'
   | 'guests'
+  | 'participants'
+  | 'free'
+  | 'blank'
   | 'screensaver'
   | 'reveal_category';
 

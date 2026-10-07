@@ -5,7 +5,8 @@ import {
   set, 
   onValue, 
   update,
-  remove
+  remove,
+  get
 } from 'firebase/database';
 import { 
   EventEntity, 
@@ -35,15 +36,20 @@ const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 
 // ============================================================================
-// COMPREHENSIVE REALTIME DATA LAYER (Lectura y Escritura Real de Firebase)
+// COMPLETE REALTIME DATA LAYER (Lectura y Escritura Real de Firebase)
 // ============================================================================
 
 export const EventService = {
   // Escuchar eventos
   onEventsChange: (callback: (events: Record<string, EventEntity>) => void) => {
-    return onValue(ref(db, 'settings/events'), (snapSettings) => {
-      const legacyEvents = snapSettings.val() || {};
-      
+    return onValue(ref(db, 'settings'), (snapSettings) => {
+      const s = snapSettings.val() || {};
+      const legacyEvents = s.events || {};
+      const globalVotingOpen = s.votingOpen !== undefined ? !!s.votingOpen : true;
+      const globalBonusActive = !!s.bonus;
+      const globalShowRunning = !!s.showRunning;
+      const globalFlyer = s.nextEventImage || '';
+
       onValue(ref(db, 'events'), (snapV2) => {
         const v2Events = snapV2.val() || {};
         const merged: Record<string, EventEntity> = {};
@@ -59,8 +65,11 @@ export const EventService = {
             freeKaraokeCap: ev.freeKaraokeCap || 20,
             status: 'live',
             adminPassword: '3984',
-            bonusActive: !!ev.bonusActive,
-            programModules: ev.programModules || DEFAULT_PROGRAM_MODULES,
+            votingOpen: ev.votingOpen !== undefined ? !!ev.votingOpen : globalVotingOpen,
+            bonusActive: ev.bonusActive !== undefined ? !!ev.bonusActive : globalBonusActive,
+            showRunning: ev.showRunning !== undefined ? !!ev.showRunning : globalShowRunning,
+            nextEventFlyer: ev.nextEventFlyer || globalFlyer,
+            programModules: ev.programModules || s.programModules || DEFAULT_PROGRAM_MODULES,
             activeModules: {
               contestants: true,
               freeKaraoke: true,
@@ -82,7 +91,7 @@ export const EventService = {
     });
   },
 
-  // Guardar / Crear evento
+  // Guardar / Actualizar evento y switches
   saveEvent: async (event: EventEntity) => {
     await update(ref(db, `settings/events/${event.id}`), {
       id: event.id,
@@ -93,7 +102,19 @@ export const EventService = {
       capacity: event.capacity || 80,
       freeKaraokeCap: event.freeKaraokeCap || 20,
       startedAt: event.createdAt || Date.now(),
-      programModules: event.programModules || DEFAULT_PROGRAM_MODULES
+      programModules: event.programModules || DEFAULT_PROGRAM_MODULES,
+      votingOpen: !!event.votingOpen,
+      bonusActive: !!event.bonusActive,
+      showRunning: !!event.showRunning,
+      nextEventFlyer: event.nextEventFlyer || ''
+    });
+
+    // Actualizar switches globales en settings para retrocompatibilidad
+    await update(ref(db, 'settings'), {
+      votingOpen: !!event.votingOpen,
+      bonus: !!event.bonusActive,
+      showRunning: !!event.showRunning,
+      nextEventImage: event.nextEventFlyer || ''
     });
 
     await update(ref(db, `events/${event.id}`), {
@@ -198,7 +219,6 @@ export const EventService = {
     } catch (e) {}
   },
 
-  // Eliminar participante
   deleteParticipant: async (id: string) => {
     await remove(ref(db, `participants/${id}`));
   },
@@ -365,14 +385,28 @@ export const EventService = {
     await set(ref(db, `events/${voteDef.eventId}/specialVotes/${voteDef.id}`), voteDef);
   },
 
-  // Escuchar Historial de eventos pasados
+  // Enviar Voto Especial de un dispositivo (voterId)
+  castSpecialVote: async (eventId: string, voterId: string, selections: Record<string, string>) => {
+    await update(ref(db, `settings/primaveraVotes/${eventId}/${voterId}`), {
+      ...selections,
+      timestamp: Date.now()
+    });
+  },
+
+  // Escuchar Votos Especiales emitidos para conteo de resultados
+  onSpecialVotesCastChange: (eventId: string, callback: (votes: Record<string, any>) => void) => {
+    return onValue(ref(db, `settings/primaveraVotes/${eventId}`), (snap) => {
+      callback(snap.val() || {});
+    });
+  },
+
+  // Escuchar Historial
   onHistoryChange: (callback: (history: Record<string, HistoryItem>) => void) => {
     return onValue(ref(db, 'history'), (snap) => {
       callback(snap.val() || {});
     });
   },
 
-  // Cerrar evento y guardar snapshot histórico
   archiveEventSnapshot: async (eventId: string, eventInfo: any, participantsSnapshot: Record<string, any>) => {
     const timestamp = Date.now();
     const dateFormatted = new Date().toLocaleDateString('es-AR');
@@ -390,7 +424,6 @@ export const EventService = {
       participants: participantsSnapshot
     });
 
-    // Actualizar puntos de temporada de los participantes
     Object.entries(participantsSnapshot).forEach(async ([id, p]: [string, any]) => {
       const addedPts = p.eventMicclubPts || p.totalScore || 0;
       const currentPts = p.micclubPts || 0;
@@ -413,5 +446,43 @@ export const EventService = {
       activeEventId: eventId,
       updatedAt: Date.now()
     });
+  },
+
+  // ==========================================
+  // SIMULACIÓN & PRUEBAS (DEMO MODE)
+  // ==========================================
+  seedSimulationVotes: async (eventId: string) => {
+    const snap = await get(ref(db, 'participants'));
+    const parts = snap.val() || {};
+    const partIds = Object.keys(parts);
+    if (partIds.length === 0) return;
+
+    for (const id of partIds) {
+      const randomSongVotes = Math.floor(Math.random() * 8);
+      const randomPerfVotes = Math.floor(Math.random() * 8);
+      await update(ref(db, `participants/${id}/reservations/${eventId}`), {
+        voteSong: randomSongVotes,
+        votePerf: randomPerfVotes
+      });
+      await update(ref(db, `participants/${id}`), {
+        voteSong: randomSongVotes,
+        votePerf: randomPerfVotes
+      });
+    }
+  },
+
+  clearSimulationVotes: async (eventId: string) => {
+    const snap = await get(ref(db, 'participants'));
+    const parts = snap.val() || {};
+    for (const id of Object.keys(parts)) {
+      await update(ref(db, `participants/${id}/reservations/${eventId}`), {
+        voteSong: 0,
+        votePerf: 0
+      });
+      await update(ref(db, `participants/${id}`), {
+        voteSong: 0,
+        votePerf: 0
+      });
+    }
   }
 };

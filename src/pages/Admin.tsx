@@ -16,7 +16,8 @@ import { computeEventScores } from '@/modules/scoring/engine';
 import { 
   ArrowLeft, Download, Plus, Tv, Lock, Shield, 
   Check, Sparkles, FileText, Users, Award, 
-  Trash2, Edit, FileSpreadsheet, X 
+  Trash2, Edit, FileSpreadsheet, X, Link as LinkIcon, 
+  QrCode, Copy, Flame, Image, RefreshCw, Zap
 } from 'lucide-react';
 
 const PROGRAM_MODULES_LIST: { key: keyof ProgramModulesConfig; label: string }[] = [
@@ -45,7 +46,7 @@ export function AdminPage({
 }) {
   const [authed, setAuthed] = useState(false);
   const [passInput, setPassInput] = useState('');
-  const [adminTab, setAdminTab] = useState<'director' | 'program' | 'participants' | 'special_votes'>('director');
+  const [adminTab, setAdminTab] = useState<'director' | 'participants' | 'program' | 'special_votes' | 'links' | 'settings'>('director');
   
   const [events, setEvents] = useState<Record<string, EventEntity>>({});
   const [participants, setParticipants] = useState<Record<string, Participant>>({});
@@ -53,6 +54,7 @@ export function AdminPage({
   const [guests, setGuests] = useState<Record<string, GuestArtist>>({});
   const [sponsors, setSponsors] = useState<SponsorItem[]>([]);
   const [specialVotes, setSpecialVotes] = useState<Record<string, SpecialVoteDefinition>>({});
+  const [specialVotesCast, setSpecialVotesCast] = useState<Record<string, any>>({});
   const [programModules, setProgramModules] = useState<ProgramModulesConfig>(DEFAULT_PROGRAM_MODULES);
 
   // Formulario nuevo evento
@@ -72,8 +74,12 @@ export function AdminPage({
   const [newGuestName, setNewGuestName] = useState('');
   const [newGuestSong, setNewGuestSong] = useState('');
 
+  // Flyer input
+  const [flyerUrlInput, setFlyerUrlInput] = useState('');
+
   // Modal editar participante
   const [editingPart, setEditingPart] = useState<Participant | null>(null);
+  const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubEvents = EventService.onEventsChange(setEvents);
@@ -91,6 +97,7 @@ export function AdminPage({
     const unsubFree = EventService.onFreeKaraokeChange(activeEventId, setFreeKaraoke);
     const unsubGuests = EventService.onGuestsChange(activeEventId, setGuests);
     const unsubSpecials = EventService.onSpecialVotesChange(activeEventId, setSpecialVotes);
+    const unsubVotesCast = EventService.onSpecialVotesCastChange(activeEventId, setSpecialVotesCast);
     const unsubMods = EventService.onProgramModulesChange(activeEventId, setProgramModules);
 
     return () => {
@@ -98,9 +105,12 @@ export function AdminPage({
       unsubFree();
       unsubGuests();
       unsubSpecials();
+      unsubVotesCast();
       unsubMods();
     };
   }, [activeEventId]);
+
+  const currentEvent = events[activeEventId] || Object.values(events)[0];
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,10 +122,9 @@ export function AdminPage({
   };
 
   const handleDownloadPlaylist = () => {
-    const curEvent = events[activeEventId];
     downloadPlaylistFile({
-      eventName: curEvent?.name || 'Mic Club',
-      eventDate: curEvent?.date || 'Fecha 2026',
+      eventName: currentEvent?.name || 'Mic Club',
+      eventDate: currentEvent?.date || 'Fecha 2026',
       guests: Object.values(guests),
       contestants: Object.values(participants),
       freeKaraoke: Object.values(freeKaraoke)
@@ -123,10 +132,9 @@ export function AdminPage({
   };
 
   const handleExportCSV = () => {
-    const curEvent = events[activeEventId];
     const headers = ['Nombre', 'Email', 'WhatsApp', 'Cancion', 'Artista', 'Link Karaoke', 'Mesa / Hinchada', 'Puntos Fecha', 'Puntos Temporada'];
     const partList = Object.values(participants);
-    const scoresMap = computeEventScores(partList);
+    const scoresMap = computeEventScores(partList, !!currentEvent?.bonusActive);
 
     const rows = partList.map(p => [
       `"${p.name || ''}"`,
@@ -145,16 +153,15 @@ export function AdminPage({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `reservas-${(curEvent?.name || 'micclub').replace(/\\s+/g, '-').toLowerCase()}-${Date.now()}.csv`;
+    a.download = `reservas-${(currentEvent?.name || 'micclub').replace(/\\s+/g, '-').toLowerCase()}-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const handleEndShow = async () => {
     if (!confirm('¿Estás seguro de que deseas cerrar el show y archivar los resultados en el historial inmutable?')) return;
-    const curEvent = events[activeEventId];
     const partList = Object.values(participants);
-    const scoresMap = computeEventScores(partList);
+    const scoresMap = computeEventScores(partList, !!currentEvent?.bonusActive);
 
     const snapshotData: Record<string, any> = {};
     partList.forEach(p => {
@@ -169,8 +176,33 @@ export function AdminPage({
       };
     });
 
-    await EventService.archiveEventSnapshot(activeEventId, curEvent, snapshotData);
+    await EventService.archiveEventSnapshot(activeEventId, currentEvent, snapshotData);
     alert('¡Show cerrado y archivado en el Historial con éxito!');
+  };
+
+  // Master switches toggles
+  const handleToggleVotingOpen = async () => {
+    if (!currentEvent) return;
+    const newVal = !currentEvent.votingOpen;
+    await EventService.saveEvent({ ...currentEvent, votingOpen: newVal });
+  };
+
+  const handleToggleBonus = async () => {
+    if (!currentEvent) return;
+    const newVal = !currentEvent.bonusActive;
+    await EventService.saveEvent({ ...currentEvent, bonusActive: newVal });
+  };
+
+  const handleToggleShowRunning = async () => {
+    if (!currentEvent) return;
+    const newVal = !currentEvent.showRunning;
+    await EventService.saveEvent({ ...currentEvent, showRunning: newVal });
+  };
+
+  const handleSaveFlyer = async () => {
+    if (!currentEvent) return;
+    await EventService.saveEvent({ ...currentEvent, nextEventFlyer: flyerUrlInput.trim() });
+    alert('¡Flyer del próximo evento guardado!');
   };
 
   const handleToggleModule = async (key: keyof ProgramModulesConfig) => {
@@ -220,8 +252,16 @@ export function AdminPage({
     await EventService.saveParticipant(updated);
   };
 
+  const copyToClipboard = (url: string, label: string) => {
+    navigator.clipboard.writeText(url);
+    setCopiedLink(label);
+    setTimeout(() => setCopiedLink(null), 2500);
+  };
+
+  const baseUrl = window.location.origin;
+
   const partList = Object.values(participants);
-  const scoresMap = computeEventScores(partList);
+  const scoresMap = computeEventScores(partList, !!currentEvent?.bonusActive);
   const ranked = [...partList].sort((a, b) => (scoresMap[b.id]?.totalScore || 0) - (scoresMap[a.id]?.totalScore || 0));
 
   if (!authed) {
@@ -275,6 +315,74 @@ export function AdminPage({
         </div>
       </div>
 
+      {/* MASTER SWITCHES DEL SHOW */}
+      <Card className="mb-6 bg-gradient-to-r from-micclub-card to-micclub-card2 border-micclub-gold/40">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-micclub-gold mb-3 flex items-center gap-2">
+          <Zap className="w-4 h-4" /> Interruptores Maestros del Show
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Switch 1: Votación */}
+          <button
+            onClick={handleToggleVotingOpen}
+            className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+              currentEvent?.votingOpen 
+                ? 'bg-micclub-purple/20 border-micclub-purple text-white shadow-glow-purple' 
+                : 'bg-micclub-card border-micclub-border text-micclub-text-dim'
+            }`}
+          >
+            <div className="text-left">
+              <div className="font-bold text-xs uppercase">Votación Pública</div>
+              <div className="text-[11px] text-micclub-text-muted">
+                {currentEvent?.votingOpen ? 'Abierta para el público' : 'Bloqueada / Cerrada'}
+              </div>
+            </div>
+            <Badge variant={currentEvent?.votingOpen ? 'purple' : 'gray'}>
+              {currentEvent?.votingOpen ? 'ABIERTA' : 'CERRADA'}
+            </Badge>
+          </button>
+
+          {/* Switch 2: Bonus Activo */}
+          <button
+            onClick={handleToggleBonus}
+            className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+              currentEvent?.bonusActive 
+                ? 'bg-micclub-gold/20 border-micclub-gold text-white shadow-glow-gold' 
+                : 'bg-micclub-card border-micclub-border text-micclub-text-dim'
+            }`}
+          >
+            <div className="text-left">
+              <div className="font-bold text-xs uppercase">Bonus de la Noche (+5)</div>
+              <div className="text-[11px] text-micclub-text-muted">
+                {currentEvent?.bonusActive ? '+5 pts activos' : 'Sin bonus'}
+              </div>
+            </div>
+            <Badge variant={currentEvent?.bonusActive ? 'gold' : 'gray'}>
+              {currentEvent?.bonusActive ? '+5 ACTIVO' : 'OFF'}
+            </Badge>
+          </button>
+
+          {/* Switch 3: Modo Show en Curso */}
+          <button
+            onClick={handleToggleShowRunning}
+            className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+              currentEvent?.showRunning 
+                ? 'bg-micclub-emerald/20 border-micclub-emerald text-white shadow-glow-emerald' 
+                : 'bg-micclub-card border-micclub-border text-micclub-text-dim'
+            }`}
+          >
+            <div className="text-left">
+              <div className="font-bold text-xs uppercase">Show en Curso</div>
+              <div className="text-[11px] text-micclub-text-muted">
+                {currentEvent?.showRunning ? 'En vivo (bloquea edición)' : 'Modo Registro'}
+              </div>
+            </div>
+            <Badge variant={currentEvent?.showRunning ? 'emerald' : 'gray'}>
+              {currentEvent?.showRunning ? 'EN VIVO' : 'STANDBY'}
+            </Badge>
+          </button>
+        </div>
+      </Card>
+
       {/* Selector de Evento */}
       <Card className="mb-6 bg-micclub-card2">
         <label className="text-xs font-bold text-micclub-gold uppercase tracking-wider block mb-1">
@@ -298,6 +406,8 @@ export function AdminPage({
           { id: 'participants', label: `🎤 Participantes (${partList.length})` },
           { id: 'program', label: '📜 Módulos del Programa' },
           { id: 'special_votes', label: '✨ Votaciones Especiales' },
+          { id: 'links', label: '🔗 Enlaces & QR' },
+          { id: 'settings', label: '⚙️ Flyer & Simulación' },
         ].map(t => (
           <button
             key={t.id}
@@ -331,11 +441,17 @@ export function AdminPage({
               <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'qr_voting' })}>
                 📱 QR de Votación
               </Button>
+              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'guests' })}>
+                🌟 Artistas Invitados
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'participants' })}>
+                🎤 Participantes
+              </Button>
               <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'screensaver' })}>
                 🔄 Salvapantallas Dual
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'standby' })}>
-                ⏸️ Standby / Logo
+              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'blank' })}>
+                ⬛ Apagón Escenario
               </Button>
             </div>
 
@@ -420,11 +536,10 @@ export function AdminPage({
                 type="number"
                 min="5"
                 max="50"
-                value={events[activeEventId]?.freeKaraokeCap || 20}
+                value={currentEvent?.freeKaraokeCap || 20}
                 onChange={async (e) => {
                   const val = parseInt(e.target.value) || 20;
-                  const cur = events[activeEventId];
-                  if (cur) await EventService.saveEvent({ ...cur, freeKaraokeCap: val });
+                  if (currentEvent) await EventService.saveEvent({ ...currentEvent, freeKaraokeCap: val });
                 }}
                 className="w-24 text-center font-bold text-base"
               />
@@ -460,7 +575,6 @@ export function AdminPage({
                       {score} pts
                     </span>
 
-                    {/* Botones de premios directos */}
                     <button
                       onClick={() => handleAssignPrize(p, 'bestSong')}
                       className={`px-2 py-1 rounded border text-[11px] font-bold transition-all ${
@@ -518,10 +632,9 @@ export function AdminPage({
         </div>
       )}
 
-      {/* TAB 3: MÓDULOS DE PROGRAMA & AUSPICIANTES */}
+      {/* TAB 3: MÓDULOS DE PROGRAMA */}
       {adminTab === 'program' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Los 12 switches de programa */}
           <Card>
             <h2 className="font-display text-lg text-micclub-gold mb-3 flex items-center gap-2">
               <FileText className="w-5 h-5" /> VISIBILIDAD DE LOS 12 BLOQUES
@@ -548,7 +661,6 @@ export function AdminPage({
             </div>
           </Card>
 
-          {/* Gestión de Auspiciantes y Artistas */}
           <div className="flex flex-col gap-6">
             <Card>
               <h2 className="font-display text-lg text-micclub-gold mb-2">Auspiciantes (Sponsors)</h2>
@@ -617,69 +729,247 @@ export function AdminPage({
         </div>
       )}
 
-      {/* TAB 4: VOTACIONES ESPECIALES */}
+      {/* TAB 4: VOTACIONES ESPECIALES CON CONTEO EN VIVO */}
       {adminTab === 'special_votes' && (
-        <Card className="border-micclub-purple/40 max-w-xl mx-auto">
-          <h2 className="font-display text-xl text-micclub-purple-light mb-3 flex items-center gap-2">
-            <Sparkles className="w-5 h-5" /> + CREAR VOTACIÓN ESPECIAL
-          </h2>
-          <div className="flex flex-col gap-3 mb-4">
-            <Input
-              label="Título de la Votación"
-              placeholder="Ej: Rey & Reina de la Primavera, Premios Halloween"
-              value={newVoteTitle}
-              onChange={e => setNewVoteTitle(e.target.value)}
-            />
-            <div className="flex gap-2 items-end">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="border-micclub-purple/40">
+            <h2 className="font-display text-xl text-micclub-purple-light mb-3 flex items-center gap-2">
+              <Sparkles className="w-5 h-5" /> + CREAR VOTACIÓN ESPECIAL
+            </h2>
+            <div className="flex flex-col gap-3 mb-4">
               <Input
-                label="Agregar Categoría"
-                placeholder="Ej: Mejor Disfraz, Rey, Reina"
-                value={newCatLabel}
-                onChange={e => setNewCatLabel(e.target.value)}
+                label="Título de la Votación"
+                placeholder="Ej: Rey & Reina de la Primavera, Premios Halloween"
+                value={newVoteTitle}
+                onChange={e => setNewVoteTitle(e.target.value)}
               />
-              <Button variant="secondary" size="sm" onClick={() => {
-                if (!newCatLabel) return;
-                setCategoriesList([...categoriesList, { id: `cat_${Date.now()}`, label: newCatLabel }]);
-                setNewCatLabel('');
-              }} className="mb-0.5">
-                + Agregar
+              <div className="flex gap-2 items-end">
+                <Input
+                  label="Agregar Categoría"
+                  placeholder="Ej: Mejor Disfraz, Rey, Reina"
+                  value={newCatLabel}
+                  onChange={e => setNewCatLabel(e.target.value)}
+                />
+                <Button variant="secondary" size="sm" onClick={() => {
+                  if (!newCatLabel) return;
+                  setCategoriesList([...categoriesList, { id: `cat_${Date.now()}`, label: newCatLabel }]);
+                  setNewCatLabel('');
+                }} className="mb-0.5">
+                  + Agregar
+                </Button>
+              </div>
+
+              {categoriesList.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {categoriesList.map(c => (
+                    <Badge key={c.id} variant="purple">{c.label}</Badge>
+                  ))}
+                </div>
+              )}
+
+              <Button 
+                variant="purple" 
+                size="md" 
+                onClick={async () => {
+                  if (!newVoteTitle || categoriesList.length === 0) return;
+                  await EventService.saveSpecialVote({
+                    id: `vote_${Date.now()}`,
+                    eventId: activeEventId,
+                    title: newVoteTitle,
+                    isOpen: true,
+                    categories: categoriesList.map(c => ({ id: c.id, label: c.label, allowContestants: true, allowFreeKaraoke: true })),
+                    createdAt: Date.now()
+                  });
+                  setNewVoteTitle('');
+                  setCategoriesList([]);
+                  alert('¡Votación publicada!');
+                }}
+                disabled={!newVoteTitle || categoriesList.length === 0}
+                className="mt-2"
+              >
+                Publicar Votación Especial
               </Button>
             </div>
+          </Card>
 
-            {categoriesList.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {categoriesList.map(c => (
-                  <Badge key={c.id} variant="purple">
-                    {c.label}
-                  </Badge>
-                ))}
-              </div>
+          {/* Conteo de votos de votaciones especiales */}
+          <Card>
+            <h2 className="font-display text-lg text-micclub-gold mb-3">Conteo de Votos Especiales en Vivo</h2>
+            {Object.values(specialVotes).length === 0 ? (
+              <p className="text-xs text-micclub-text-dim py-4">No hay votaciones especiales registradas.</p>
+            ) : (
+              Object.values(specialVotes).map(vDef => {
+                const votesCast = Object.values(specialVotesCast);
+                return (
+                  <div key={vDef.id} className="mb-4">
+                    <h3 className="font-bold text-sm text-white mb-2">{vDef.title}</h3>
+                    {vDef.categories.map(cat => {
+                      const counts: Record<string, number> = {};
+                      votesCast.forEach(vc => {
+                        const sel = vc[cat.id];
+                        if (sel) counts[sel] = (counts[sel] || 0) + 1;
+                      });
+
+                      const sortedCandidates = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+                      return (
+                        <div key={cat.id} className="mb-3 p-3 bg-micclub-card2 rounded-lg">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-bold text-micclub-gold">{cat.label}</span>
+                            <Button 
+                              variant="purple" 
+                              size="sm"
+                              className="text-[10px] py-1 px-2"
+                              onClick={() => {
+                                EventService.setBarDisplay(activeEventId, {
+                                  currentMode: 'reveal_category',
+                                  revealedCategory: {
+                                    type: 'special_vote',
+                                    title: `${vDef.title.toUpperCase()} · ${cat.label.toUpperCase()}`,
+                                    podium: {
+                                      first: { name: sortedCandidates[0]?.[0] || 'Sin votos', score: `${sortedCandidates[0]?.[1] || 0} votos` },
+                                      second: { name: sortedCandidates[1]?.[0] || '—', score: `${sortedCandidates[1]?.[1] || 0} v` },
+                                      third: { name: sortedCandidates[2]?.[0] || '—', score: `${sortedCandidates[2]?.[1] || 0} v` },
+                                    }
+                                  }
+                                });
+                              }}
+                            >
+                              🏆 Proyectar Ganador en Bar
+                            </Button>
+                          </div>
+                          {sortedCandidates.length === 0 ? (
+                            <span className="text-xs text-micclub-text-dim italic">Aún no se registraron votos</span>
+                          ) : (
+                            sortedCandidates.map(([name, count], i) => (
+                              <div key={name} className="flex justify-between text-xs py-1">
+                                <span className="text-white">#{i+1} {name}</span>
+                                <span className="font-bold text-micclub-purple-light">{count} votos</span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })
             )}
+          </Card>
+        </div>
+      )}
 
-            <Button 
-              variant="purple" 
-              size="md" 
-              onClick={async () => {
-                if (!newVoteTitle || categoriesList.length === 0) return;
-                await EventService.saveSpecialVote({
-                  id: `vote_${Date.now()}`,
-                  eventId: activeEventId,
-                  title: newVoteTitle,
-                  isOpen: true,
-                  categories: categoriesList.map(c => ({ id: c.id, label: c.label, allowContestants: true, allowFreeKaraoke: true })),
-                  createdAt: Date.now()
-                });
-                setNewVoteTitle('');
-                setCategoriesList([]);
-                alert('¡Votación publicada!');
-              }}
-              disabled={!newVoteTitle || categoriesList.length === 0}
-              className="mt-2"
-            >
-              Publicar Votación Especial
-            </Button>
+      {/* TAB 5: ENLACES & QR */}
+      {adminTab === 'links' && (
+        <Card className="max-w-2xl mx-auto">
+          <h2 className="font-display text-xl text-micclub-gold mb-2 flex items-center gap-2">
+            <LinkIcon className="w-5 h-5" /> ENLACES Y CÓDIGOS QR DEL EVENTO
+          </h2>
+          <p className="text-xs text-micclub-text-muted mb-6">
+            Compartí estos enlaces con el público, jurados o abrí la pantalla de la TV del bar.
+          </p>
+
+          <div className="flex flex-col gap-4">
+            {[
+              { label: 'Portal de Votación (QR del Público)', url: `${baseUrl}/?mode=vote`, icon: QrCode },
+              { label: 'Formulario de Reserva & Canciones', url: `${baseUrl}/?mode=register`, icon: LinkIcon },
+              { label: 'Programa Oficial del Evento', url: `${baseUrl}/?mode=program`, icon: FileText },
+              { label: 'Karaoke Libre (Pista Abierta)', url: `${baseUrl}/?mode=free-karaoke`, icon: Users },
+              { label: 'Panel de Jurado Oficial', url: `${baseUrl}/?mode=jury`, icon: Shield },
+              { label: 'Pantalla Bar TV / Proyector', url: `${baseUrl}/?mode=bar`, icon: Tv },
+            ].map(item => {
+              const Icon = item.icon;
+              return (
+                <div key={item.label} className="p-3 bg-micclub-card2 border border-micclub-border rounded-xl flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <div className="p-2 bg-micclub-gold/10 rounded-lg text-micclub-gold">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="truncate">
+                      <div className="font-bold text-xs text-white">{item.label}</div>
+                      <div className="text-[11px] text-micclub-text-muted truncate">{item.url}</div>
+                    </div>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => copyToClipboard(item.url, item.label)}
+                    className="flex-shrink-0 flex items-center gap-1 text-xs"
+                  >
+                    {copiedLink === item.label ? <Check className="w-3.5 h-3.5 text-micclub-emerald" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedLink === item.label ? '¡Copiado!' : 'Copiar'}
+                  </Button>
+                </div>
+              );
+            })}
           </div>
         </Card>
+      )}
+
+      {/* TAB 6: FLYER & SIMULACIÓN */}
+      {adminTab === 'settings' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Flyer Próximo Evento */}
+          <Card>
+            <h2 className="font-display text-lg text-micclub-gold mb-2 flex items-center gap-2">
+              <Image className="w-5 h-5" /> FLYER / IMAGEN PRÓXIMO EVENTO
+            </h2>
+            <p className="text-xs text-micclub-text-muted mb-4">
+              Pegá el link de la imagen o flyer para que se muestre en el Home y en el Salvapantallas.
+            </p>
+            <div className="flex flex-col gap-3">
+              <Input
+                label="URL de la Imagen / Flyer"
+                placeholder="https://i.imgur.com/... o enlace de imagen"
+                value={flyerUrlInput || currentEvent?.nextEventFlyer || ''}
+                onChange={e => setFlyerUrlInput(e.target.value)}
+              />
+              <Button variant="primary" size="sm" onClick={handleSaveFlyer}>
+                Guardar Flyer
+              </Button>
+            </div>
+            {currentEvent?.nextEventFlyer && (
+              <div className="mt-4">
+                <span className="text-[10px] uppercase font-bold text-micclub-text-muted block mb-1">Previsualización:</span>
+                <img src={currentEvent.nextEventFlyer} alt="Flyer" className="w-full max-h-48 object-cover rounded-lg border border-micclub-border" />
+              </div>
+            )}
+          </Card>
+
+          {/* Herramientas de Simulación & Pruebas */}
+          <Card className="border-micclub-purple/40">
+            <h2 className="font-display text-lg text-micclub-purple-light mb-2 flex items-center gap-2">
+              <RefreshCw className="w-5 h-5" /> SIMULACIÓN & PRUEBAS (DEMO)
+            </h2>
+            <p className="text-xs text-micclub-text-muted mb-4">
+              Cargá votos ficticios aleatorios para probar cómo se ve el ranking y el podio sin esperar al público.
+            </p>
+            <div className="flex flex-col gap-3">
+              <Button
+                variant="purple"
+                size="md"
+                onClick={async () => {
+                  await EventService.seedSimulationVotes(activeEventId);
+                  alert('¡Votos simulados inyectados con éxito! Verificá el ranking.');
+                }}
+              >
+                ⚡ Simular Votos Aleatorios del Público
+              </Button>
+
+              <Button
+                variant="danger"
+                size="md"
+                onClick={async () => {
+                  if (confirm('¿Restablecer los votos del público a cero?')) {
+                    await EventService.clearSimulationVotes(activeEventId);
+                    alert('¡Votos reiniciados a cero!');
+                  }
+                }}
+              >
+                🧹 Limpiar Simulación (Reset Votos a 0)
+              </Button>
+            </div>
+          </Card>
+        </div>
       )}
 
       {/* MODAL EDITAR PARTICIPANTE */}

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Badge } from '@/design-system';
 import { EventService } from '@/services/firebase/firebase';
-import { BarDisplayState, Participant, EventEntity } from '@/types';
+import { BarDisplayState, Participant, EventEntity, GuestArtist, FreeKaraokeItem } from '@/types';
 import { computeEventScores } from '@/modules/scoring/engine';
 import confetti from 'canvas-confetti';
-import { Trophy, QrCode, Sparkles, Lock, Tv, RefreshCw } from 'lucide-react';
+import { Trophy, QrCode, Sparkles, Lock, Tv, Mic, Users } from 'lucide-react';
 
 export function BarScreenPage({
   eventId,
@@ -24,16 +24,17 @@ export function BarScreenPage({
 
   const [participants, setParticipants] = useState<Record<string, Participant>>({});
   const [events, setEvents] = useState<Record<string, EventEntity>>({});
+  const [guests, setGuests] = useState<Record<string, GuestArtist>>({});
+  const [freeKaraoke, setFreeKaraoke] = useState<Record<string, FreeKaraokeItem>>({});
 
   useEffect(() => {
     if (!eventId || !pinEntered) return;
     const unsubDisplay = EventService.onBarDisplayChange(eventId, (st) => {
       setDisplayState(st);
       if (st.currentMode === 'reveal_category') {
-        // Disparar confeti de celebración
         confetti({
-          particleCount: 100,
-          spread: 70,
+          particleCount: 120,
+          spread: 80,
           origin: { y: 0.6 }
         });
       }
@@ -41,11 +42,15 @@ export function BarScreenPage({
 
     const unsubParts = EventService.onParticipantsChange(eventId, setParticipants);
     const unsubEvents = EventService.onEventsChange(setEvents);
+    const unsubGuests = EventService.onGuestsChange(eventId, setGuests);
+    const unsubFree = EventService.onFreeKaraokeChange(eventId, setFreeKaraoke);
 
     return () => {
       unsubDisplay();
       unsubParts();
       unsubEvents();
+      unsubGuests();
+      unsubFree();
     };
   }, [eventId, pinEntered]);
 
@@ -60,8 +65,11 @@ export function BarScreenPage({
   };
 
   const partList = Object.values(participants);
-  const scoresMap = computeEventScores(partList);
+  const activeEvent = events[eventId] || Object.values(events)[0];
+  const scoresMap = computeEventScores(partList, !!activeEvent?.bonusActive);
   const ranked = [...partList].sort((a, b) => (scoresMap[b.id]?.totalScore || 0) - (scoresMap[a.id]?.totalScore || 0));
+  const guestList = Object.values(guests);
+  const freeList = Object.values(freeKaraoke);
 
   // 1. PANTALLA DE BLOQUEO POR PIN (16:9 Widescreen)
   if (!pinEntered) {
@@ -97,7 +105,16 @@ export function BarScreenPage({
     );
   }
 
-  // 2. REVELADO PASO A PASO POR CATEGORÍA
+  // 2. APAGÓN DE ESCENARIO (BLANK / BLACKOUT)
+  if (displayState.currentMode === 'blank') {
+    return (
+      <div className="fixed inset-0 bg-black z-50 select-none cursor-none flex items-center justify-center">
+        {/* Pantalla completamente negra para transiciones de show */}
+      </div>
+    );
+  }
+
+  // 3. REVELADO PASO A PASO POR CATEGORÍA
   if (displayState.currentMode === 'reveal_category' && displayState.revealedCategory) {
     const { title, podium } = displayState.revealedCategory;
     return (
@@ -147,11 +164,70 @@ export function BarScreenPage({
     );
   }
 
-  // 3. SALVAPANTALLAS DUAL (Día + Histórico)
+  // 4. ARTISTAS INVITADOS A PANTALLA COMPLETA
+  if (displayState.currentMode === 'guests') {
+    return (
+      <div className="fixed inset-0 bg-[#0A090D] p-12 flex flex-col justify-between z-50 select-none text-center">
+        <div>
+          <Badge variant="gold" className="text-sm px-4 py-1 mb-2">SHOW EN VIVO</Badge>
+          <h1 className="font-display text-6xl gold-gradient-text tracking-wide">
+            ARTISTAS INVITADOS
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-8 my-auto max-w-4xl mx-auto">
+          {guestList.map((g, idx) => (
+            <div key={g.id} className="bg-micclub-card/90 border border-micclub-border p-8 rounded-3xl shadow-glow-gold min-w-[260px] text-center">
+              <div className="text-5xl mb-3">🌟</div>
+              <h3 className="font-display text-3xl text-white font-bold">{g.name}</h3>
+              {g.songTitle && (
+                <p className="text-sm text-micclub-gold-light mt-1 italic">"{g.songTitle}"</p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="text-xs text-micclub-text-dim">MIC CLUB · PRESENTACIÓN ESPECIAL</div>
+      </div>
+    );
+  }
+
+  // 5. LISTA DE PARTICIPANTES A PANTALLA COMPLETA
+  if (displayState.currentMode === 'participants') {
+    return (
+      <div className="fixed inset-0 bg-[#0A090D] p-10 flex flex-col justify-between z-50 select-none">
+        <div className="flex items-center justify-between pb-4 border-b border-micclub-border/40">
+          <div>
+            <h1 className="font-display text-4xl gold-gradient-text tracking-wide">PARTICIPANTES DE LA FECHA</h1>
+            <p className="text-xs text-micclub-text-muted">{activeEvent?.name} · {partList.length} cantantes en competencia</p>
+          </div>
+          <Badge variant="gold">🔴 EN ESCENARIO</Badge>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 my-auto max-h-[75vh] overflow-y-auto">
+          {partList.map((p, idx) => (
+            <div key={p.id} className="p-3.5 bg-micclub-card/80 border border-micclub-border/40 rounded-xl flex items-center justify-between">
+              <div>
+                <div className="font-bold text-sm text-white">#{idx + 1} {p.name}</div>
+                <div className="text-xs text-micclub-text-muted italic truncate max-w-[200px]">
+                  {p.songTitle || 'Tema a confirmar'}
+                </div>
+              </div>
+              {p.people > 0 && <Badge variant="gold">+{p.people}</Badge>}
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center text-xs text-micclub-text-dim">MIC CLUB · CERTAMEN OFICIAL</div>
+      </div>
+    );
+  }
+
+  // 6. SALVAPANTALLAS DUAL (Día + Histórico + Flyer)
   if (displayState.currentMode === 'screensaver') {
     return (
       <div className="fixed inset-0 bg-[#0A090D] p-10 flex flex-col justify-between z-50 select-none">
-        <div className="flex items-center justify-between pb-6 border-b border-micclub-border/40">
+        <div className="flex items-center justify-between pb-4 border-b border-micclub-border/40">
           <div>
             <h1 className="font-display text-4xl gold-gradient-text tracking-widest">MIC CLUB</h1>
             <p className="text-xs text-micclub-text-muted">Las Alas de Mi Voz · Ranking en Pantalla</p>
@@ -183,25 +259,38 @@ export function BarScreenPage({
             </div>
           </div>
 
-          {/* LADO DERECHO: HISTÓRICO ACUMULADO */}
-          <div className="bg-micclub-card/70 border border-micclub-purple/40 p-6 rounded-2xl">
-            <h2 className="font-display text-2xl text-micclub-purple-light mb-4 flex items-center gap-2">
-              <Sparkles className="w-6 h-6" /> TABLA GENERAL TEMPORADA
-            </h2>
-            <div className="flex flex-col gap-3">
-              {ranked.slice(0, 5).map((p, idx) => (
-                <div key={p.id} className="flex items-center justify-between p-3 bg-micclub-card2 rounded-xl border border-micclub-border/30">
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-xl text-micclub-purple-light w-6">#{idx + 1}</span>
-                    <div className="font-bold text-base text-white">{p.name}</div>
-                  </div>
-                  <span className="font-display text-xl text-micclub-purple-light font-bold">
-                    {(scoresMap[p.id]?.totalScore || 0) + 50} pts
-                  </span>
-                </div>
-              ))}
+          {/* LADO DERECHO: HISTÓRICO ACUMULADO O FLYER */}
+          {activeEvent?.nextEventFlyer ? (
+            <div className="bg-micclub-card/70 border border-micclub-purple/40 p-6 rounded-2xl text-center flex flex-col justify-between">
+              <h2 className="font-display text-2xl text-micclub-purple-light mb-3 flex items-center justify-center gap-2">
+                <Sparkles className="w-6 h-6" /> PRÓXIMA FECHA ESPECIAL
+              </h2>
+              <img 
+                src={activeEvent.nextEventFlyer} 
+                alt="Flyer Próximo Evento" 
+                className="w-full max-h-72 object-cover rounded-xl shadow-lg border border-micclub-border my-auto"
+              />
             </div>
-          </div>
+          ) : (
+            <div className="bg-micclub-card/70 border border-micclub-purple/40 p-6 rounded-2xl">
+              <h2 className="font-display text-2xl text-micclub-purple-light mb-4 flex items-center gap-2">
+                <Sparkles className="w-6 h-6" /> TABLA GENERAL TEMPORADA
+              </h2>
+              <div className="flex flex-col gap-3">
+                {ranked.slice(0, 5).map((p, idx) => (
+                  <div key={p.id} className="flex items-center justify-between p-3 bg-micclub-card2 rounded-xl border border-micclub-border/30">
+                    <div className="flex items-center gap-3">
+                      <span className="font-display text-xl text-micclub-purple-light w-6">#{idx + 1}</span>
+                      <div className="font-bold text-base text-white">{p.name}</div>
+                    </div>
+                    <span className="font-display text-xl text-micclub-purple-light font-bold">
+                      {(scoresMap[p.id]?.totalScore || 0) + 50} pts
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer Marquee */}
@@ -212,7 +301,7 @@ export function BarScreenPage({
     );
   }
 
-  // 4. QR DE VOTACIÓN GIGANTE
+  // 7. QR DE VOTACIÓN GIGANTE
   if (displayState.currentMode === 'qr_voting') {
     return (
       <div className="fixed inset-0 bg-[#0A090D] flex flex-col items-center justify-center p-8 z-50 text-center select-none">
@@ -235,7 +324,7 @@ export function BarScreenPage({
     );
   }
 
-  // 5. STANDBY / RANKING POR DEFECTO
+  // 8. STANDBY POR DEFECTO
   return (
     <div className="fixed inset-0 bg-[#0A090D] flex flex-col items-center justify-center p-8 z-50 text-center select-none">
       <div className="w-24 h-24 rounded-full bg-micclub-gold/10 border-2 border-micclub-gold flex items-center justify-center mb-6 shadow-glow-gold animate-pulse">

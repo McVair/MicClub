@@ -3,7 +3,7 @@ import { Card, Button, Badge } from '@/design-system';
 import { EventService } from '@/services/firebase/firebase';
 import { EventEntity, Participant } from '@/types';
 import { computeEventScores } from '@/modules/scoring/engine';
-import { Trophy, Mic, Vote, Shield, Sparkles } from 'lucide-react';
+import { Trophy, Mic, Vote, Shield, Sparkles, Flame, Calendar, Image as ImageIcon } from 'lucide-react';
 
 export function HomePage({
   onNavigate,
@@ -44,7 +44,7 @@ export function HomePage({
   };
 
   const partList = Object.values(participants);
-  const scoresMap = computeEventScores(partList);
+  const scoresMap = computeEventScores(partList, !!activeEvent.bonusActive);
   const ranked = [...partList].sort((a, b) => (scoresMap[b.id]?.totalScore || 0) - (scoresMap[a.id]?.totalScore || 0));
 
   const top3 = ranked.slice(0, 3);
@@ -53,7 +53,7 @@ export function HomePage({
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 pb-28">
       {/* Top Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="font-display text-3xl tracking-widest gold-gradient-text">MIC CLUB</h1>
           <p className="text-xs text-micclub-text-muted">Las Alas de Mi Voz · Karaoke Gamificado</p>
@@ -62,6 +62,20 @@ export function HomePage({
           🔴 {activeEvent.status === 'live' ? 'EN VIVO' : 'PRÓXIMO'}
         </Badge>
       </div>
+
+      {/* Banner de Bonus Activo (+5 pts) */}
+      {activeEvent.bonusActive && (
+        <div className="mb-6 p-3 rounded-xl bg-gradient-to-r from-micclub-gold/25 via-amber-600/20 to-micclub-gold/25 border border-micclub-gold shadow-glow-gold flex items-center justify-between animate-pulse">
+          <div className="flex items-center gap-2">
+            <Flame className="w-5 h-5 text-micclub-gold" />
+            <div>
+              <div className="font-bold text-xs text-white uppercase tracking-wider">¡BONUS DE LA FECHA ACTIVO!</div>
+              <div className="text-[11px] text-micclub-gold-light">+5 puntos directos para todos los asistentes y concursantes</div>
+            </div>
+          </div>
+          <Badge variant="gold">+5 PTS</Badge>
+        </div>
+      )}
 
       {/* Selector Público de Eventos Simultáneos */}
       <Card className="mb-6 bg-gradient-to-r from-micclub-card to-micclub-card2">
@@ -78,11 +92,22 @@ export function HomePage({
               {ev.name} ({ev.date})
             </option>
           ))}
-          {Object.keys(events).length === 0 && (
-            <option value="demo">Edición Noche de Gala 2026</option>
-          )}
         </select>
       </Card>
+
+      {/* Flyer del Próximo Evento (si fue subido por el admin) */}
+      {activeEvent.nextEventFlyer && (
+        <Card className="mb-6 p-3 border-micclub-purple/50 bg-micclub-card2 text-center">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-micclub-purple-light block mb-2 flex items-center justify-center gap-1">
+            <Calendar className="w-3.5 h-3.5" /> Próxima Fecha Especial
+          </span>
+          <img 
+            src={activeEvent.nextEventFlyer} 
+            alt="Flyer Próximo Evento" 
+            className="w-full max-h-64 object-cover rounded-xl shadow-lg border border-micclub-border"
+          />
+        </Card>
+      )}
 
       {/* Podio Top 3 */}
       <h2 className="font-display text-xl tracking-wider text-micclub-gold mb-3 flex items-center gap-2">
@@ -147,23 +172,6 @@ export function HomePage({
           </div>
         )}
       </Card>
-
-      {/* Barra de Acciones Flotante Inferior */}
-      <div className="fixed bottom-4 left-4 right-4 max-w-lg mx-auto bg-micclub-card/90 backdrop-blur-md border border-micclub-border p-2 rounded-2xl flex items-center justify-around shadow-2xl z-50">
-        <Button variant="primary" size="sm" onClick={() => onNavigate('register')} className="flex items-center gap-1.5">
-          <Mic className="w-4 h-4" /> Pedir Canción
-        </Button>
-        <Button variant="purple" size="sm" onClick={() => onNavigate('vote')} className="flex items-center gap-1.5">
-          <Vote className="w-4 h-4" /> Votar Ahora
-        </Button>
-        <button 
-          onClick={() => onNavigate('admin')}
-          className="text-xs text-micclub-text-dim hover:text-micclub-gold p-2 transition-colors"
-          title="Panel de Control"
-        >
-          <Shield className="w-4 h-4" />
-        </button>
-      </div>
     </div>
   );
 }
