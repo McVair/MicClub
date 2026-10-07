@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #0D0C10;
+  color: #F4F4F6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glassmorphism helpers */
+.glass-panel {
+  background: rgba(22, 21, 26, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(223, 172, 74, 0.2);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #FCE0AD 0%, #DFAC4A 50%, #8E5B12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-gradient-btn {
+  background: linear-gradient(135deg, #DFAC4A 0%, #8E5B12 100%);
+  color: #0D0C10;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.gold-gradient-btn:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 20px rgba(223, 172, 74, 0.4);
+}
