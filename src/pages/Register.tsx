@@ -69,6 +69,9 @@ export function RegisterPage({
 
     try {
       await EventService.saveParticipant(newParticipant);
+      if (referrerEmail.trim()) {
+        await EventService.awardReferralBonus(referrerEmail.trim().toLowerCase());
+      }
       // Guardar email en sesión local para autorrellenar perfil
       localStorage.setItem('micclub_user_email', email.trim().toLowerCase());
       setSubmitted(true);

@@ -10,40 +10,46 @@ import { JuryPage } from './pages/Jury';
 import { AdminPage } from './pages/Admin';
 import { BarScreenPage } from './pages/BarScreen';
 import { HistoryPage } from './pages/History';
+import { PlaylistsPage } from './pages/Playlists';
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<string>('home');
   const [selectedEventId, setSelectedEventId] = useState<string>('event1');
 
-  useEffect(() => {
-    // Escuchar parámetros de URL para acceso directo
+  const getPageFromUrl = () => {
     const params = new URLSearchParams(window.location.search);
     const mode = params.get('mode');
     const hash = window.location.hash.replace('#', '');
+    const target = mode || hash;
 
-    if (mode === 'bar' || hash === 'bar' || hash === 'show') {
-      setCurrentPage('bar');
-    } else if (mode === 'vote' || hash === 'vote') {
-      setCurrentPage('vote');
-    } else if (mode === 'program' || hash === 'program') {
-      setCurrentPage('program');
-    } else if (mode === 'free-karaoke' || hash === 'free-karaoke' || mode === 'libre') {
-      setCurrentPage('free-karaoke');
-    } else if (mode === 'profile' || hash === 'profile') {
-      setCurrentPage('profile');
-    } else if (mode === 'history' || hash === 'history') {
-      setCurrentPage('history');
-    } else if (mode === 'admin' || hash === 'admin') {
-      setCurrentPage('admin');
-    } else if (mode === 'jury' || hash === 'jury') {
-      setCurrentPage('jury');
-    } else if (mode === 'register' || hash === 'register') {
-      setCurrentPage('register');
-    }
+    if (target === 'bar' || target === 'show') return 'bar';
+    if (target === 'vote') return 'vote';
+    if (target === 'program') return 'program';
+    if (target === 'free-karaoke' || target === 'libre') return 'free-karaoke';
+    if (target === 'playlists' || target === 'playlist') return 'playlists';
+    if (target === 'profile') return 'profile';
+    if (target === 'history') return 'history';
+    if (target === 'admin') return 'admin';
+    if (target === 'jury') return 'jury';
+    if (target === 'register') return 'register';
+    return 'home';
+  };
+
+  useEffect(() => {
+    setCurrentPage(getPageFromUrl());
+
+    const handlePopState = () => {
+      setCurrentPage(getPageFromUrl());
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const handleNavigate = (page: string) => {
     setCurrentPage(page);
+    const newUrl = page === 'home' ? window.location.pathname : `?mode=${page}`;
+    window.history.pushState({ page }, '', newUrl);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -117,6 +123,14 @@ export function App() {
 
         {currentPage === 'admin' && (
           <AdminPage
+            activeEventId={selectedEventId}
+            onSelectEvent={setSelectedEventId}
+            onBack={() => handleNavigate('home')}
+          />
+        )}
+
+        {currentPage === 'playlists' && (
+          <PlaylistsPage
             activeEventId={selectedEventId}
             onSelectEvent={setSelectedEventId}
             onBack={() => handleNavigate('home')}

@@ -114,10 +114,11 @@ export interface Participant {
     song: number;
     perf: number;
   };
+  publicVotes?: Record<string, { song?: boolean; perf?: boolean }>;
   juryScores?: {
-    song?: Record<string, number>;
-    perf?: Record<string, number>;
-    hinchada?: Record<string, number>;
+    song?: Record<string, any>;
+    perf?: Record<string, any>;
+    hinchada?: Record<string, any>;
   };
   createdAt: number;
 }
@@ -176,7 +177,7 @@ export type BarScreenMode =
 export interface BarDisplayState {
   currentMode: BarScreenMode;
   revealedCategory?: {
-    type: 'jury_song' | 'jury_perf' | 'jury_hinchada' | 'public_song' | 'public_perf' | 'special_vote' | 'final_podium';
+    type: 'jury_song' | 'jury_perf' | 'jury_hinchada' | 'public_song' | 'public_perf' | 'micclub_votes' | 'special_vote' | 'final_podium';
     title: string;
     specialVoteId?: string;
     specialCategoryId?: string;
@@ -185,6 +186,7 @@ export interface BarDisplayState {
       second?: { name: string; song?: string; score: number | string; badge?: string };
       third?: { name: string; song?: string; score: number | string; badge?: string };
     };
+    rankingList?: { rank: number; name: string; score: number | string; song?: string; badge?: string }[];
   };
   activeEventId: string;
   updatedAt: number;

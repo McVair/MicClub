@@ -139,6 +139,22 @@ export const EventService = {
         const songConfirmed = !!(res.songConfirmed || (isEvent1 && p.songConfirmed));
         const people = res.people ?? (isEvent1 ? p.people : 0) ?? 0;
 
+        // Calcular votos del público a partir de publicVotes si existen
+        const publicVotes = res.publicVotes || (isEvent1 ? p.publicVotes : null) || {};
+        let calcSong = 0;
+        let calcPerf = 0;
+        let hasPublicVotes = false;
+        Object.values(publicVotes).forEach((v: any) => {
+          if (v && typeof v === 'object') {
+            hasPublicVotes = true;
+            if (v.song) calcSong++;
+            if (v.perf) calcPerf++;
+          }
+        });
+
+        const voteSong = hasPublicVotes ? calcSong : (parseInt(res.voteSong ?? p.voteSong) || 0);
+        const votePerf = hasPublicVotes ? calcPerf : (parseInt(res.votePerf ?? p.votePerf) || 0);
+
         adapted[id] = {
           id,
           eventId: eventId || 'event1',
@@ -160,14 +176,15 @@ export const EventService = {
             bestHinchada: !!(res.prizeHinchada || p.prizeHinchada),
             bestMesa: !!(res.prizeMesa || p.prizeMesa),
           },
+          publicVotes,
           votes: {
-            song: parseInt(res.voteSong ?? p.voteSong) || 0,
-            perf: parseInt(res.votePerf ?? p.votePerf) || 0,
+            song: voteSong,
+            perf: votePerf,
           },
           juryScores: {
-            song: res.juryScoresSong || p.juryScoresSong || {},
-            perf: res.juryScoresPerf || p.juryScoresPerf || {},
-            hinchada: res.juryScoresHinchada || p.juryScoresHinchada || {},
+            song: res.juryScoresSong || p.juryScoresSong || res.juryScores?.song || p.juryScores?.song || {},
+            perf: res.juryScoresPerf || p.juryScoresPerf || res.juryScores?.perf || p.juryScores?.perf || {},
+            hinchada: res.juryScoresHinchada || p.juryScoresHinchada || res.juryScores?.hinchada || p.juryScores?.hinchada || {},
           },
           createdAt: p.timestamp || Date.now()
         };
@@ -221,6 +238,96 @@ export const EventService = {
 
   deleteParticipant: async (id: string) => {
     await remove(ref(db, `participants/${id}`));
+  },
+
+  // Voto Público Seguro por Dispositivo (voterId)
+  castPublicVote: async (
+    eventId: string,
+    voterId: string,
+    songPartId: string | null,
+    perfPartId: string | null
+  ) => {
+    const snap = await get(ref(db, 'participants'));
+    const allParts = snap.val() || {};
+    const updates: Record<string, any> = {};
+
+    Object.entries(allParts).forEach(([pid, p]: [string, any]) => {
+      const isEvent1 = eventId === 'event1';
+      const res = p.reservations?.[eventId] || {};
+      const target = (isEvent1 && (!p.reservations || !p.reservations.event1)) ? p : res;
+      const pathPrefix = (isEvent1 && (!p.reservations || !p.reservations.event1))
+        ? `participants/${pid}/`
+        : `participants/${pid}/reservations/${eventId}/`;
+
+      const prevV = target.publicVotes?.[voterId] || {};
+      const isSongSelected = pid === songPartId;
+      const wasSongSelected = !!prevV.song;
+      const isPerfSelected = pid === perfPartId;
+      const wasPerfSelected = !!prevV.perf;
+
+      if (isSongSelected !== wasSongSelected) {
+        updates[`${pathPrefix}publicVotes/${voterId}/song`] = isSongSelected ? true : null;
+      }
+      if (isPerfSelected !== wasPerfSelected) {
+        updates[`${pathPrefix}publicVotes/${voterId}/perf`] = isPerfSelected ? true : null;
+      }
+    });
+
+    if (Object.keys(updates).length > 0) {
+      await update(ref(db), updates);
+    }
+  },
+
+  // Calificación del Jurado por Dispositivo (jurorId) sin sobrescribir otros jurados
+  submitJurorScores: async (
+    eventId: string,
+    jurorId: string,
+    participantId: string,
+    scores: {
+      song?: Record<string, number>;
+      perf?: Record<string, number>;
+      hinchada?: Record<string, number>;
+    }
+  ) => {
+    const isEvent1 = eventId === 'event1';
+    const updates: Record<string, any> = {};
+
+    if (scores.song) {
+      updates[`participants/${participantId}/reservations/${eventId}/juryScoresSong/${jurorId}`] = scores.song;
+      if (isEvent1) updates[`participants/${participantId}/juryScoresSong/${jurorId}`] = scores.song;
+    }
+    if (scores.perf) {
+      updates[`participants/${participantId}/reservations/${eventId}/juryScoresPerf/${jurorId}`] = scores.perf;
+      if (isEvent1) updates[`participants/${participantId}/juryScoresPerf/${jurorId}`] = scores.perf;
+    }
+    if (scores.hinchada) {
+      updates[`participants/${participantId}/reservations/${eventId}/juryScoresHinchada/${jurorId}`] = scores.hinchada;
+      if (isEvent1) updates[`participants/${participantId}/juryScoresHinchada/${jurorId}`] = scores.hinchada;
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await update(ref(db), updates);
+    }
+  },
+
+  // Otorgar puntos automáticos de recomendación / referido (+10 pts)
+  awardReferralBonus: async (referrerEmail: string) => {
+    if (!referrerEmail || !referrerEmail.includes('@')) return;
+    const snap = await get(ref(db, 'participants'));
+    const allParts = snap.val() || {};
+    const emailClean = referrerEmail.trim().toLowerCase();
+
+    const referrerEntry = Object.entries(allParts).find(([, p]: [string, any]) =>
+      p.email && p.email.trim().toLowerCase() === emailClean
+    );
+
+    if (referrerEntry) {
+      const [rId, rp]: [string, any] = referrerEntry;
+      const currentPts = parseInt(rp.micclubPts) || 0;
+      await update(ref(db, `participants/${rId}`), {
+        micclubPts: currentPts + 10
+      });
+    }
   },
 
   // Escuchar Módulos del Programa
@@ -387,16 +494,27 @@ export const EventService = {
 
   // Enviar Voto Especial de un dispositivo (voterId)
   castSpecialVote: async (eventId: string, voterId: string, selections: Record<string, string>) => {
-    await update(ref(db, `settings/primaveraVotes/${eventId}/${voterId}`), {
+    const payload = {
       ...selections,
-      timestamp: Date.now()
-    });
+      updatedAt: Date.now()
+    };
+    await update(ref(db, `settings/primaveraVotes/${eventId}/${voterId}`), payload);
+    try {
+      await update(ref(db, `primaveraVotes/${eventId}/${voterId}`), payload);
+    } catch (e) {}
   },
 
   // Escuchar Votos Especiales emitidos para conteo de resultados
   onSpecialVotesCastChange: (eventId: string, callback: (votes: Record<string, any>) => void) => {
     return onValue(ref(db, `settings/primaveraVotes/${eventId}`), (snap) => {
-      callback(snap.val() || {});
+      const val = snap.val() || {};
+      if (Object.keys(val).length > 0) {
+        callback(val);
+      } else {
+        get(ref(db, `primaveraVotes/${eventId}`)).then(rootSnap => {
+          callback(rootSnap.val() || {});
+        });
+      }
     });
   },
 

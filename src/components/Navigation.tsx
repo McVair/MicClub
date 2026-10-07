@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, FileText, Vote, Mic, User, Shield, Tv, History } from 'lucide-react';
+import { Home, FileText, Vote, Mic, User, Shield, Tv, History, Music } from 'lucide-react';
 
 export function Navigation({
   currentPage,
@@ -12,8 +12,9 @@ export function Navigation({
     { id: 'home', label: 'Inicio', icon: Home },
     { id: 'program', label: 'Programa', icon: FileText },
     { id: 'vote', label: 'Votar', icon: Vote },
-    { id: 'free-karaoke', label: 'Karaoke Libre', icon: Mic },
-    { id: 'profile', label: 'Mi Perfil', icon: User },
+    { id: 'playlists', label: 'Playlists', icon: Music },
+    { id: 'free-karaoke', label: 'Libre', icon: Mic },
+    { id: 'profile', label: 'Perfil', icon: User },
   ];
 
   return (
@@ -55,6 +56,17 @@ export function Navigation({
 
           {/* Action Links (Admin / TV / History) */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => onNavigate('playlists')}
+              className={`p-2 rounded-lg text-xs transition-colors flex items-center gap-1 ${
+                currentPage === 'playlists' ? 'text-micclub-gold bg-micclub-gold/10' : 'text-micclub-text-dim hover:text-white'
+              }`}
+              title="Playlists del Show"
+            >
+              <Music className="w-4 h-4" />
+              <span className="hidden lg:inline text-[11px]">Playlists</span>
+            </button>
+
             <button
               onClick={() => onNavigate('history')}
               className={`p-2 rounded-lg text-xs transition-colors flex items-center gap-1 ${

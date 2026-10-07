@@ -12,7 +12,7 @@ import {
   DEFAULT_PROGRAM_MODULES 
 } from '@/types';
 import { downloadPlaylistFile } from '@/modules/playlists/htmlExporter';
-import { computeEventScores } from '@/modules/scoring/engine';
+import { computeEventScores, getJuryTotal } from '@/modules/scoring/engine';
 import { 
   ArrowLeft, Download, Plus, Tv, Lock, Shield, 
   Check, Sparkles, FileText, Users, Award, 
@@ -456,56 +456,224 @@ export function AdminPage({
             </div>
 
             <h3 className="text-xs font-bold uppercase tracking-wider text-micclub-purple-light mb-3">
-              🎉 REVELADO PASO A PASO (Suspenso de Ganadores)
+              🎉 REVELADO PASO A PASO POR CATEGORÍA (SUSPENSO EN PANTALLA)
             </h3>
-            <div className="flex flex-col gap-2">
-              <Button 
-                variant="purple" 
-                size="sm"
-                onClick={() => {
-                  const sortedSong = [...partList].sort((a,b) => (b.votes?.song || 0) - (a.votes?.song || 0));
-                  EventService.setBarDisplay(activeEventId, {
-                    currentMode: 'reveal_category',
-                    revealedCategory: {
-                      type: 'public_song',
-                      title: 'VOTO PÚBLICO · MEJOR CANCIÓN',
-                      podium: {
-                        first: { name: sortedSong[0]?.name || 'Vacante', song: sortedSong[0]?.songTitle, score: `${sortedSong[0]?.votes?.song || 0} votos` },
-                        second: { name: sortedSong[1]?.name || '—', score: `${sortedSong[1]?.votes?.song || 0} v` },
-                        third: { name: sortedSong[2]?.name || '—', score: `${sortedSong[2]?.votes?.song || 0} v` },
-                      }
-                    }
-                  });
-                }}
-              >
-                🏆 Revelar: Mejor Canción (Público)
-              </Button>
 
-              <Button 
-                variant="purple" 
-                size="sm"
-                onClick={() => {
-                  const sortedPerf = [...partList].sort((a,b) => (b.votes?.perf || 0) - (a.votes?.perf || 0));
-                  EventService.setBarDisplay(activeEventId, {
-                    currentMode: 'reveal_category',
-                    revealedCategory: {
-                      type: 'public_perf',
-                      title: 'VOTO PÚBLICO · MEJOR PERFORMANCE',
-                      podium: {
-                        first: { name: sortedPerf[0]?.name || 'Vacante', song: sortedPerf[0]?.songTitle, score: `${sortedPerf[0]?.votes?.perf || 0} votos` },
-                        second: { name: sortedPerf[1]?.name || '—', score: `${sortedPerf[1]?.votes?.perf || 0} v` },
-                        third: { name: sortedPerf[2]?.name || '—', score: `${sortedPerf[2]?.votes?.perf || 0} v` },
+            {/* A. Jurado */}
+            <div className="mb-3">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-micclub-gold mb-1.5">
+                1. Rúbrica del Jurado:
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Button 
+                  variant="secondary" 
+                  size="sm"
+                  onClick={() => {
+                    const sorted = [...partList].sort((a,b) => getJuryTotal(b, 'song') - getJuryTotal(a, 'song'));
+                    EventService.setBarDisplay(activeEventId, {
+                      currentMode: 'reveal_category',
+                      revealedCategory: {
+                        type: 'jury_song',
+                        title: 'JURADO · MEJOR CANCIÓN / VOCAL',
+                        podium: {
+                          first: { name: sorted[0]?.name || '—', song: sorted[0]?.songTitle, score: `${getJuryTotal(sorted[0], 'song')} pts` },
+                          second: { name: sorted[1]?.name || '—', song: sorted[1]?.songTitle, score: `${getJuryTotal(sorted[1], 'song')} pts` },
+                          third: { name: sorted[2]?.name || '—', song: sorted[2]?.songTitle, score: `${getJuryTotal(sorted[2], 'song')} pts` },
+                        }
                       }
-                    }
-                  });
-                }}
-              >
-                ✨ Revelar: Mejor Performance (Público)
-              </Button>
+                    });
+                  }}
+                >
+                  🎵 Canción
+                </Button>
 
+                <Button 
+                  variant="secondary" 
+                  size="sm"
+                  onClick={() => {
+                    const sorted = [...partList].sort((a,b) => getJuryTotal(b, 'perf') - getJuryTotal(a, 'perf'));
+                    EventService.setBarDisplay(activeEventId, {
+                      currentMode: 'reveal_category',
+                      revealedCategory: {
+                        type: 'jury_perf',
+                        title: 'JURADO · MEJOR PERFORMANCE',
+                        podium: {
+                          first: { name: sorted[0]?.name || '—', song: sorted[0]?.songTitle, score: `${getJuryTotal(sorted[0], 'perf')} pts` },
+                          second: { name: sorted[1]?.name || '—', song: sorted[1]?.songTitle, score: `${getJuryTotal(sorted[1], 'perf')} pts` },
+                          third: { name: sorted[2]?.name || '—', song: sorted[2]?.songTitle, score: `${getJuryTotal(sorted[2], 'perf')} pts` },
+                        }
+                      }
+                    });
+                  }}
+                >
+                  ✨ Performance
+                </Button>
+
+                <Button 
+                  variant="secondary" 
+                  size="sm"
+                  onClick={() => {
+                    const sorted = [...partList].sort((a,b) => getJuryTotal(b, 'hinchada') - getJuryTotal(a, 'hinchada'));
+                    EventService.setBarDisplay(activeEventId, {
+                      currentMode: 'reveal_category',
+                      revealedCategory: {
+                        type: 'jury_hinchada',
+                        title: 'JURADO · MEJOR HINCHADA & MESA',
+                        podium: {
+                          first: { name: sorted[0]?.name || '—', score: `${getJuryTotal(sorted[0], 'hinchada')} pts` },
+                          second: { name: sorted[1]?.name || '—', score: `${getJuryTotal(sorted[1], 'hinchada')} pts` },
+                          third: { name: sorted[2]?.name || '—', score: `${getJuryTotal(sorted[2], 'hinchada')} pts` },
+                        }
+                      }
+                    });
+                  }}
+                >
+                  📣 Hinchada
+                </Button>
+              </div>
+            </div>
+
+            {/* B. Voto Público */}
+            <div className="mb-3">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-micclub-purple-light mb-1.5">
+                2. Votación del Público & Mic Club:
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Button 
+                  variant="purple" 
+                  size="sm"
+                  onClick={() => {
+                    const sortedSong = [...partList].sort((a,b) => (b.votes?.song || 0) - (a.votes?.song || 0));
+                    EventService.setBarDisplay(activeEventId, {
+                      currentMode: 'reveal_category',
+                      revealedCategory: {
+                        type: 'public_song',
+                        title: 'VOTO PÚBLICO · MEJOR CANCIÓN',
+                        podium: {
+                          first: { name: sortedSong[0]?.name || '—', song: sortedSong[0]?.songTitle, score: `${sortedSong[0]?.votes?.song || 0} votos` },
+                          second: { name: sortedSong[1]?.name || '—', score: `${sortedSong[1]?.votes?.song || 0} v` },
+                          third: { name: sortedSong[2]?.name || '—', score: `${sortedSong[2]?.votes?.song || 0} v` },
+                        }
+                      }
+                    });
+                  }}
+                >
+                  🎵 Púb. Canción
+                </Button>
+
+                <Button 
+                  variant="purple" 
+                  size="sm"
+                  onClick={() => {
+                    const sortedPerf = [...partList].sort((a,b) => (b.votes?.perf || 0) - (a.votes?.perf || 0));
+                    EventService.setBarDisplay(activeEventId, {
+                      currentMode: 'reveal_category',
+                      revealedCategory: {
+                        type: 'public_perf',
+                        title: 'VOTO PÚBLICO · MEJOR PERFORMANCE',
+                        podium: {
+                          first: { name: sortedPerf[0]?.name || '—', song: sortedPerf[0]?.songTitle, score: `${sortedPerf[0]?.votes?.perf || 0} votos` },
+                          second: { name: sortedPerf[1]?.name || '—', score: `${sortedPerf[1]?.votes?.perf || 0} v` },
+                          third: { name: sortedPerf[2]?.name || '—', score: `${sortedPerf[2]?.votes?.perf || 0} v` },
+                        }
+                      }
+                    });
+                  }}
+                >
+                  ✨ Púb. Perf
+                </Button>
+
+                <Button 
+                  variant="purple" 
+                  size="sm"
+                  onClick={() => {
+                    const sortedVotes = [...partList]
+                      .map(p => ({ ...p, totalVotes: (p.votes?.song || 0) + (p.votes?.perf || 0) }))
+                      .sort((a,b) => b.totalVotes - a.totalVotes);
+                    EventService.setBarDisplay(activeEventId, {
+                      currentMode: 'reveal_category',
+                      revealedCategory: {
+                        type: 'micclub_votes',
+                        title: 'VOTOS DIRECTOS MIC CLUB',
+                        podium: {
+                          first: { name: sortedVotes[0]?.name || '—', song: sortedVotes[0]?.songTitle, score: `${sortedVotes[0]?.totalVotes || 0} votos totales` },
+                          second: { name: sortedVotes[1]?.name || '—', song: sortedVotes[1]?.songTitle, score: `${sortedVotes[1]?.totalVotes || 0} v` },
+                          third: { name: sortedVotes[2]?.name || '—', song: sortedVotes[2]?.songTitle, score: `${sortedVotes[2]?.totalVotes || 0} v` },
+                        },
+                        rankingList: sortedVotes.slice(0, 10).map((p, idx) => ({
+                          rank: idx + 1,
+                          name: p.name,
+                          score: `${p.totalVotes} votos`,
+                          song: p.songTitle
+                        }))
+                      }
+                    });
+                  }}
+                >
+                  👥 Votos Mic Club
+                </Button>
+              </div>
+            </div>
+
+            {/* C. Votaciones Especiales Dinámicas */}
+            {Object.values(specialVotes).length > 0 && (
+              <div className="mb-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
+                  3. Votaciones Especiales Temáticas:
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  {Object.values(specialVotes).flatMap(vDef => vDef.categories.map(cat => {
+                    const tally: Record<string, number> = {};
+                    Object.values(specialVotesCast).forEach((ballot: any) => {
+                      if (ballot && ballot[cat.id]) {
+                        const cand = ballot[cat.id];
+                        tally[cand] = (tally[cand] || 0) + 1;
+                      }
+                    });
+                    const sortedCand = Object.entries(tally)
+                      .map(([name, count]) => ({ name, count }))
+                      .sort((a,b) => b.count - a.count);
+
+                    return (
+                      <Button
+                        key={cat.id}
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          EventService.setBarDisplay(activeEventId, {
+                            currentMode: 'reveal_category',
+                            revealedCategory: {
+                              type: 'special_vote',
+                              title: `VOTACIÓN ESPECIAL · ${cat.label.toUpperCase()}`,
+                              specialCategoryId: cat.id,
+                              podium: {
+                                first: { name: sortedCand[0]?.name || 'Esperando votos', score: `${sortedCand[0]?.count || 0} votos` },
+                                second: { name: sortedCand[1]?.name || '—', score: `${sortedCand[1]?.count || 0} v` },
+                                third: { name: sortedCand[2]?.name || '—', score: `${sortedCand[2]?.count || 0} v` },
+                              },
+                              rankingList: sortedCand.slice(0, 8).map((c, idx) => ({
+                                rank: idx + 1,
+                                name: c.name,
+                                score: `${c.count} votos`
+                              }))
+                            }
+                          });
+                        }}
+                        className="text-left justify-start text-xs"
+                      >
+                        👑 Revelar: {cat.label}
+                      </Button>
+                    );
+                  }))}
+                </div>
+              </div>
+            )}
+
+            {/* D. Gran Podio Final */}
+            <div className="pt-2 border-t border-micclub-border/40">
               <Button 
                 variant="primary" 
-                size="sm"
+                size="md"
                 onClick={() => {
                   EventService.setBarDisplay(activeEventId, {
                     currentMode: 'reveal_category',
@@ -514,12 +682,13 @@ export function AdminPage({
                       title: 'GRAN PODIO DE LA FECHA',
                       podium: {
                         first: { name: ranked[0]?.name || 'Campeón', song: ranked[0]?.songTitle, score: `${scoresMap[ranked[0]?.id]?.totalScore || 0} pts` },
-                        second: { name: ranked[1]?.name || '—', score: `${scoresMap[ranked[1]?.id]?.totalScore || 0} pts` },
+                        second: { name: ranked[1]?.name || '—', song: ranked[1]?.songTitle, score: `${scoresMap[ranked[1]?.id]?.totalScore || 0} pts` },
                         third: { name: ranked[2]?.name || '—', score: `${scoresMap[ranked[2]?.id]?.totalScore || 0} pts` },
                       }
                     }
                   });
                 }}
+                className="w-full shadow-glow-gold"
               >
                 👑 Revelar: Gran Podio Final (Confeti y Música)
               </Button>

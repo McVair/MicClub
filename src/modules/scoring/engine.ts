@@ -37,7 +37,19 @@ function hasAnyPrize(p: Participant): boolean {
 
 export function getJuryTotal(p: Participant, category: 'song' | 'perf' | 'hinchada'): number {
   const scores = p.juryScores?.[category] || {};
-  return Object.values(scores).reduce((sum, val) => sum + (val || 0), 0);
+  const vals = Object.values(scores);
+  if (!vals.length) return 0;
+
+  // Si los puntajes están estructurados por jurorId: { j_1: { afinacion: 8, ... }, j_2: { ... } }
+  if (typeof vals[0] === 'object' && vals[0] !== null) {
+    return vals.reduce((total: number, js: any) => {
+      if (typeof js === 'object' && js !== null) {
+        return total + Object.values(js).reduce((s: number, v: any) => s + (parseInt(v) || 0), 0);
+      }
+      return total + (parseInt(js) || 0);
+    }, 0);
+  }
+  return vals.reduce((s: number, v: any) => s + (parseInt(v) || 0), 0);
 }
 
 export function calculatePodiumRanks<T extends { id: string }>(
