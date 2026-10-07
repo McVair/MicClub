@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-surface":"#e6e1e7","podium-gold":"#DFAC4A","surface-tint":"#f3be5a","secondary-container":"#7100b0","on-secondary":"#4d007a","podium-bronze":"#CD7F32","status-warning":"#FF7A35","on-primary-fixed":"#271900","surface-container-lowest":"#0f0e12","tertiary-fixed-dim":"#88d6b4","tertiary-container":"#75c3a2","tertiary-fixed":"#a4f3cf","tertiary":"#91dfbd","primary-container":"#dfac4a","on-secondary-container":"#daa2ff","purple-light":"#B44DFF","status-danger":"#FF3D6B","podium-silver":"#C0C0C0","on-primary-container":"#5d4100","inverse-on-surface":"#313034","surface-dim":"#141317","secondary-fixed":"#f3daff","inverse-primary":"#7c5800","surface-container-high":"#2b292e","outline":"#9b8f7d","background":"#141317","on-error-container":"#ffdad6","on-tertiary-fixed":"#002115","surface":"#141317","surface-1":"#16151A","surface-container-highest":"#363439","inverse-surface":"#e6e1e7","secondary":"#e3b5ff","on-surface-variant":"#d3c5b1","outline-variant":"#4f4536","surface-bright":"#3a383d","surface-variant":"#363439","gold-light":"#FCE0AD","text-medium":"#92909C","primary":"#fdc762","border-gold":"rgba(223, 172, 74, 0.25)","surface-container-low":"#1c1b1f","surface-container":"#201f23","on-background":"#e6e1e7","gold-dark":"#8E5B12","on-error":"#690005","error-container":"#93000a","on-tertiary-fixed-variant":"#00513a","on-primary":"#422d00","on-tertiary":"#003827","bg-root":"#0D0C10","on-tertiary-container":"#005039","error":"#ffb4ab","primary-fixed":"#ffdea8","text-low":"#5A5863","text-high":"#F4F4F6","on-secondary-fixed":"#2f004c","surface-2":"#212026","on-secondary-fixed-variant":"#6e00ab","secondary-fixed-dim":"#e3b5ff","on-primary-fixed-variant":"#5e4200","primary-fixed-dim":"#f3be5a"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2.5rem","gutter-lg":"2rem","margin-md":"2rem","space-lg":"1.5rem","gutter-md":"1.5rem","space-md":"1rem","gutter":"1rem","margin-lg":"3rem","margin":"1rem","space-sm":"0.5rem","space-xs":"0.25rem"},"fontFamily":{"body-lg":["Inter"],"label-sm":["Inter"],"headline-lg-mobile":["Bebas Neue"],"body-sm-bold":["Inter"],"headline-xl":["Bebas Neue"],"label-numeric-sm":["JetBrains Mono"],"body-md":["Inter"],"headline-sm":["Bebas Neue"],"label-numeric-lg":["JetBrains Mono"],"headline-md":["Bebas Neue"],"label-numeric-md":["JetBrains Mono"],"body-sm":["Inter"],"headline-lg":["Bebas Neue"],"headline-xl-mobile":["Bebas Neue"],"body-md-bold":["Inter"]},"fontSize":{"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.5px","fontWeight":"600"}],"headline-lg-mobile":["28px",{"lineHeight":"32px","letterSpacing":"1.5px","fontWeight":"400"}],"body-sm-bold":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-xl":["56px",{"lineHeight":"60px","letterSpacing":"2px","fontWeight":"400"}],"label-numeric-sm":["12px",{"lineHeight":"16px","fontWeight":"500"}],"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"24px","letterSpacing":"1px","fontWeight":"400"}],"label-numeric-lg":["22px",{"lineHeight":"28px","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"28px","letterSpacing":"1px","fontWeight":"400"}],"label-numeric-md":["16px",{"lineHeight":"20px","fontWeight":"600"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg":["36px",{"lineHeight":"40px","letterSpacing":"1.5px","fontWeight":"400"}],"headline-xl-mobile":["40px",{"lineHeight":"44px","letterSpacing":"1.5px","fontWeight":"400"}],"body-md-bold":["16px",{"lineHeight":"24px","fontWeight":"600"}]}}}};</script></head><body class="bg-bg-root font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 w-full z-50 bg-surface-1/90 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]"><div class="h-16 w-full px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg shrink-0"><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-wider text-primary drop-shadow-[0_0_12px_rgba(223,172,74,0.35)] uppercase">MIC CLUB</span><span class="font-headline-sm text-headline-sm tracking-wide text-text-medium uppercase">DJ &amp; OPS</span></div><div class="hidden sm:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-2 shadow-[0_0_16px_rgba(62,140,110,0.3)]"><span class="w-2.5 h-2.5 rounded-full bg-status-danger animate-pulse"></span><span class="font-label-numeric-sm text-label-numeric-sm uppercase text-text-high">EN VIVO - FECHA 3</span></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-body-sm-bold rounded-lg shadow-[0_0_20px_rgba(223,172,74,0.35)]"><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="cabina-dj-consola" href="#">Cabina DJ / Consola</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="proyeccion-escenario-tv" href="#">Proyección Escenario (TV)</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="calificacion-jurados" href="#">Calificación Jurados</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="configuracion-modulos" href="#">Configuración &amp; Módulos</a></nav><div class="flex items-center gap-space-sm shrink-0"><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-2 hover:bg-error-container hover:text-on-error-container transition-colors text-text-high" title="Master Audio Mute" type="button"><span class="material-symbols-outlined text-[20px] text-status-danger">volume_off</span><span class="hidden md:inline font-label-sm text-label-sm">Master Mute</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-2 hover:bg-secondary-container hover:text-on-secondary-container transition-colors text-text-high shadow-[0_0_12px_rgba(139,47,201,0.25)]" title="Transmitir a Pantallas" type="button"><span class="material-symbols-outlined text-[20px] text-purple-light">cast_connected</span><span class="hidden md:inline font-label-sm text-label-sm">Cast TV</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><a class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-2 hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors shrink-0" data-path="login" href="#" title="Cerrar Sesión"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></header><main class="w-full pt-16 bg-bg-root min-h-screen"><div class="flex flex-col w-full">
+<div class="relative w-full overflow-hidden bg-bg-root px-gutter-md lg:px-gutter-lg py-space-md select-none">
+<div class="pointer-events-none absolute inset-0 overflow-hidden">
+<div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[550px] bg-primary/10 rounded-full blur-[140px]"></div>
+<div class="absolute top-1/4 -left-36 w-[550px] h-[550px] bg-secondary-container/20 rounded-full blur-[160px]"></div>
+<div class="absolute bottom-10 right-[-100px] w-[600px] h-[500px] bg-primary-container/10 rounded-full blur-[150px]"></div>
+<svg class="absolute inset-0 w-full h-full opacity-35" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialgradient cx="50%" cy="0%" id="spotLightCenter" r="80%">
+<stop offset="0%" stop-color="#fdc762" stop-opacity="0.32"></stop>
+<stop offset="45%" stop-color="#fdc762" stop-opacity="0.08"></stop>
+<stop offset="100%" stop-color="#0D0C10" stop-opacity="0"></stop>
+</radialgradient>
+<lineargradient id="beamLeft" x1="0%" x2="50%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#e3b5ff" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="#0D0C10" stop-opacity="0"></stop>
+</lineargradient>
+<lineargradient id="beamRight" x1="100%" x2="50%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#75c3a2" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="#0D0C10" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<polygon fill="url(#spotLightCenter)" points="460,0 820,0 980,820 300,820"></polygon>
+<polygon fill="url(#beamLeft)" points="0,0 260,0 480,800 120,800"></polygon>
+<polygon fill="url(#beamRight)" points="1280,0 1020,0 800,800 1160,800"></polygon>
+</svg>
+</div>
+<!-- STAGE HEADER BANNER -->
+<div class="relative z-10 w-full flex flex-col xl:flex-row items-center justify-between gap-space-md bg-surface-1/80 backdrop-blur-md px-space-lg py-space-sm rounded-xl shadow-xl">
+<div class="flex items-center gap-space-md flex-wrap justify-center md:justify-start">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[38px] drop-shadow-[0_0_16px_rgba(223,172,74,0.6)]">mic_external_on</span>
+<span class="font-headline-lg text-headline-lg text-primary tracking-widest drop-shadow-[0_0_12px_rgba(223,172,74,0.4)]">MIC CLUB STAGE</span>
+</div>
+<span class="hidden md:inline text-text-low font-headline-md text-headline-md">•</span>
+<div class="font-headline-md text-headline-md tracking-wider text-text-high uppercase">
+          TORNEO EN VIVO <span class="text-primary font-headline-md text-headline-md">• EDICIÓN PRIMAVERA 2026</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-status-danger/20 text-on-surface">
+<span class="w-3 h-3 rounded-full bg-status-danger animate-ping"></span>
+<span class="font-label-numeric-md text-label-numeric-md tracking-widest text-status-danger uppercase font-bold">FASE FINAL</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant font-semibold">RONDA 2 / 3</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">sensors</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-high">BROADCAST 4K UHD</span>
+</div>
+</div>
+</div>
+<!-- MAIN BROADCAST GRID -->
+<div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-space-lg mt-space-md items-start">
+<!-- PODIUM HERO ARENA (COLS 1-8) -->
+<div class="xl:col-span-8 flex flex-col gap-space-md">
+<!-- STAGE TOP BAR / HUD INFO -->
+<div class="flex items-center justify-between px-space-md py-space-xs rounded-lg bg-surface-1/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-podium-gold text-[22px]">military_tech</span>
+<span class="font-headline-sm text-headline-sm tracking-wider text-text-high uppercase">PODIO DE CAMPEONATO — TIEMPO REAL</span>
+</div>
+<div class="flex items-center gap-space-sm font-label-numeric-sm text-label-numeric-sm text-text-medium">
+<span>SISTEMA AUDIENCIA: <span class="text-tertiary font-bold">CONECTADO</span></span>
+<span class="hidden sm:inline">•</span>
+<span class="hidden sm:inline">ACTUALIZACIÓN CADA 2 SEG</span>
+</div>
+</div>
+<!-- 3D PODIUM STAGE CONTAINER -->
+<div class="relative w-full rounded-2xl bg-surface-1/70 backdrop-blur-xl p-space-md lg:p-space-lg overflow-hidden flex flex-col justify-end min-h-[580px] shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+<div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-bg-root via-surface-container-high/40 to-transparent pointer-events-none"></div>
+<!-- PODIUM COLUMNS -->
+<div class="grid grid-cols-3 gap-space-sm md:gap-space-md items-end z-10 pt-space-xl">
+<!-- 2ND PLACE (SILVER - CAMILA V.) -->
+<div class="flex flex-col items-center justify-end group">
+<div class="relative flex flex-col items-center mb-space-sm">
+<div class="w-10 h-10 rounded-full bg-podium-silver text-surface-dim flex items-center justify-center font-headline-sm text-headline-sm shadow-[0_0_20px_rgba(192,192,192,0.6)] z-20 mb-[-12px]">
+                  2º
+                </div>
+<div class="relative w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden shadow-2xl p-1 bg-surface-bright">
+<img class="w-full h-full object-cover rounded-xl" data-alt="Intense close-up photograph of female singer Camila V. singing emotionally into a retro microphone bathed in cool silver and neon cyan stage spotlights in a dark karaoke club" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4kSHGDkrjomQ1UKSqgrbvEQuK3eGCFVMCfQnwig3HOFN8Px1ibPfSJU_ew0rzLXBfAiH6yKnvwXWZtMurBJRPcdDWRSLElhSKiwtFQLdkpAKW6z1K9GZe1fDdeHwJC4tjWkIQcoxXFQttETgCV5GLLQaJr1m6B3ZzLXLCLVymfQRMCsoCLPnF-Zr6ofJ4DprbEXnoG1sLno2kOl-nx2Mit4GT58hJqLaRwSQ38bx8cEBJ2wsiHi835g"/>
+</div>
+<span class="font-headline-md text-headline-md text-text-high tracking-wide mt-space-xs text-center truncate w-full max-w-[160px]">CAMILA V.</span>
+<span class="font-body-sm text-body-sm text-text-medium italic truncate max-w-[160px]">Rolling in the Deep</span>
+<div class="mt-space-xs px-space-md py-0.5 rounded-full bg-surface-2 text-podium-silver font-label-numeric-md text-label-numeric-md">
+                  138 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">PTS</span>
+</div>
+</div>
+<!-- Silver Pedestal Column -->
+<div class="w-full h-56 rounded-t-xl bg-surface-container flex flex-col items-center justify-between p-space-sm shadow-[inset_0_4px_16px_rgba(192,192,192,0.25)]">
+<div class="w-12 h-1 rounded-full bg-podium-silver opacity-80 mt-1"></div>
+<span class="font-headline-xl text-headline-xl text-podium-silver/40">2</span>
+<div class="w-full text-center pb-space-xs font-label-numeric-sm text-label-numeric-sm text-text-low uppercase tracking-widest">PLATA</div>
+</div>
+</div>
+<!-- 1ST PLACE (GOLD - MATEO R.) -->
+<div class="flex flex-col items-center justify-end relative -mt-space-xl">
+<!-- Big Crown & Spotlight -->
+<div class="absolute -top-14 flex flex-col items-center z-20 animate-bounce">
+<span class="material-symbols-outlined text-primary text-[44px] drop-shadow-[0_0_24px_rgba(253,199,98,0.9)]">crown</span>
+</div>
+<div class="relative flex flex-col items-center mb-space-sm z-10">
+<div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-md text-headline-md shadow-[0_0_28px_rgba(253,199,98,0.8)] z-20 mb-[-14px]">
+                  1º
+                </div>
+<div class="relative w-32 h-32 md:w-44 md:h-44 rounded-2xl overflow-hidden shadow-[0_0_36px_rgba(223,172,74,0.45)] p-1.5 bg-gradient-to-b from-primary via-gold-dark to-surface-1">
+<img class="w-full h-full object-cover rounded-xl" data-alt="Charismatic male rock singer Mateo R. passionately performing on stage with golden amber backlighting, fog machine haze and neon lights in an upscale concert club" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeolYdjrvqLLtjfId5FQWsu1xZqF6gnAIJaVcpOVgt-ityl5oAS8SEL2mAD8ErgtQeI7Mlkw01RBxVIQXV-udlVRD9GE1xTZrjTQk9RYbd9z9j3kUwje9Cu4d4v6bwKT_n5Z2YuAmv1jm5Ib9SPJJyTv9vWRv_GtOT6GClmQ6qZUlEAMzPNcw7Z32dqJVMsKumdeWdfVWzxljK5Z_4aWCoiOYCy1RxDqVTcv4LlVI0vJ48c9hsaHCNmw"/>
+<div class="absolute bottom-1 right-1 px-space-xs py-0.5 rounded bg-bg-root/80 text-primary font-label-numeric-sm text-label-numeric-sm font-bold">LÍDER</div>
+</div>
+<span class="font-headline-lg text-headline-lg text-primary tracking-widest mt-space-xs text-center drop-shadow-[0_0_12px_rgba(253,199,98,0.5)] truncate w-full max-w-[220px]">MATEO R.</span>
+<span class="font-body-md-bold text-body-md-bold text-gold-light italic truncate max-w-[220px]">Don't Stop Believin'</span>
+<div class="mt-space-xs px-space-lg py-1 rounded-full bg-primary-container text-on-primary-container font-label-numeric-lg text-label-numeric-lg shadow-[0_0_24px_rgba(223,172,74,0.5)]">
+                  145 <span class="font-label-numeric-sm text-label-numeric-sm">PTS</span>
+</div>
+</div>
+<!-- Gold Pedestal Column -->
+<div class="w-full h-72 rounded-t-2xl bg-surface-container-high flex flex-col items-center justify-between p-space-sm shadow-[inset_0_6px_24px_rgba(253,199,98,0.45)]">
+<div class="w-16 h-1.5 rounded-full bg-primary opacity-90 mt-1 shadow-[0_0_12px_rgba(253,199,98,0.8)]"></div>
+<span class="font-headline-xl text-headline-xl text-primary/30">1</span>
+<div class="w-full text-center pb-space-xs font-label-numeric-sm text-label-numeric-sm text-primary tracking-widest font-bold">ORO • TOP STAGE</div>
+</div>
+</div>
+<!-- 3RD PLACE (BRONZE - DIEGO S.) -->
+<div class="flex flex-col items-center justify-end group">
+<div class="relative flex flex-col items-center mb-space-sm">
+<div class="w-10 h-10 rounded-full bg-podium-bronze text-surface-dim flex items-center justify-center font-headline-sm text-headline-sm shadow-[0_0_20px_rgba(205,127,50,0.6)] z-20 mb-[-12px]">
+                  3º
+                </div>
+<div class="relative w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden shadow-2xl p-1 bg-surface-bright">
+<img class="w-full h-full object-cover rounded-xl" data-alt="Energetic male pop vocalist Diego S. hitting high notes with warm bronze stage spotlights and purple background glow inside a nightclub stage performance" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjiBWWeEu_5PKJV6xrfA2D2BL_ljL6di3FvjcPH7ukaXsprK20P_2T6cpD1hTNg1Ppl5hVZKr2C0V9b9yJO9JV3Q_J_r-wM_U5hE4NXf7_ORolHxktTPI5fVDdQtkQRsKzo-6fQHkyr6gIzN_LHbaahQIbe-kNLlAjerwLejJIbTT0sxL8B3EVIV5Siula_AYQLLt0CVrL49vpW5hQuqtXnKWZrxQMKRxyZysUnxOi5P1dz1TqTNVMQg"/>
+</div>
+<span class="font-headline-md text-headline-md text-text-high tracking-wide mt-space-xs text-center truncate w-full max-w-[160px]">DIEGO S.</span>
+<span class="font-body-sm text-body-sm text-text-medium italic truncate max-w-[160px]">I Wanna Dance With Somebody</span>
+<div class="mt-space-xs px-space-md py-0.5 rounded-full bg-surface-2 text-podium-bronze font-label-numeric-md text-label-numeric-md">
+                  129 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">PTS</span>
+</div>
+</div>
+<!-- Bronze Pedestal Column -->
+<div class="w-full h-44 rounded-t-xl bg-surface-container-low flex flex-col items-center justify-between p-space-sm shadow-[inset_0_4px_16px_rgba(205,127,50,0.25)]">
+<div class="w-12 h-1 rounded-full bg-podium-bronze opacity-80 mt-1"></div>
+<span class="font-headline-xl text-headline-xl text-podium-bronze/40">3</span>
+<div class="w-full text-center pb-space-xs font-label-numeric-sm text-label-numeric-sm text-text-low uppercase tracking-widest">BRONCE</div>
+</div>
+</div>
+</div>
+<!-- Bottom Ambient Platform Glow -->
+<div class="w-full h-3 bg-gradient-to-r from-podium-silver via-primary to-podium-bronze rounded-full blur-[2px] opacity-80 z-20"></div>
+</div>
+<!-- STAGE METRICS TILE -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
+<div class="p-space-sm rounded-xl bg-surface-1 flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-purple-light text-[26px]">how_to_vote</span>
+<div class="flex flex-col">
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">VOTOS TOTALES</span>
+<span class="font-label-numeric-md text-label-numeric-md text-text-high font-bold">1,842</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-1 flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[26px]">graphic_eq</span>
+<div class="flex flex-col">
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">NIVEL AUDIO</span>
+<span class="font-label-numeric-md text-label-numeric-md text-tertiary font-bold">104.2 dB</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-1 flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-status-warning text-[26px]">local_fire_department</span>
+<div class="flex flex-col">
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">VIBRA DEL CLUB</span>
+<span class="font-label-numeric-md text-label-numeric-md text-status-warning font-bold">98% CALIENTE</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-1 flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[26px]">timer</span>
+<div class="flex flex-col">
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">TIEMPO RONDA</span>
+<span class="font-label-numeric-md text-label-numeric-md text-primary font-bold">04:18 MIN</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SIDE COLUMN: QR VOTING WIDGET & RANKINGS 4 TO 8 (COLS 9-12) -->
+<div class="xl:col-span-4 flex flex-col gap-space-md">
+<!-- PROMINENT QR CODE VOTING HERO CARD -->
+<div class="relative rounded-2xl bg-gradient-to-br from-surface-1 via-surface-2 to-surface-1 p-space-md overflow-hidden shadow-2xl">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-status-danger animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">VOTACIÓN PÚBLICA ACTIVA</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">SCAN RÁPIDO</span>
+</div>
+<div class="flex items-center gap-space-md mt-space-sm bg-surface-container-lowest/80 p-space-sm rounded-xl">
+<!-- Simulated Stylized SVG QR Code -->
+<div class="w-28 h-28 shrink-0 bg-text-high p-2 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(253,199,98,0.4)]">
+<svg class="w-full h-full text-bg-root" fill="currentColor" viewbox="0 0 100 100">
+<!-- Outer Corners -->
+<rect height="26" rx="4" width="26" x="5" y="5"></rect>
+<rect fill="white" height="18" width="18" x="9" y="9"></rect>
+<rect height="10" width="10" x="13" y="13"></rect>
+<rect height="26" rx="4" width="26" x="69" y="5"></rect>
+<rect fill="white" height="18" width="18" x="73" y="9"></rect>
+<rect height="10" width="10" x="77" y="13"></rect>
+<rect height="26" rx="4" width="26" x="5" y="69"></rect>
+<rect fill="white" height="18" width="18" x="9" y="73"></rect>
+<rect height="10" width="10" x="13" y="77"></rect>
+<!-- Data Matrix Pixels -->
+<rect height="6" width="6" x="36" y="8"></rect>
+<rect height="6" width="6" x="46" y="8"></rect>
+<rect height="6" width="6" x="56" y="14"></rect>
+<rect height="6" width="6" x="36" y="24"></rect>
+<rect height="6" width="8" x="46" y="24"></rect>
+<rect height="8" width="6" x="8" y="36"></rect>
+<rect height="6" width="8" x="18" y="46"></rect>
+<rect height="8" width="8" x="36" y="38"></rect>
+<rect height="6" width="6" x="48" y="38"></rect>
+<rect height="6" width="6" x="58" y="38"></rect>
+<rect height="8" width="8" x="68" y="38"></rect>
+<rect height="6" width="6" x="82" y="38"></rect>
+<rect height="6" width="6" x="38" y="52"></rect>
+<rect height="6" width="12" x="50" y="52"></rect>
+<rect height="8" width="6" x="68" y="52"></rect>
+<rect height="6" width="6" x="38" y="66"></rect>
+<rect height="6" width="6" x="48" y="66"></rect>
+<rect height="8" width="8" x="58" y="66"></rect>
+<rect height="6" width="8" x="38" y="80"></rect>
+<rect height="8" width="6" x="52" y="78"></rect>
+<rect height="6" width="8" x="64" y="82"></rect>
+<rect height="8" width="6" x="78" y="72"></rect>
+<rect height="6" width="6" x="86" y="84"></rect>
+</svg>
+</div>
+<div class="flex flex-col justify-center min-w-0">
+<span class="font-headline-sm text-headline-sm text-text-high tracking-wider uppercase leading-tight">ESCANEA PARA VOTAR</span>
+<span class="font-body-sm text-body-sm text-podium-gold font-semibold mt-0.5">micclub.live/votar</span>
+<div class="mt-space-xs inline-flex items-center gap-space-xs text-text-medium font-label-numeric-sm text-label-numeric-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">table_restaurant</span>
+<span>DESDE TU MESA</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RANKINGS LIST 4 TO 8 -->
+<div class="flex flex-col bg-surface-1/90 rounded-2xl p-space-md shadow-2xl">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-text-medium text-[20px]">format_list_numbered</span>
+<span class="font-headline-sm text-headline-sm tracking-wider text-text-high uppercase">TABLA DE POSICIONES (4º A 8º)</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">TOP 8</span>
+</div>
+<div class="flex flex-col gap-space-xs mt-space-xs">
+<!-- 4. Valentina P. -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-2 hover:bg-surface-bright transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center font-label-numeric-md text-label-numeric-md text-text-high shrink-0">4</span>
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Portrait of singer Valentina P. smiling under moody magenta and dark violet neon stage lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgpT4WmJnL5oMEiyPg0u9tcW22rSaSr7fj7TBza9ft7X1eV33dyBleMNARpSbQKbDAXrUMRFPTJdy9bRU2O7rlpYnfAgHfaUPskI9Sus_v0mGMczfur4q0MlirPHA91wOEiZygmJxi_jF-kJ4U1JRJrfqcDbu7kZsAdX-sisGSn6Qki9QBThSsAD0qMRgSObsbkISoaH4nS0uL1Sh7OLycVh0S12ARbik0CxpYMluA--auMMnPKv5jQw"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Valentina P.</span>
+<span class="font-body-sm text-body-sm text-text-medium truncate">Flowers</span>
+</div>
+</div>
+<div class="font-label-numeric-md text-label-numeric-md text-primary font-bold shrink-0 ml-space-xs">
+                124 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium font-normal">PTS</span>
+</div>
+</div>
+<!-- 5. Andrés K. -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-2 hover:bg-surface-bright transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center font-label-numeric-md text-label-numeric-md text-text-high shrink-0">5</span>
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Portrait of male singer Andrés K. wearing jacket in club atmosphere with warm orange backlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVtp6xQtAZsttjRAJfruGKglLmnaIvPcznIBD_meqj1R-LiIGoyBWUVWUJxpOpConVfEehmTYFPxJm-qdwzjNuxiJX6RLnGKOuPyCS0Hy-H1gIg2hkvegpuBjqyVFJ5f11G2RGIZBoI1FbpFPtrDKSkasM8YtOr5K5-3kBdw1OH19nwJaKjGpL5qNb1Wu13MWaaL8Oir7-EHm7gKfV5gBpUYQaTO7LxYY2qL8He5qybH-MFmPcb9wZ9A"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Andrés K.</span>
+<span class="font-body-sm text-body-sm text-text-medium truncate">Billie Jean</span>
+</div>
+</div>
+<div class="font-label-numeric-md text-label-numeric-md text-primary font-bold shrink-0 ml-space-xs">
+                119 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium font-normal">PTS</span>
+</div>
+</div>
+<!-- 6. Sofía T. -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-2 hover:bg-surface-bright transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center font-label-numeric-md text-label-numeric-md text-text-high shrink-0">6</span>
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Portrait of female vocalist Sofía T. with stage mic in cyan and deep purple rim light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaKB8UdspCi5GhNGOW9Dy_ado80oKFJc0fvQ1RxJfVFJUzfsDel80-eJKmnw_WC6lUMSNlr35knOlFfekngABDCC3WLURljY25jUNJ2TobD4SBd7SbEBqB1c219xfbdgjhzIwsyHQruj3yDV05ZIb6_9MA9gFoZtkYqk6CFyheaVwg1yK-i-LrUhUfzEJkX7HlhCJHHACik9QZSCG8kbN0n78FgtgxtWXE237JbM3msOABiirTtIDFLw"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Sofía T.</span>
+<span class="font-body-sm text-body-sm text-text-medium truncate">Shape of You</span>
+</div>
+</div>
+<div class="font-label-numeric-md text-label-numeric-md text-text-high font-bold shrink-0 ml-space-xs">
+                115 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium font-normal">PTS</span>
+</div>
+</div>
+<!-- 7. Javier M. -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-2 hover:bg-surface-bright transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center font-label-numeric-md text-label-numeric-md text-text-high shrink-0">7</span>
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Male performer Javier M. singing with dark club background and yellow spotlight accents" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDH6zeQUPFPjY0lSypJec-bbxuVjcSBEcOvg2OgIt9_6N569h5ObLX7uAN2cUmhHYPIlzAyZssbWjCQv5IiP8B7YeolDXvgAoCUV3WN7PJ61si6pY83eL1RawuGgzq7EPincVdYdH4YLQj7qF8eOTq2SNqfs72YYcTsDys7ySwMf-fHpnKY-hGkJOwYjbvaTb-SxB1VRFY5zB-R9kY6HKFNbsbkRkuZcUcesqy2zYqr0vNoSNNM9l7KnQ"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Javier M.</span>
+<span class="font-body-sm text-body-sm text-text-medium truncate">Livin' on a Prayer</span>
+</div>
+</div>
+<div class="font-label-numeric-md text-label-numeric-md text-text-high font-bold shrink-0 ml-space-xs">
+                110 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium font-normal">PTS</span>
+</div>
+</div>
+<!-- 8. Elena G. -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-2 hover:bg-surface-bright transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center font-label-numeric-md text-label-numeric-md text-text-high shrink-0">8</span>
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Portrait of Elena G. performing in soft neon violet stage atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJ39HyVjz-Tc-mFeFCcMxnGX5LwSHV8YfbOA9ajJ84FbzjRmAlKFyCBHmB_HMePFmy3QIKjCrjjX7epcMldyo7ihTczDOR6eNAljTNBG9d90WKkg-a1p3BoXXBCW_tGojCFFj3Q1uuNsid6TOOg4djBWUNCJUe6hjGdV8CBsPH53_UlnbgOtWPySXFfs9f-Ea_x32tOHRN9tr_39cqezzEVrHODKCuxIFMm8vrHiIG9A1wEItFEG7TEQ"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Elena G.</span>
+<span class="font-body-sm text-body-sm text-text-medium truncate">Shallow</span>
+</div>
+</div>
+<div class="font-label-numeric-md text-label-numeric-md text-text-high font-bold shrink-0 ml-space-xs">
+                106 <span class="font-label-numeric-sm text-label-numeric-sm text-text-medium font-normal">PTS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM LIVE TICKER / MARQUEE (GLASSMORPHISM WIDESCREEN HUD) -->
+<div class="relative z-20 mt-space-md w-full rounded-2xl bg-surface-1/90 backdrop-blur-xl p-space-sm shadow-[0_12px_36px_rgba(0,0,0,0.8)] overflow-hidden">
+<div class="flex flex-col lg:flex-row items-center justify-between gap-space-md">
+<!-- Live Performer Spotlight Pill -->
+<div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-xl bg-surface-container-high w-full lg:w-auto shrink-0 shadow-lg">
+<div class="flex items-center justify-center w-8 h-8 rounded-full bg-status-danger text-on-surface animate-pulse">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-status-danger uppercase tracking-wider font-bold">CANTANDO EN VIVO</span>
+<div class="font-body-md-bold text-body-md-bold text-text-high truncate">
+              Lucía M. <span class="text-primary font-body-sm text-body-sm font-normal">— "Bohemian Rhapsody"</span>
+</div>
+</div>
+</div>
+<!-- Scrolling Marquee Stream -->
+<div class="relative flex-1 overflow-hidden w-full py-1">
+<div class="flex items-center gap-space-xl whitespace-nowrap animate-[marquee_24s_linear_infinite]">
+<div class="flex items-center gap-space-xs text-text-high">
+<span class="material-symbols-outlined text-primary text-[20px]">hourglass_top</span>
+<span class="font-body-sm text-body-sm text-text-medium">PRÓXIMO EN ESCENARIO:</span>
+<span class="font-body-sm-bold text-body-sm-bold text-primary">Valentina R. — "Rolling in the Deep"</span>
+</div>
+<span class="text-text-low">•</span>
+<div class="flex items-center gap-space-xs text-text-high">
+<span class="material-symbols-outlined text-podium-gold text-[20px]">emoji_events</span>
+<span class="font-body-sm text-body-sm text-text-medium">GRAN PREMIO:</span>
+<span class="font-body-sm-bold text-body-sm-bold text-gold-light">$500 USD EN EFECTIVO + TROFEO MIC CLUB ORO</span>
+</div>
+<span class="text-text-low">•</span>
+<div class="flex items-center gap-space-xs text-text-high">
+<span class="material-symbols-outlined text-status-warning text-[20px]">whatshot</span>
+<span class="font-body-sm text-body-sm text-text-medium">AUDIENCIA:</span>
+<span class="font-body-sm-bold text-body-sm-bold text-status-warning">🔥 98% EUFORIA REGISTRADA</span>
+</div>
+<span class="text-text-low">•</span>
+<div class="flex items-center gap-space-xs text-text-high">
+<span class="material-symbols-outlined text-purple-light text-[20px]">loyalty</span>
+<span class="font-body-sm text-body-sm text-text-medium">PATROCINADOR OFICIAL:</span>
+<span class="font-body-sm-bold text-body-sm-bold text-secondary">BEATS AUDIO &amp; ENERGY DRINK STAGE</span>
+</div>
+</div>
+</div>
+<!-- Right Club Branding Tag -->
+<div class="hidden 2xl:flex items-center gap-space-xs px-space-md py-space-xs rounded-xl bg-surface-2 text-text-medium font-label-numeric-sm text-label-numeric-sm shrink-0">
+<span class="material-symbols-outlined text-podium-gold text-[18px]">verified</span>
+<span>SISTEMA DE CALIFICACIÓN OFICIAL 2026</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      // Dynamic live particle simulation effect on canvas background
+      const stage = document.querySelector(".relative.w-full");
+      if (!stage) return;
+
+      // Random micro-pulse on score update
+      setInterval(() => {
+        const leaderBadge = document.querySelector(".animate-bounce");
+        if (leaderBadge) {
+          leaderBadge.style.filter = "drop-shadow(0 0 30px rgba(253, 199, 98, 0.95))";
+          setTimeout(() => {
+            leaderBadge.style.filter = "drop-shadow(0 0 20px rgba(253, 199, 98, 0.7))";
+          }, 600);
+        }
+      }, 4000);
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest py-space-lg shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]"><div class="w-full px-gutter-md lg:px-gutter-lg flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-text-medium"><div><span class="font-headline-sm text-headline-sm text-primary">MIC CLUB</span> © 2025 Live Production &amp; Stage Engine.</div><div class="flex items-center gap-space-md font-label-numeric-sm text-label-numeric-sm"><span>LATENCIA STAGE: <span class="text-tertiary">12ms</span></span><span>CONEXIÓN TV: <span class="text-podium-gold">ACTIVA</span></span><span>MIC STATUS: <span class="text-tertiary">SINCRO OK</span></span></div></div></footer></body></html>

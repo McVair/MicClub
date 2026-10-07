@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0D0C10;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-error-container": "#ffdad6", "surface": "#141317", "outline": "#9b8f7d", "bg-root": "#0D0C10", "status-warning": "#FF7A35", "secondary-container": "#7100b0", "podium-silver": "#C0C0C0", "on-tertiary-fixed": "#002115", "outline-variant": "#4f4536", "secondary-fixed-dim": "#e3b5ff", "surface-container-highest": "#363439", "primary-fixed": "#ffdea8", "inverse-surface": "#e6e1e7", "on-error": "#690005", "on-primary-fixed-variant": "#5e4200", "purple-light": "#B44DFF", "surface-container": "#201f23", "on-surface": "#e6e1e7", "secondary-fixed": "#f3daff", "status-danger": "#FF3D6B", "on-secondary-fixed": "#2f004c", "surface-container-lowest": "#0f0e12", "primary": "#fdc762", "on-background": "#e6e1e7", "tertiary-fixed": "a4f3cf", "surface-tint": "#f3be5a", "on-surface-variant": "#d3c5b1", "text-low": "#5A5863", "inverse-primary": "#7c5800", "podium-bronze": "#CD7F32", "tertiary-fixed-dim": "#88d6b4", "primary-container": "#dfac4a", "on-tertiary": "#003827", "tertiary-container": "#75c3a2", "surface-container-high": "#2b292e", "on-secondary": "#4d007a", "primary-fixed-dim": "#f3be5a", "on-tertiary-container": "#005039", "on-primary": "#422d00", "error-container": "#93000a", "on-primary-fixed": "#271900", "text-high": "#F4F4F6", "surface-1": "#16151A", "gold-light": "#FCE0AD", "text-medium": "#92909C", "surface-variant": "#363439", "surface-container-low": "#1c1b1f", "border-gold": "rgba(223, 172, 74, 0.25)", "surface-bright": "#3a383d", "podium-gold": "#DFAC4A", "inverse-on-surface": "#313034", "error": "#ffb4ab", "background": "#141317", "on-primary-container": "#5d4100", "secondary": "#e3b5ff", "on-secondary-container": "#daa2ff", "on-secondary-fixed-variant": "#6e00ab", "on-tertiary-fixed-variant": "#00513a", "tertiary": "#91dfbd", "gold-dark": "#8E5B12", "surface-dim": "#141317", "surface-2": "#212026" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin-md": "2rem", "gutter-lg": "2rem", "space-md": "1rem", "gutter": "1rem", "margin-lg": "3rem", "margin": "1rem", "space-xs": "0.25rem", "space-xl": "2.5rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "gutter-md": "1.5rem" }, fontFamily: { "body-sm": ["Inter"], "label-numeric-sm": ["JetBrains Mono"], "body-md": ["Inter"], "headline-md": ["Bebas Neue"], "label-numeric-lg": ["JetBrains Mono"], "headline-lg-mobile": ["Bebas Neue"], "headline-lg": ["Bebas Neue"], "label-numeric-md": ["JetBrains Mono"], "headline-xl": ["Bebas Neue"], "body-sm-bold": ["Inter"], "label-sm": ["Inter"], "headline-sm": ["Bebas Neue"], "body-md-bold": ["Inter"], "headline-xl-mobile": ["Bebas Neue"], "body-lg": ["Inter"] }, fontSize: { "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-numeric-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "28px", "letterSpacing": "1px", "fontWeight": "400" }], "label-numeric-lg": ["22px", { "lineHeight": "28px", "fontWeight": "700" }], "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "1.5px", "fontWeight": "400" }], "headline-lg": ["36px", { "lineHeight": "40px", "letterSpacing": "1.5px", "fontWeight": "400" }], "label-numeric-md": ["16px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-xl": ["56px", { "lineHeight": "60px", "letterSpacing": "2px", "fontWeight": "400" }], "body-sm-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "24px", "letterSpacing": "1px", "fontWeight": "400" }], "body-md-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-xl-mobile": ["40px", { "lineHeight": "44px", "letterSpacing": "1.5px", "fontWeight": "400" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-bg-root text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-1/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.6)]"><div class="h-20 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[24px] drop-shadow-[0_0_10px_rgba(223,172,74,0.6)]">mic</span><span class="font-headline-md text-headline-md tracking-wider text-primary drop-shadow-[0_0_12px_rgba(223,172,74,0.4)]">MIC CLUB</span></div><div class="h-6 px-space-xs rounded-full bg-surface-2 flex items-center gap-1 shadow-[0_0_12px_rgba(255,61,107,0.25)]"><span class="w-2 h-2 rounded-full bg-status-danger animate-pulse"></span><span class="font-label-numeric-sm text-[10px] uppercase text-text-high">EN VIVO - FECHA 3</span></div></div><div class="flex items-center gap-space-xs"><button class="h-11 px-space-sm rounded-full bg-surface-2 flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="font-label-sm text-label-sm truncate max-w-[100px]">Edición Primavera 2026</span><span class="material-symbols-outlined text-[18px]">expand_more</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-20 pb-28 px-margin bg-bg-root min-h-screen"><div class="flex flex-col w-full gap-space-lg relative pb-space-xl">
+<!-- Glowing Background Ambient Spheres -->
+<div class="absolute -top-12 -left-10 w-44 h-44 rounded-full bg-primary/10 blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-80 -right-12 w-52 h-52 rounded-full bg-secondary-container/20 blur-3xl pointer-events-none -z-10"></div>
+<!-- Header Navigation & Title -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<button class="h-10 px-space-sm rounded-full bg-surface-container flex items-center gap-1.5 text-text-medium hover:text-text-high transition-colors shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span class="font-label-sm text-label-sm">Volver al escenario</span>
+</button>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="font-label-numeric-sm text-label-numeric-sm">LIVE SEASON</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-gold-light uppercase tracking-wider">
+        Reserva tu Canción
+      </h1>
+<p class="font-body-sm text-body-sm text-text-medium">
+        Completá tus datos, asegurá tu turno y sumá puntos para la tabla general.
+      </p>
+</div>
+</div>
+<!-- Progress Bar (Gamified Delight) -->
+<div class="flex flex-col gap-1.5 p-space-sm rounded-xl bg-surface-1 shadow-md">
+<div class="flex justify-between items-center text-label-numeric-sm font-label-numeric-sm">
+<span class="text-text-medium uppercase tracking-wider flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+        Bonificación activa
+      </span>
+<span class="text-primary font-bold" id="totalPointsBadge">+17 PTS EN JUEGO</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-purple-light transition-all duration-500 rounded-full" id="registrationProgress" style="width: 35%;"></div>
+</div>
+</div>
+<form class="flex flex-col gap-space-lg" id="bookingForm" onsubmit="event.preventDefault();">
+<!-- STEP 1: IDENTITY -->
+<div class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-1 shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-2 flex items-center justify-center font-label-numeric-sm text-label-numeric-sm text-primary">
+            1
+          </div>
+<span class="font-headline-sm text-headline-sm text-text-high tracking-wide uppercase">Identidad de Cantante</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm px-2 py-0.5 rounded-full bg-surface-container text-text-medium">Paso 1 de 4</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant flex items-center justify-between" for="singerEmail">
+<span>Correo electrónico registrado</span>
+<span class="text-text-low text-[10px] font-normal">Requerido</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-text-low text-[20px] pointer-events-none">mail</span>
+<input class="w-full h-12 pl-10 pr-10 rounded-lg bg-surface-2 text-text-high font-body-md text-body-md focus:outline-none focus:bg-surface-bright transition-all placeholder:text-text-low" id="singerEmail" placeholder="tu.alias@karaoke.com" type="email" value="marina.vocal@clubkaraoke.io"/>
+<div class="absolute right-3 text-tertiary flex items-center justify-center" id="emailValidIcon">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+</div>
+<!-- Player Profile Card (Delightful Recognition State) -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-2" id="playerStatsCard">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-full bg-gold-dark/40 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-sm-bold text-body-sm-bold text-text-high truncate">Marina 'La Voz' Soler</span>
+<span class="px-1.5 py-0.2 rounded bg-primary/20 text-gold-light font-label-numeric-sm text-[10px]">RANGO ORO</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">35 pts acumulados en temporada</span>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0 pl-2">
+<span class="font-headline-sm text-headline-sm text-primary">#4</span>
+<span class="font-label-numeric-sm text-[10px] text-text-low uppercase">Ranking</span>
+</div>
+</div>
+</div>
+<!-- STEP 2: EVENT & SEATS -->
+<div class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-1 shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-2 flex items-center justify-center font-label-numeric-sm text-label-numeric-sm text-primary">
+            2
+          </div>
+<span class="font-headline-sm text-headline-sm text-text-high tracking-wide uppercase">Fecha y Entradas</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm px-2 py-0.5 rounded-full bg-surface-container text-tertiary">Lugares limitados</span>
+</div>
+<!-- Event Picker -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="eventDateSelect">Seleccionar Fecha de Torneo</label>
+<div class="relative">
+<select class="w-full h-12 pl-3 pr-10 rounded-lg bg-surface-2 text-text-high font-body-md text-body-md appearance-none focus:outline-none focus:bg-surface-bright transition-all cursor-pointer" id="eventDateSelect">
+<option selected="" value="fecha-3">Viernes 28 Mar - Semifinal Nocturna (21:30 hs)</option>
+<option value="fecha-4">Sábado 29 Mar - Gran Ronda Duelo (22:00 hs)</option>
+<option value="fecha-esp">Jueves 03 Abr - Open Mic All-Stars (20:45 hs)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-text-medium pointer-events-none text-[22px]">keyboard_arrow_down</span>
+</div>
+</div>
+<!-- Real-time Seats Badge -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-2">
+<div class="flex items-center gap-2">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-danger opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-status-danger"></span>
+</span>
+<span class="font-body-sm text-body-sm text-text-high">Quedan <strong class="text-status-danger">8 lugares</strong> disponibles</span>
+</div>
+<span class="font-label-numeric-sm text-[11px] text-text-medium">Mesas frontales</span>
+</div>
+<!-- Stepper for Guests -->
+<div class="flex flex-col gap-1.5 mt-1">
+<div class="flex justify-between items-center">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Acompañantes / Hinchada</label>
+<span class="font-label-numeric-sm text-label-numeric-sm text-primary">+1 pt por amigo en mesa</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-2">
+<div class="flex flex-col">
+<span class="font-body-sm-bold text-body-sm-bold text-text-high">Hinchada confirmada</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-tertiary" id="guestPointsTag">4 personas (+4 pts de aguante)</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-text-high hover:bg-surface-bright active:scale-95 transition-all" id="btnMinusGuest" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-label-numeric-lg text-label-numeric-lg text-primary w-6 text-center" id="guestCountDisplay">4</span>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-text-high hover:bg-surface-bright active:scale-95 transition-all" id="btnAddGuest" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- STEP 3: SONG SELECTION -->
+<div class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-1 shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-2 flex items-center justify-center font-label-numeric-sm text-label-numeric-sm text-primary">
+            3
+          </div>
+<span class="font-headline-sm text-headline-sm text-text-high tracking-wide uppercase">Canción de Escenario</span>
+</div>
+<div class="flex items-center gap-1 text-purple-light">
+<span class="material-symbols-outlined text-[16px]">music_note</span>
+<span class="font-label-numeric-sm text-[11px] uppercase">Pitch Match</span>
+</div>
+</div>
+<!-- Track Name & Artist Inputs -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="songTitleInput">Título del tema</label>
+<input class="w-full h-12 px-3 rounded-lg bg-surface-2 text-text-high font-body-md text-body-md focus:outline-none focus:bg-surface-bright transition-all placeholder:text-text-low" id="songTitleInput" placeholder="Ej. Like a Prayer" type="text" value="Bohemian Rhapsody"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="artistInput">Banda o Artista Original</label>
+<input class="w-full h-12 px-3 rounded-lg bg-surface-2 text-text-high font-body-md text-body-md focus:outline-none focus:bg-surface-bright transition-all placeholder:text-text-low" id="artistInput" placeholder="Ej. Madonna" type="text" value="Queen"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant flex items-center justify-between" for="ytUrlInput">
+<span>Enlace de YouTube (Pista Instrumental / Karaoke)</span>
+<span class="text-status-danger text-[11px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">smart_display</span> Oficial
+            </span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-status-danger text-[20px] pointer-events-none">link</span>
+<input class="w-full h-12 pl-10 pr-3 rounded-lg bg-surface-2 text-text-high font-body-md text-body-md focus:outline-none focus:bg-surface-bright transition-all placeholder:text-text-low" id="ytUrlInput" placeholder="https://youtube.com/watch?v=..." type="url" value="https://youtube.com/watch?v=fJ9rUzIMcZQ"/>
+</div>
+</div>
+</div>
+<!-- YouTube Live Card Preview -->
+<div class="flex flex-col p-2.5 rounded-lg bg-surface-2 shadow-inner" id="ytPreviewCard">
+<div class="relative w-full h-36 rounded-md overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="Retro cinematic illuminated concert stage with golden mic in focus and neon purple laser spotlights beam in the dark hazy background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC50X-2DQbZkV5-3zrtawaZb0OsP7C39KcaCWWcp3ksthr-AB_5R0ZdqNwEewkLQ0QFexyJaKmVreX5uYA6BZ1UoQl7ILuv5kor-zHtAr5AW0nLMDzWEpakPfE6xZx4m3Kw0lhwuywUinYPKUXTDXDdv656vBgaJDEAhNAnH3zb1AFY15TqbRKvNWjUc_ica6Fxm9hVZ-5gxtv_E3ljt-gHwtGty-SXynCbJtICiMMoQZNDKYgHqzSpNQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-bg-root via-transparent to-black/40"></div>
+<div class="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-danger/90 text-text-high">
+<span class="material-symbols-outlined text-[14px]">smart_display</span>
+<span class="font-label-numeric-sm text-[10px] tracking-wider uppercase font-bold">KARAOKE HQ</span>
+</div>
+<div class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-bg-root/80 backdrop-blur-md text-gold-light font-label-numeric-sm text-[11px]">
+            03:45
+          </div>
+</div>
+<div class="mt-2.5 flex flex-col">
+<span class="font-body-sm-bold text-body-sm-bold text-text-high leading-tight">Queen - Bohemian Rhapsody (Official Karaoke Version)</span>
+<span class="font-label-numeric-sm text-[11px] text-text-medium mt-0.5">Canal: SingKing Karaoke • Letra sincronizada HD</span>
+</div>
+<!-- Toggle Track Verification Check -->
+<div class="mt-3 pt-2.5 flex items-center justify-between">
+<div class="flex flex-col pr-2">
+<span class="font-body-sm text-body-sm text-text-high">Pista verificada por vos</span>
+<span class="font-label-numeric-sm text-[11px] text-primary">Confirmo tono y tempo (+3 pts)</span>
+</div>
+<button aria-checked="true" class="w-12 h-7 rounded-full bg-primary flex items-center px-1 transition-all cursor-pointer shadow-[0_0_12px_rgba(223,172,74,0.4)]" id="trackToggleBtn" role="switch" type="button">
+<div class="w-5 h-5 rounded-full bg-on-primary translate-x-5 transition-transform flex items-center justify-center" id="trackToggleThumb">
+<span class="material-symbols-outlined text-[13px] text-primary">check</span>
+</div>
+</button>
+</div>
+</div>
+</div>
+<!-- STEP 4: REFERRAL / COMMUNITY VIBE -->
+<div class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-1 shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-2 flex items-center justify-center font-label-numeric-sm text-label-numeric-sm text-primary">
+            4
+          </div>
+<span class="font-headline-sm text-headline-sm text-text-high tracking-wide uppercase">Comunidad &amp; Anfitrión</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm px-2 py-0.5 rounded-full bg-secondary-container/40 text-secondary">+10 pts amigo</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant flex items-center justify-between" for="referrerEmail">
+<span>¿Quién te invitó a cantar? (Opcional)</span>
+<span class="text-secondary font-label-numeric-sm text-[10px]">+10 pts para él</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-secondary text-[20px] pointer-events-none">card_giftcard</span>
+<input class="w-full h-12 pl-10 pr-3 rounded-lg bg-surface-2 text-text-high font-body-md text-body-md focus:outline-none focus:bg-surface-bright transition-all placeholder:text-text-low" id="referrerEmail" placeholder="email.amigo@club.com" type="email" value="lucas.dj@clubkaraoke.io"/>
+</div>
+</div>
+<!-- Micro badge delight message -->
+<div class="flex items-center gap-2 px-space-sm py-2 rounded-lg bg-surface-2 text-text-medium">
+<span class="material-symbols-outlined text-purple-light text-[18px]">handshake</span>
+<p class="font-body-sm text-[12px] text-on-surface-variant">Lucas recibirá los puntos apenas termines tu canción en el escenario.</p>
+</div>
+</div>
+<!-- Summary Points Card -->
+<div class="p-space-md rounded-xl bg-gradient-to-br from-surface-1 via-surface-2 to-surface-1 flex flex-col gap-2 shadow-lg">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-text-medium uppercase tracking-wider">Desglose de Puntos por Reserva</span>
+<span class="font-label-numeric-md text-label-numeric-md text-gold-light" id="ptsCalculation">+17 PTS</span>
+</div>
+<div class="flex justify-between items-center text-body-sm text-text-medium pt-1">
+<span>Registro de tema adelantado</span>
+<span class="font-label-numeric-sm text-text-high font-bold">+10 pts</span>
+</div>
+<div class="flex justify-between items-center text-body-sm text-text-medium">
+<span>4 Invitados en tu mesa</span>
+<span class="font-label-numeric-sm text-text-high font-bold">+4 pts</span>
+</div>
+<div class="flex justify-between items-center text-body-sm text-text-medium">
+<span>Pista verificada por link</span>
+<span class="font-label-numeric-sm text-text-high font-bold">+3 pts</span>
+</div>
+</div>
+<!-- PRIMARY ACTION BUTTON -->
+<div class="flex flex-col gap-2 pt-2">
+<button class="w-full h-14 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline-sm text-headline-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(223,172,74,0.45)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer" id="btnSubmitReservation" type="button">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+<span>Confirmar Reserva y Canción</span>
+</button>
+<p class="text-center font-label-numeric-sm text-[11px] text-text-low">
+        Recibirás una notificación push 10 minutos antes de tu turno en el escenario.
+      </p>
+</div>
+</form>
+<!-- Interactive Modal / Notification Trigger (Hidden Delight) -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-root/80 backdrop-blur-md" id="delightSuccessModal">
+<div class="flex flex-col items-center text-center p-space-lg rounded-2xl bg-surface-1 max-w-sm w-full shadow-[0_20px_50px_rgba(0,0,0,0.9)]">
+<div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary mb-space-sm shadow-[0_0_24px_rgba(223,172,74,0.5)]">
+<span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">mic</span>
+</div>
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-text-high uppercase">¡Turno Asegurado!</span>
+<p class="font-body-md text-body-md text-text-medium mt-1 mb- space-md">
+        Has sumado <strong class="text-gold-light" id="confirmedPtsDisplay">+17 PTS</strong> a tu rango de temporada. Tu tema ya está en la consola del DJ.
+      </p>
+<button class="w-full h-12 rounded-full bg-surface-2 text-text-high font-label-sm text-label-sm uppercase tracking-wide hover:bg-surface-bright transition-all" id="btnDismissModal" type="button">
+        Entendido, ir al Lounge
+      </button>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    let guestCount = 4;
+    let isTrackConfirmed = true;
+
+    const guestCountDisplay = document.getElementById('guestCountDisplay');
+    const guestPointsTag = document.getElementById('guestPointsTag');
+    const btnMinusGuest = document.getElementById('btnMinusGuest');
+    const btnAddGuest = document.getElementById('btnAddGuest');
+    const trackToggleBtn = document.getElementById('trackToggleBtn');
+    const trackToggleThumb = document.getElementById('trackToggleThumb');
+    const totalPointsBadge = document.getElementById('totalPointsBadge');
+    const ptsCalculation = document.getElementById('ptsCalculation');
+    const confirmedPtsDisplay = document.getElementById('confirmedPtsDisplay');
+    const btnSubmit = document.getElementById('btnSubmitReservation');
+    const modal = document.getElementById('delightSuccessModal');
+    const btnDismiss = document.getElementById('btnDismissModal');
+
+    function updatePoints() {
+      const basePts = 10;
+      const trackPts = isTrackConfirmed ? 3 : 0;
+      const friendsPts = guestCount;
+      const total = basePts + trackPts + friendsPts;
+
+      totalPointsBadge.textContent = `+${total} PTS EN JUEGO`;
+      ptsCalculation.textContent = `+${total} PTS`;
+      confirmedPtsDisplay.textContent = `+${total} PTS`;
+    }
+
+    if (btnMinusGuest && btnAddGuest) {
+      btnMinusGuest.addEventListener('click', () => {
+        if (guestCount > 0) {
+          guestCount--;
+          guestCountDisplay.textContent = guestCount;
+          guestPointsTag.textContent = `${guestCount} personas (+${guestCount} pts de aguante)`;
+          updatePoints();
+        }
+      });
+
+      btnAddGuest.addEventListener('click', () => {
+        if (guestCount < 12) {
+          guestCount++;
+          guestCountDisplay.textContent = guestCount;
+          guestPointsTag.textContent = `${guestCount} personas (+${guestCount} pts de aguante)`;
+          updatePoints();
+        }
+      });
+    }
+
+    if (trackToggleBtn && trackToggleThumb) {
+      trackToggleBtn.addEventListener('click', () => {
+        isTrackConfirmed = !isTrackConfirmed;
+        trackToggleBtn.setAttribute('aria-checked', isTrackConfirmed.toString());
+        
+        if (isTrackConfirmed) {
+          trackToggleThumb.classList.add('translate-x-5');
+          trackToggleThumb.classList.remove('translate-x-0');
+          trackToggleBtn.classList.remove('bg-surface-container-highest');
+          trackToggleBtn.classList.add('bg-primary');
+        } else {
+          trackToggleThumb.classList.remove('translate-x-5');
+          trackToggleThumb.classList.add('translate-x-0');
+          trackToggleBtn.classList.remove('bg-primary');
+          trackToggleBtn.classList.add('bg-surface-container-highest');
+        }
+        updatePoints();
+      });
+    }
+
+    if (btnSubmit && modal) {
+      btnSubmit.addEventListener('click', () => {
+        modal.classList.remove('hidden');
+      });
+    }
+
+    if (btnDismiss && modal) {
+      btnDismiss.addEventListener('click', () => {
+        modal.classList.add('hidden');
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe pointer-events-none" data-active-classes="text-primary drop-shadow-[0_0_12px_rgba(223,172,74,0.5)]"><div class="px-margin pb-space-sm flex justify-center w-full"><div class="pointer-events-auto h-16 w-full max-w-md rounded-full bg-surface-1/80 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(0,0,0,0.85)] flex items-center justify-around px-space-sm"><a class="flex flex-col items-center justify-center min-w-[48px] h-12 text-on-surface-variant hover:text-on-surface transition-all" data-path="live-stage" href="#"><span class="material-symbols-outlined text-[24px]">podium</span><span class="font-label-sm text-[10px]">Escenario</span></a><a class="flex flex-col items-center justify-center min-w-[48px] h-12 text-on-surface-variant hover:text-on-surface transition-all" data-path="song-queue" href="#"><span class="material-symbols-outlined text-[24px]">queue_music</span><span class="font-label-sm text-[10px]">Cola</span></a><a class="flex flex-col items-center justify-center min-w-[48px] h-12 text-on-surface-variant hover:text-on-surface transition-all" data-path="leaderboard" href="#"><span class="material-symbols-outlined text-[24px]">leaderboard</span><span class="font-label-sm text-[10px]">Ranking</span></a><a class="flex flex-col items-center justify-center min-w-[48px] h-12 text-on-surface-variant hover:text-on-surface transition-all" data-path="tournament-bracket" href="#"><span class="material-symbols-outlined text-[24px]">emoji_events</span><span class="font-label-sm text-[10px]">Torneo</span></a><a class="flex flex-col items-center justify-center min-w-[48px] h-12 text-on-surface-variant hover:text-on-surface transition-all" data-path="lounge-chat" href="#"><span class="material-symbols-outlined text-[24px]">forum</span><span class="font-label-sm text-[10px]">Lounge</span></a></div></div></nav></body></html>

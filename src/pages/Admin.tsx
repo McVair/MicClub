@@ -394,14 +394,22 @@ export function AdminPage({
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 pb-28">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-micclub-border">
+    <div className="max-w-5xl mx-auto px-4 py-6 pb-28 text-on-surface">
+      {/* Top Configuration Header (Stitch Style) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-border-gold">
         <div>
-          <button onClick={onBack} className="text-xs text-micclub-text-muted hover:text-micclub-gold flex items-center gap-1 mb-1">
+          <button onClick={onBack} className="text-xs text-text-medium hover:text-primary flex items-center gap-1 mb-1">
             <ArrowLeft className="w-3.5 h-3.5" /> Salir del panel
           </button>
-          <h1 className="font-display text-2xl tracking-wider text-micclub-gold">CONSOLA ADMIN & CONTROL DE SHOW</h1>
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-podium-gold font-label-numeric-sm text-[11px] uppercase tracking-wider">
+              ADMIN PORTAL
+            </span>
+            <span className="text-text-medium text-xs">Motor V4.8 • Stage Control</span>
+          </div>
+          <h1 className="font-headline-lg text-3xl tracking-wider text-text-high uppercase mt-1">
+            GESTIÓN DE EVENTOS & MÓDULOS
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -414,6 +422,87 @@ export function AdminPage({
           <Button variant="danger" size="sm" onClick={handleEndShow} className="flex items-center gap-1.5">
             Cerrar Show & Archivar
           </Button>
+        </div>
+      </div>
+
+      {/* Global Stats Overview (4 Metric Cards de Stitch) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {/* Metric 1 */}
+        <div className="relative overflow-hidden rounded-xl bg-surface-1 p-4 shadow-xl border border-outline-variant/30 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <span className="text-text-medium text-xs uppercase tracking-wider">Eventos Totales</span>
+            <div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold">
+              <span className="material-symbols-outlined text-[20px]">calendar_month</span>
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="font-headline-lg text-3xl text-text-high">{Object.keys(events).length}</span>
+            <span className="font-label-numeric-sm text-xs text-tertiary flex items-center gap-0.5">
+              Multi-evento activo
+            </span>
+          </div>
+          <div className="mt-2 h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+            <div className="h-full bg-podium-gold rounded-full w-[78%]"></div>
+          </div>
+        </div>
+
+        {/* Metric 2 */}
+        <div className="relative overflow-hidden rounded-xl bg-surface-1 p-4 shadow-xl border border-outline-variant/30 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <span className="text-text-medium text-xs uppercase tracking-wider">Participantes</span>
+            <div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-purple-light">
+              <span className="material-symbols-outlined text-[20px]">mic</span>
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="font-headline-lg text-3xl text-text-high">{partList.length}</span>
+            <span className="font-label-numeric-sm text-xs text-purple-light flex items-center gap-0.5">
+              En lista
+            </span>
+          </div>
+          <div className="mt-2 h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+            <div className="h-full bg-purple-light rounded-full w-[84%]"></div>
+          </div>
+        </div>
+
+        {/* Metric 3 */}
+        <div className="relative overflow-hidden rounded-xl bg-surface-1 p-4 shadow-xl border border-outline-variant/30 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <span className="text-text-medium text-xs uppercase tracking-wider">Votos Emitidos</span>
+            <div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-tertiary">
+              <span className="material-symbols-outlined text-[20px]">how_to_vote</span>
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="font-headline-lg text-3xl text-text-high font-label-numeric-lg">
+              {partList.reduce((acc, p) => acc + Object.keys(p.publicVotes || {}).length, 0)}
+            </span>
+            <span className="font-label-numeric-sm text-xs text-tertiary flex items-center gap-0.5">
+              Vía QR Activo
+            </span>
+          </div>
+          <div className="mt-2 h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+            <div className="h-full bg-tertiary rounded-full w-[92%]"></div>
+          </div>
+        </div>
+
+        {/* Metric 4 */}
+        <div className="relative overflow-hidden rounded-xl bg-surface-1 p-4 shadow-xl border border-outline-variant/30 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <span className="text-text-medium text-xs uppercase tracking-wider">Módulos Plug & Play</span>
+            <div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold">
+              <span className="material-symbols-outlined text-[20px]">extension</span>
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="font-headline-lg text-3xl text-text-high">
+              {Object.values(programModules).filter(Boolean).length} / 12
+            </span>
+            <span className="font-label-numeric-sm text-xs text-podium-gold uppercase">Activos</span>
+          </div>
+          <div className="mt-2 h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-podium-gold to-purple-light rounded-full w-[85%]"></div>
+          </div>
         </div>
       </div>
 

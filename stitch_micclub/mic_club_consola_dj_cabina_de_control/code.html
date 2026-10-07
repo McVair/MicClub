@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-surface":"#e6e1e7","podium-gold":"#DFAC4A","surface-tint":"#f3be5a","secondary-container":"#7100b0","on-secondary":"#4d007a","podium-bronze":"#CD7F32","status-warning":"#FF7A35","on-primary-fixed":"#271900","surface-container-lowest":"#0f0e12","tertiary-fixed-dim":"#88d6b4","tertiary-container":"#75c3a2","tertiary-fixed":"#a4f3cf","tertiary":"#91dfbd","primary-container":"#dfac4a","on-secondary-container":"#daa2ff","purple-light":"#B44DFF","status-danger":"#FF3D6B","podium-silver":"#C0C0C0","on-primary-container":"#5d4100","inverse-on-surface":"#313034","surface-dim":"#141317","secondary-fixed":"#f3daff","inverse-primary":"#7c5800","surface-container-high":"#2b292e","outline":"#9b8f7d","background":"#141317","on-error-container":"#ffdad6","on-tertiary-fixed":"#002115","surface":"#141317","surface-1":"#16151A","surface-container-highest":"#363439","inverse-surface":"#e6e1e7","secondary":"#e3b5ff","on-surface-variant":"#d3c5b1","outline-variant":"#4f4536","surface-bright":"#3a383d","surface-variant":"#363439","gold-light":"#FCE0AD","text-medium":"#92909C","primary":"#fdc762","border-gold":"rgba(223, 172, 74, 0.25)","surface-container-low":"#1c1b1f","surface-container":"#201f23","on-background":"#e6e1e7","gold-dark":"#8E5B12","on-error":"#690005","error-container":"#93000a","on-tertiary-fixed-variant":"#00513a","on-primary":"#422d00","on-tertiary":"#003827","bg-root":"#0D0C10","on-tertiary-container":"#005039","error":"#ffb4ab","primary-fixed":"#ffdea8","text-low":"#5A5863","text-high":"#F4F4F6","on-secondary-fixed":"#2f004c","surface-2":"#212026","on-secondary-fixed-variant":"#6e00ab","secondary-fixed-dim":"#e3b5ff","on-primary-fixed-variant":"#5e4200","primary-fixed-dim":"#f3be5a"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2.5rem","gutter-lg":"2rem","margin-md":"2rem","space-lg":"1.5rem","gutter-md":"1.5rem","space-md":"1rem","gutter":"1rem","margin-lg":"3rem","margin":"1rem","space-sm":"0.5rem","space-xs":"0.25rem"},"fontFamily":{"body-lg":["Inter"],"label-sm":["Inter"],"headline-lg-mobile":["Bebas Neue"],"body-sm-bold":["Inter"],"headline-xl":["Bebas Neue"],"label-numeric-sm":["JetBrains Mono"],"body-md":["Inter"],"headline-sm":["Bebas Neue"],"label-numeric-lg":["JetBrains Mono"],"headline-md":["Bebas Neue"],"label-numeric-md":["JetBrains Mono"],"body-sm":["Inter"],"headline-lg":["Bebas Neue"],"headline-xl-mobile":["Bebas Neue"],"body-md-bold":["Inter"]},"fontSize":{"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.5px","fontWeight":"600"}],"headline-lg-mobile":["28px",{"lineHeight":"32px","letterSpacing":"1.5px","fontWeight":"400"}],"body-sm-bold":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-xl":["56px",{"lineHeight":"60px","letterSpacing":"2px","fontWeight":"400"}],"label-numeric-sm":["12px",{"lineHeight":"16px","fontWeight":"500"}],"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"24px","letterSpacing":"1px","fontWeight":"400"}],"label-numeric-lg":["22px",{"lineHeight":"28px","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"28px","letterSpacing":"1px","fontWeight":"400"}],"label-numeric-md":["16px",{"lineHeight":"20px","fontWeight":"600"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg":["36px",{"lineHeight":"40px","letterSpacing":"1.5px","fontWeight":"400"}],"headline-xl-mobile":["40px",{"lineHeight":"44px","letterSpacing":"1.5px","fontWeight":"400"}],"body-md-bold":["16px",{"lineHeight":"24px","fontWeight":"600"}]}}}};</script></head><body class="bg-bg-root font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 w-full z-50 bg-surface-1/90 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]"><div class="h-16 w-full px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg shrink-0"><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-wider text-primary drop-shadow-[0_0_12px_rgba(223,172,74,0.35)] uppercase">MIC CLUB</span><span class="font-headline-sm text-headline-sm tracking-wide text-text-medium uppercase">DJ &amp; OPS</span></div><div class="hidden sm:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-2 shadow-[0_0_16px_rgba(62,140,110,0.3)]"><span class="w-2.5 h-2.5 rounded-full bg-status-danger animate-pulse"></span><span class="font-label-numeric-sm text-label-numeric-sm uppercase text-text-high">EN VIVO - FECHA 3</span></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-body-sm-bold rounded-lg shadow-[0_0_20px_rgba(223,172,74,0.35)]"><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="cabina-dj-consola" href="#">Cabina DJ / Consola</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="proyeccion-escenario-tv" href="#">Proyección Escenario (TV)</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="calificacion-jurados" href="#">Calificación Jurados</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="configuracion-modulos" href="#">Configuración &amp; Módulos</a></nav><div class="flex items-center gap-space-sm shrink-0"><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-2 hover:bg-error-container hover:text-on-error-container transition-colors text-text-high" title="Master Audio Mute" type="button"><span class="material-symbols-outlined text-[20px] text-status-danger">volume_off</span><span class="hidden md:inline font-label-sm text-label-sm">Master Mute</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-2 hover:bg-secondary-container hover:text-on-secondary-container transition-colors text-text-high shadow-[0_0_12px_rgba(139,47,201,0.25)]" title="Transmitir a Pantallas" type="button"><span class="material-symbols-outlined text-[20px] text-purple-light">cast_connected</span><span class="hidden md:inline font-label-sm text-label-sm">Cast TV</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><a class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-2 hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors shrink-0" data-path="login" href="#" title="Cerrar Sesión"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></header><main class="w-full pt-16 bg-bg-root min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full px-gutter-md lg:px-gutter-lg py-space-md flex flex-col gap-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm bg-surface-1 p-space-md rounded-xl shadow-xl shadow-black/60 relative overflow-hidden">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-podium-gold/5 rounded-full blur-3xl pointer-events-none"></div>
+<div class="flex flex-wrap items-center gap-space-md z-10">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-tertiary shadow-[0_0_12px_rgba(62,140,110,0.8)] animate-pulse"></span>
+<span class="font-headline-sm text-headline-sm tracking-wider text-text-high uppercase">CONTROL MAESTRO CABINA</span>
+</div>
+<div class="h-4 w-px bg-surface-container-high hidden sm:block"></div>
+<div class="flex items-center gap-space-xs font-label-numeric-sm text-label-numeric-sm text-text-medium">
+<span>SESIÓN ACTIVA:</span>
+<span class="text-primary font-body-sm-bold">SALA OLYMPUS MAIN</span>
+</div>
+<div class="h-4 w-px bg-surface-container-high hidden sm:block"></div>
+<div class="flex items-center gap-space-xs font-label-numeric-sm text-label-numeric-sm text-text-medium">
+<span>LATENCIA DSP:</span>
+<span class="text-tertiary">2.4 ms</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm z-10">
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-error-container hover:bg-status-danger text-on-error-container hover:text-white transition-all duration-200 shadow-[0_0_16px_rgba(255,61,107,0.35)] cursor-pointer" id="panic-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">emergency_home</span>
+<span class="font-body-sm-bold text-body-sm-bold uppercase tracking-wider">PAUSA GENERAL / MIC ANUNCIO</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-start">
+<section class="xl:col-span-4 flex flex-col gap-space-md">
+<div class="bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/70 flex flex-col gap-space-sm relative">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tv</span>
+<span class="font-headline-sm text-headline-sm tracking-wide text-text-high">STAGE MONITOR PREVIEW</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-xs py-0.5 rounded bg-surface-2 text-tertiary font-label-numeric-sm text-label-numeric-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>
+<span>TV HDMI 1 - LIVE</span>
+</div>
+</div>
+<div class="relative w-full aspect-video rounded-lg overflow-hidden bg-surface-container-lowest flex flex-col justify-end p-space-sm group">
+<div class="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 transition-transform duration-700" data-alt="A grand dark luxury karaoke stage interior with neon purple and warm gold rim lights, visible grand LED screen in the background casting amber and violet light onto a polished reflective floor with subtle haze and energetic concert atmosphere" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAUOIqHGlcBjKSS3QG45shWjm6_uUD7qVk3jqlZeKD3zRjX7_G85Bn2J9LO9mbJpxUUX5iIDAMpaX4MJD1pWNle8IfBWpIHZ1snOssUrF99wFfeD-egzUKtKDMoTFOgy0aJhxEYVxYvKKKZYCEMwAfWb7aBxwroUsOnwf1lEIA50s3remmwRVVRJ0lHZEeS8-kLGzn2UgdfLMO9nqZBBRfhaWvxc4Pc4owlm-G0iOK_JbyUixNjRDFKWw')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-bg-root via-bg-root/40 to-transparent"></div>
+<div class="relative z-10 flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-podium-gold/20 text-primary font-label-sm text-label-sm backdrop-blur-md">ACTUAL EN TV</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-high bg-black/60 px-space-xs py-0.5 rounded">4K 60FPS</span>
+</div>
+<div class="min-w-0">
+<p class="font-body-sm-bold text-body-sm-bold text-text-high truncate">Lucía M. - Bohemian Rhapsody</p>
+<p class="font-label-sm text-label-sm text-text-medium truncate">Queen (1975) • Letra Sincronizada Pista 01</p>
+</div>
+<div class="flex items-center gap-1 h-4 w-full mt-space-xs">
+<span class="w-1 bg-primary h-2 animate-pulse"></span>
+<span class="w-1 bg-primary h-3.5 animate-pulse delay-75"></span>
+<span class="w-1 bg-primary h-1.5 animate-pulse"></span>
+<span class="w-1 bg-tertiary h-4 animate-pulse delay-100"></span>
+<span class="w-1 bg-primary h-3 animate-pulse"></span>
+<span class="w-1 bg-tertiary h-2 animate-pulse delay-150"></span>
+<span class="w-1 bg-primary h-4 animate-pulse"></span>
+<span class="w-1 bg-primary h-1 animate-pulse delay-75"></span>
+<span class="w-1 bg-purple-light h-3.5 animate-pulse"></span>
+<span class="w-1 bg-purple-light h-2 animate-pulse delay-100"></span>
+<span class="w-1 bg-primary h-4 animate-pulse"></span>
+<span class="w-1 bg-tertiary h-3 animate-pulse"></span>
+<span class="w-1 bg-primary h-2.5 animate-pulse delay-150"></span>
+<span class="w-1 bg-primary h-1.5 animate-pulse"></span>
+<span class="w-1 bg-purple-light h-4 animate-pulse delay-75"></span>
+<div class="flex-1 h-0.5 bg-surface-container-high ml-2 rounded">
+<div class="w-3/5 h-full bg-primary rounded"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/70 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm tracking-wide text-text-high">CONTROL DE REPRODUCCIÓN</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-podium-gold bg-surface-2 px-space-xs py-0.5 rounded">HQ AUDIO ENGINE</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex justify-between items-center font-label-numeric-sm text-label-numeric-sm">
+<span class="text-primary font-bold" id="current-time">02:45</span>
+<span class="text-text-medium">05:55</span>
+</div>
+<div class="relative w-full h-2 bg-surface-2 rounded-full cursor-pointer overflow-hidden group">
+<div class="h-full bg-gradient-to-r from-podium-gold to-primary-container rounded-full w-[46%] transition-all" id="seek-bar"></div>
+</div>
+</div>
+<div class="flex items-center justify-center gap-space-md">
+<button class="w-10 h-10 rounded-lg bg-surface-2 hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">skip_previous</span>
+</button>
+<button class="w-14 h-14 rounded-full bg-gradient-to-tr from-gold-dark via-podium-gold to-gold-light text-on-primary-container flex items-center justify-center shadow-[0_0_24px_rgba(223,172,74,0.45)] hover:scale-105 active:scale-95 transition-all" id="playback-play-btn" type="button">
+<span class="material-symbols-outlined text-[32px] font-bold">pause</span>
+</button>
+<button class="w-10 h-10 rounded-lg bg-surface-2 hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">skip_next</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="flex flex-col gap-space-xs bg-surface-2 p-space-sm rounded-lg">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-text-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">tune</span> PITCH
+                </span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-primary" id="pitch-display">0 SEMITONO</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="flex-1 py-1 text-center font-label-numeric-sm text-label-numeric-sm rounded bg-surface-container-high hover:bg-surface-bright text-text-high" onclick="setPitch(-1)" type="button">-1</button>
+<button class="flex-1 py-1 text-center font-label-numeric-sm text-label-numeric-sm rounded bg-primary-container text-on-primary-container font-bold" onclick="setPitch(0)" type="button">0</button>
+<button class="flex-1 py-1 text-center font-label-numeric-sm text-label-numeric-sm rounded bg-surface-container-high hover:bg-surface-bright text-text-high" onclick="setPitch(1)" type="button">+1</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs bg-surface-2 p-space-sm rounded-lg">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-text-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">volume_up</span> VOL
+                </span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-high">85%</span>
+</div>
+<div class="flex items-center h-full">
+<input class="w-full h-1.5 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary" max="100" min="0" type="range" value="85"/>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-sm py-space-xs rounded-lg bg-surface-2">
+<span class="font-body-sm text-body-sm text-text-high flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-tertiary">headphones</span> Monitor Local DJ
+            </span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+</div>
+</div>
+<div class="bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/70 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm tracking-wide text-text-high">LAYOUT DE ESCENARIO (TV)</span>
+<span class="font-label-sm text-label-sm text-text-medium">CAMBIO INMEDIATO</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="layout-toggle active col-span-2 flex items-center justify-center gap-space-xs p-space-sm rounded-lg bg-primary-container text-on-primary-container font-body-sm-bold text-body-sm-bold shadow-[0_0_18px_rgba(223,172,74,0.35)] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>VIDEO FULLSCREEN</span>
+</button>
+<button class="layout-toggle flex items-center justify-center gap-space-xs p-space-sm rounded-lg bg-surface-2 hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-podium-gold">trophy</span>
+<span>RANKING PODIUM</span>
+</button>
+<button class="layout-toggle flex items-center justify-center gap-space-xs p-space-sm rounded-lg bg-surface-2 hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-purple-light">qr_code_2</span>
+<span>QR VOTACIÓN</span>
+</button>
+<button class="layout-toggle flex items-center justify-center gap-space-xs p-space-sm rounded-lg bg-surface-2 hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">group</span>
+<span>INVITADOS VIP</span>
+</button>
+<button class="layout-toggle flex items-center justify-center gap-space-xs p-space-sm rounded-lg bg-surface-2 hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-text-low">slideshow</span>
+<span>SALVAPANTALLAS</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/70 flex flex-col gap-space-sm">
+<span class="font-headline-sm text-headline-sm tracking-wide text-text-high">INTERRUPTORES MASTER DE EVENTO</span>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-2">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-body-sm text-body-sm text-text-high">Votación del Público</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-tertiary/20 text-tertiary font-label-numeric-sm text-label-numeric-sm uppercase">ABIERTA</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-2">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">workspace_premium</span>
+<span class="font-body-sm text-body-sm text-text-high">Bonus Especial Activo (+10 pts)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-2">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-purple-light text-[18px]">sports_kabaddi</span>
+<span class="font-body-sm text-body-sm text-text-high">Modo Duelo Mano a Mano</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary-container"></div>
+</label>
+</div>
+</div>
+</div>
+</section>
+<section class="xl:col-span-8 flex flex-col gap-space-md">
+<div class="bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/70 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm tracking-wide text-text-high">AGREGAR CANCIÓN DE EMERGENCIA / INVITADO</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">AUTO-RESOLVE KARAOKE</span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-space-xs items-center" onsubmit="event.preventDefault();">
+<div class="md:col-span-5 relative">
+<span class="material-symbols-outlined text-text-low absolute left-3 top-1/2 -translate-y-1/2 text-[18px]">link</span>
+<input class="w-full bg-surface-2 text-text-high placeholder:text-text-low font-body-sm text-body-sm pl-9 pr-3 py-2.5 rounded-lg outline-none focus:ring-1 focus:ring-podium-gold transition-all" placeholder="Pegar link YouTube o buscar karaoke..." type="text"/>
+</div>
+<div class="md:col-span-3 relative">
+<span class="material-symbols-outlined text-text-low absolute left-3 top-1/2 -translate-y-1/2 text-[18px]">person</span>
+<input class="w-full bg-surface-2 text-text-high placeholder:text-text-low font-body-sm text-body-sm pl-9 pr-3 py-2.5 rounded-lg outline-none focus:ring-1 focus:ring-podium-gold transition-all" placeholder="Cantante / Mesa" type="text"/>
+</div>
+<div class="md:col-span-2">
+<select class="w-full bg-surface-2 text-text-high font-body-sm text-body-sm px-3 py-2.5 rounded-lg outline-none focus:ring-1 focus:ring-podium-gold cursor-pointer">
+<option value="oficial">Mic Club Torneo</option>
+<option value="libre">Karaoke Libre</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<button class="w-full py-2.5 px-space-xs rounded-lg bg-gradient-to-r from-podium-gold to-gold-dark hover:from-gold-light hover:to-podium-gold text-on-primary-container font-body-sm-bold text-body-sm-bold shadow-[0_0_14px_rgba(223,172,74,0.3)] transition-all flex items-center justify-center gap-1 cursor-pointer" type="submit">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>AGREGAR</span>
+</button>
+</div>
+</form>
+</div>
+<div class="bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/70 flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm tracking-wide text-text-high">COLA DE REPRODUCCIÓN DINÁMICA</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-podium-gold bg-surface-2 px-space-xs py-0.5 rounded">18 EN ESPERA</span>
+</div>
+<div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
+<button class="queue-filter active px-space-sm py-1 rounded-full font-label-sm text-label-sm bg-primary-container text-on-primary-container font-semibold transition-all" type="button">
+                Todas (18)
+              </button>
+<button class="queue-filter px-space-sm py-1 rounded-full font-label-sm text-label-sm bg-surface-2 text-text-medium hover:text-text-high transition-all" type="button">
+                Torneo (10)
+              </button>
+<button class="queue-filter px-space-sm py-1 rounded-full font-label-sm text-label-sm bg-surface-2 text-text-medium hover:text-text-high transition-all" type="button">
+                Libre (8)
+              </button>
+<button class="queue-filter px-space-sm py-1 rounded-full font-label-sm text-label-sm bg-surface-2 text-text-medium hover:text-text-high transition-all" type="button">
+                Listas (6)
+              </button>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs" id="queue-container">
+<div class="bg-surface-2/90 rounded-xl p-space-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm shadow-[0_0_20px_rgba(223,172,74,0.18)] transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-text-low cursor-grab text-[20px]">drag_indicator</span>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-numeric-md text-label-numeric-md shrink-0 shadow-[0_0_10px_rgba(223,172,74,0.4)]">
+                  01
+                </div>
+<div class="relative w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<div class="w-full h-full bg-cover bg-center" data-alt="Close up dynamic stage spotlight shining on a vintage chrome vocal microphone with warm golden dust particles and violet studio reflections" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAkWvrohbf3qPyXx1AGuX1Pfo0_Z0mqwIcbJxoHC0xaB2yiNUTH6n9IUaTKKyeRG8Xg3RP8WehLRZPqr7VblBmgQx_8-_c56rGdim5hNgO2J7I1d-J-Ettv9sQGKpKvMLSIY_VEAHfO4_zggGmN50bW-QID-TZtK16Lt7xd2Nxmw_MaG49nebGIzJdTPsstJZgrQ-wZDNaJBvzO2marsPxfZwZWC4qhlSnCNVl-E6JvWPW9a2XM898xMw')"></div>
+<span class="absolute bottom-0.5 right-0.5 bg-black/80 font-label-numeric-sm text-[10px] text-text-high px-1 rounded">05:55</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Lucía Moreno</span>
+<span class="px-space-xs py-0.5 rounded bg-tertiary/20 text-tertiary font-label-sm text-[11px] font-bold shrink-0">MIC CLUB TORNEO</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-podium-gold font-label-numeric-sm text-label-numeric-sm shrink-0">Mesa 14</span>
+</div>
+<p class="font-body-sm text-body-sm text-podium-gold truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary animate-spin">graphic_eq</span>
+                    Bohemian Rhapsody - Queen
+                  </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs justify-end shrink-0 pl-8 md:pl-0">
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium px-space-xs py-1 rounded bg-surface-container-high hidden sm:inline">PITCH: 0</span>
+<button class="px-space-xs py-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high font-body-sm text-body-sm flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">pause</span> Pausar
+                </button>
+<button class="px-space-xs py-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high font-body-sm text-body-sm flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">replay</span>
+</button>
+<button class="px-space-xs py-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high font-body-sm text-body-sm flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">skip_next</span> Saltar
+                </button>
+</div>
+</div>
+<div class="bg-surface-2 rounded-xl p-space-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm shadow-[0_0_18px_rgba(180,77,255,0.15)] transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-text-low cursor-grab text-[20px]">drag_indicator</span>
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-numeric-md text-label-numeric-md shrink-0">
+                  02
+                </div>
+<div class="relative w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<div class="w-full h-full bg-cover bg-center" data-alt="Concert stage backdrop with deep blue and purple volumetric beams illuminating a smoky atmosphere above a performance platform" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDMzih-Ukh3MHSpY3J1OwuS748hz7m8VtK7Vy8u0if1xWuBIl3BgYUMF14SkSpCIMGUJ1b6J-KCP_ueQOpL-BswJ1SHFMXKK6AwUmQWXqpel7WpVX7MObUE3d6-l9pD3yvUYLru285xJNX2ALxHDKj9r-IGu7JfA3fUdOouQ_Zn5mzFWvrm7iDnBXMxfYqOXU8s1bMSlkPo0_sE8zzrVyPsInCj4LnMX4n69PDFu5JDyuhjfny1H5pvWg')"></div>
+<span class="absolute bottom-0.5 right-0.5 bg-black/80 font-label-numeric-sm text-[10px] text-text-high px-1 rounded">03:48</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Valentina R.</span>
+<span class="px-space-xs py-0.5 rounded bg-tertiary/20 text-tertiary font-label-sm text-[11px] font-bold shrink-0">MIC CLUB TORNEO</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-text-high font-label-numeric-sm text-label-numeric-sm shrink-0">Mesa 08</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium truncate">
+                    Rolling in the Deep - Adele
+                  </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs justify-end shrink-0 pl-8 md:pl-0">
+<button class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container hover:brightness-110 font-body-sm-bold text-body-sm-bold flex items-center gap-1 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span> Cargar Ahora
+                </button>
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Arriba" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_less</span>
+</button>
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Abajo" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-2/60 hover:bg-surface-2 rounded-xl p-space-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-text-low cursor-grab text-[20px]">drag_indicator</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-text-medium flex items-center justify-center font-label-numeric-md text-label-numeric-md shrink-0">
+                  03
+                </div>
+<div class="relative w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<div class="w-full h-full bg-cover bg-center" data-alt="Retro electric guitars and acoustic instruments placed on stage with amber spotlights and dark acoustic wooden lounge background" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA0gemiH7Zy5fd7UWqXlDR1Jubwz1GK71h-1gg1pq-Ey_PZZiVOgWXzuVaBIwOSIRJCGwzEYXOSRgWcP5nG6YBhZT8yK7qSbSKNsmYEw9MK_u2PMRx37tNUlc3phCcZw_BGhjOPgXZTD156jQGZoaVPvcMV6WdRt_9XsK931Fa2PXZt4RGuF1MRXmflbyF29MAMd0MVYkciCYD1wTnndrv4xsrmVPAgzU0dS_BukgUM6udblur5eQJ4Gw')"></div>
+<span class="absolute bottom-0.5 right-0.5 bg-black/80 font-label-numeric-sm text-[10px] text-text-high px-1 rounded">06:30</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Carlos D. &amp; Amigos</span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-container/40 text-secondary-fixed-dim font-label-sm text-[11px] shrink-0">KARAOKE LIBRE</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-text-medium font-label-numeric-sm text-label-numeric-sm shrink-0">Mesa 04</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium truncate">
+                    Hotel California - Eagles
+                  </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs justify-end shrink-0 pl-8 md:pl-0">
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Arriba" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_less</span>
+</button>
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Abajo" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<button class="p-1 rounded hover:bg-error-container hover:text-on-error-container text-text-low transition-colors" title="Remover de cola" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-2/60 hover:bg-surface-2 rounded-xl p-space-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-text-low cursor-grab text-[20px]">drag_indicator</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-text-medium flex items-center justify-center font-label-numeric-md text-label-numeric-md shrink-0">
+                  04
+                </div>
+<div class="relative w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<div class="w-full h-full bg-cover bg-center" data-alt="Concert arena crowd with bright stadium lasers and warm tungsten stage lighting glowing through theatrical smoke" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBUiXBrLCMpzUKY41LuIGcAuCDxXZYdt0sO-CqofNGqL9LvqKrCdzf-_DYLbPqWVK6P0dRfDWLHnjbOpY-r0gw5dFLvuiaPPiq3j3M3_LZHhiZbjAtQNNZM-g8yidFc_vsSfsODakAUHs21IH6H9cycv84yqnAF0NccjUmFon5q17apEeoteLHskei8BcfRtQylBfEjpugQQQBmMga9TTWM8j-2fxkBxEQkxKEw76iwXCCwQ0yyGzxxPQ')"></div>
+<span class="absolute bottom-0.5 right-0.5 bg-black/80 font-label-numeric-sm text-[10px] text-text-high px-1 rounded">04:10</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Mateo Riva</span>
+<span class="px-space-xs py-0.5 rounded bg-tertiary/20 text-tertiary font-label-sm text-[11px] font-bold shrink-0">MIC CLUB TORNEO</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-text-medium font-label-numeric-sm text-label-numeric-sm shrink-0">Mesa 02</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium truncate">
+                    Don't Stop Believin' - Journey
+                  </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs justify-end shrink-0 pl-8 md:pl-0">
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Arriba" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_less</span>
+</button>
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Abajo" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<button class="p-1 rounded hover:bg-error-container hover:text-on-error-container text-text-low transition-colors" title="Remover de cola" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-2/60 hover:bg-surface-2 rounded-xl p-space-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-text-low cursor-grab text-[20px]">drag_indicator</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-text-medium flex items-center justify-center font-label-numeric-md text-label-numeric-md shrink-0">
+                  05
+                </div>
+<div class="relative w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest">
+<div class="w-full h-full bg-cover bg-center" data-alt="Vibrant tropical Latin club stage setup with fuchsia and warm golden spotlights, shimmering fringe background curtain and neon signage" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBnosGFCUDmF5yWgC0fhuDBISBLoVcti-wCdfAWPFveG3muhFEfPT8LSmVcS0J6BYhoqmBIv7Wfb2x_gsX_MStPguLNryVUiooNUpaYrS8H_OqLjaJbeozHTv26pFZ1OXmmrLOKaPbM0UDsUYKtlDUdb9YVEHu8e2X0ol0JtEu4Wur17jFKkkxCOw704QYWIVT6rLzxX8hxFEuGHIejAPQjxWrWZWTaczGFdA1O7uzKSWN7IV-s06rGSQ')"></div>
+<span class="absolute bottom-0.5 right-0.5 bg-black/80 font-label-numeric-sm text-[10px] text-text-high px-1 rounded">03:15</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-body-md-bold text-body-md-bold text-text-high truncate">Sofía Toledo</span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-container/40 text-secondary-fixed-dim font-label-sm text-[11px] shrink-0">KARAOKE LIBRE</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-text-medium font-label-numeric-sm text-label-numeric-sm shrink-0">Mesa 11</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium truncate">
+                    Como la Flor - Selena
+                  </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs justify-end shrink-0 pl-8 md:pl-0">
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Arriba" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_less</span>
+</button>
+<button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-text-high transition-colors" title="Mover Abajo" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<button class="p-1 rounded hover:bg-error-container hover:text-on-error-container text-text-low transition-colors" title="Remover de cola" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div class="w-full bg-surface-1 rounded-xl p-space-md shadow-xl shadow-black/80 grid grid-cols-2 md:grid-cols-4 gap-space-md items-center">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">library_music</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-text-medium block">CANCIONES HOY</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-text-high">14 TRACKS</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined">hourglass_bottom</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-text-medium block">TIEMPO ESTIMADO</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-text-high">1H 40M</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold">
+<span class="material-symbols-outlined">how_to_reg</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-text-medium block">JURADOS CONECTADOS</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-tertiary">3 / 3 OK</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center text-purple-light">
+<span class="material-symbols-outlined">ballot</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-text-medium block">VOTOS TOTALES</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-text-high">142 VOTOS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let isPlaying = true;
+  const playBtn = document.getElementById('playback-play-btn');
+  const panicBtn = document.getElementById('panic-btn');
+
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playBtn.innerHTML = isPlaying 
+        ? '<span class="material-symbols-outlined text-[32px] font-bold">pause</span>' 
+        : '<span class="material-symbols-outlined text-[32px] font-bold">play_arrow</span>';
+    });
+  }
+
+  if (panicBtn) {
+    panicBtn.addEventListener('click', () => {
+      alert("ATENCIÓN: Se ha activado la Pausa General. Todos los monitores de TV han cambiado al Anuncio de Emergencia y el audio de escenario está atenuado.");
+    });
+  }
+
+  function setPitch(semitones) {
+    const pitchDisplay = document.getElementById('pitch-display');
+    if (pitchDisplay) {
+      if (semitones === 0) {
+        pitchDisplay.innerText = '0 SEMITONO';
+      } else if (semitones > 0) {
+        pitchDisplay.innerText = '+' + semitones + ' SEMITONO';
+      } else {
+        pitchDisplay.innerText = semitones + ' SEMITONO';
+      }
+    }
+  }
+
+  const layoutButtons = document.querySelectorAll('.layout-toggle');
+  layoutButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      layoutButtons.forEach(b => {
+        b.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-body-sm-bold', 'shadow-[0_0_18px_rgba(223,172,74,0.35)]');
+        b.classList.add('bg-surface-2', 'text-on-surface', 'font-body-sm');
+      });
+      btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-body-sm-bold', 'shadow-[0_0_18px_rgba(223,172,74,0.35)]');
+      btn.classList.remove('bg-surface-2', 'text-on-surface', 'font-body-sm');
+    });
+  });
+
+  const filterButtons = document.querySelectorAll('.queue-filter');
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => {
+        b.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+        b.classList.add('bg-surface-2', 'text-text-medium');
+      });
+      btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+      btn.classList.remove('bg-surface-2', 'text-text-medium');
+    });
+  });
+</script></main><footer class="w-full bg-surface-container-lowest py-space-lg shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]"><div class="w-full px-gutter-md lg:px-gutter-lg flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-text-medium"><div><span class="font-headline-sm text-headline-sm text-primary">MIC CLUB</span> © 2025 Live Production &amp; Stage Engine.</div><div class="flex items-center gap-space-md font-label-numeric-sm text-label-numeric-sm"><span>LATENCIA STAGE: <span class="text-tertiary">12ms</span></span><span>CONEXIÓN TV: <span class="text-podium-gold">ACTIVA</span></span><span>MIC STATUS: <span class="text-tertiary">SINCRO OK</span></span></div></div></footer></body></html>

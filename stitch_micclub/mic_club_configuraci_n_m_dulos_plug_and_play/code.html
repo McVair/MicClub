@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-surface":"#e6e1e7","podium-gold":"#DFAC4A","surface-tint":"#f3be5a","secondary-container":"#7100b0","on-secondary":"#4d007a","podium-bronze":"#CD7F32","status-warning":"#FF7A35","on-primary-fixed":"#271900","surface-container-lowest":"#0f0e12","tertiary-fixed-dim":"#88d6b4","tertiary-container":"#75c3a2","tertiary-fixed":"#a4f3cf","tertiary":"#91dfbd","primary-container":"#dfac4a","on-secondary-container":"#daa2ff","purple-light":"#B44DFF","status-danger":"#FF3D6B","podium-silver":"#C0C0C0","on-primary-container":"#5d4100","inverse-on-surface":"#313034","surface-dim":"#141317","secondary-fixed":"#f3daff","inverse-primary":"#7c5800","surface-container-high":"#2b292e","outline":"#9b8f7d","background":"#141317","on-error-container":"#ffdad6","on-tertiary-fixed":"#002115","surface":"#141317","surface-1":"#16151A","surface-container-highest":"#363439","inverse-surface":"#e6e1e7","secondary":"#e3b5ff","on-surface-variant":"#d3c5b1","outline-variant":"#4f4536","surface-bright":"#3a383d","surface-variant":"#363439","gold-light":"#FCE0AD","text-medium":"#92909C","primary":"#fdc762","border-gold":"rgba(223, 172, 74, 0.25)","surface-container-low":"#1c1b1f","surface-container":"#201f23","on-background":"#e6e1e7","gold-dark":"#8E5B12","on-error":"#690005","error-container":"#93000a","on-tertiary-fixed-variant":"#00513a","on-primary":"#422d00","on-tertiary":"#003827","bg-root":"#0D0C10","on-tertiary-container":"#005039","error":"#ffb4ab","primary-fixed":"#ffdea8","text-low":"#5A5863","text-high":"#F4F4F6","on-secondary-fixed":"#2f004c","surface-2":"#212026","on-secondary-fixed-variant":"#6e00ab","secondary-fixed-dim":"#e3b5ff","on-primary-fixed-variant":"#5e4200","primary-fixed-dim":"#f3be5a"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2.5rem","gutter-lg":"2rem","margin-md":"2rem","space-lg":"1.5rem","gutter-md":"1.5rem","space-md":"1rem","gutter":"1rem","margin-lg":"3rem","margin":"1rem","space-sm":"0.5rem","space-xs":"0.25rem"},"fontFamily":{"body-lg":["Inter"],"label-sm":["Inter"],"headline-lg-mobile":["Bebas Neue"],"body-sm-bold":["Inter"],"headline-xl":["Bebas Neue"],"label-numeric-sm":["JetBrains Mono"],"body-md":["Inter"],"headline-sm":["Bebas Neue"],"label-numeric-lg":["JetBrains Mono"],"headline-md":["Bebas Neue"],"label-numeric-md":["JetBrains Mono"],"body-sm":["Inter"],"headline-lg":["Bebas Neue"],"headline-xl-mobile":["Bebas Neue"],"body-md-bold":["Inter"]},"fontSize":{"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.5px","fontWeight":"600"}],"headline-lg-mobile":["28px",{"lineHeight":"32px","letterSpacing":"1.5px","fontWeight":"400"}],"body-sm-bold":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-xl":["56px",{"lineHeight":"60px","letterSpacing":"2px","fontWeight":"400"}],"label-numeric-sm":["12px",{"lineHeight":"16px","fontWeight":"500"}],"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"24px","letterSpacing":"1px","fontWeight":"400"}],"label-numeric-lg":["22px",{"lineHeight":"28px","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"28px","letterSpacing":"1px","fontWeight":"400"}],"label-numeric-md":["16px",{"lineHeight":"20px","fontWeight":"600"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg":["36px",{"lineHeight":"40px","letterSpacing":"1.5px","fontWeight":"400"}],"headline-xl-mobile":["40px",{"lineHeight":"44px","letterSpacing":"1.5px","fontWeight":"400"}],"body-md-bold":["16px",{"lineHeight":"24px","fontWeight":"600"}]}}}};</script></head><body class="bg-bg-root font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 w-full z-50 bg-surface-1/90 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]"><div class="h-16 w-full px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg shrink-0"><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-wider text-primary drop-shadow-[0_0_12px_rgba(223,172,74,0.35)] uppercase">MIC CLUB</span><span class="font-headline-sm text-headline-sm tracking-wide text-text-medium uppercase">DJ &amp; OPS</span></div><div class="hidden sm:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-2 shadow-[0_0_16px_rgba(62,140,110,0.3)]"><span class="w-2.5 h-2.5 rounded-full bg-status-danger animate-pulse"></span><span class="font-label-numeric-sm text-label-numeric-sm uppercase text-text-high">EN VIVO - FECHA 3</span></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-body-sm-bold rounded-lg shadow-[0_0_20px_rgba(223,172,74,0.35)]"><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="cabina-dj-consola" href="#">Cabina DJ / Consola</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="proyeccion-escenario-tv" href="#">Proyección Escenario (TV)</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="calificacion-jurados" href="#">Calificación Jurados</a><a class="px-space-md py-space-xs rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="configuracion-modulos" href="#">Configuración &amp; Módulos</a></nav><div class="flex items-center gap-space-sm shrink-0"><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-2 hover:bg-error-container hover:text-on-error-container transition-colors text-text-high" title="Master Audio Mute" type="button"><span class="material-symbols-outlined text-[20px] text-status-danger">volume_off</span><span class="hidden md:inline font-label-sm text-label-sm">Master Mute</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-2 hover:bg-secondary-container hover:text-on-secondary-container transition-colors text-text-high shadow-[0_0_12px_rgba(139,47,201,0.25)]" title="Transmitir a Pantallas" type="button"><span class="material-symbols-outlined text-[20px] text-purple-light">cast_connected</span><span class="hidden md:inline font-label-sm text-label-sm">Cast TV</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><a class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-2 hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors shrink-0" data-path="login" href="#" title="Cerrar Sesión"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></header><main class="w-full pt-16 bg-bg-root min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full px-gutter-md lg:px-gutter-lg py-space-lg flex flex-col gap-space-lg max-w-[1440px] mx-auto">
+<!-- Top Configuration Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-xs py-0.5 rounded-full bg-surface-container-high text-podium-gold font-label-numeric-sm text-label-numeric-sm tracking-wider uppercase">ADMIN PORTAL</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="text-text-medium font-body-sm text-body-sm">Motor V4.8 • Stage Control</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-text-high tracking-wider uppercase m-0 leading-none">
+          GESTIÓN DE EVENTOS &amp; MÓDULOS
+        </h1>
+<p class="font-body-md text-body-md text-text-medium max-w-2xl">
+          Personaliza las reglas de puntuación, votaciones y pantallas para cada noche de show.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-space-xs px-space-md h-12 rounded-lg bg-surface-2 hover:bg-surface-container-high text-text-high font-body-sm-bold text-body-sm transition-all shadow-md" type="button">
+<span class="material-symbols-outlined text-[20px] text-purple-light">tune</span>
+<span>Plantillas Rápidas</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-lg h-12 rounded-lg bg-gradient-to-r from-podium-gold to-gold-dark hover:from-gold-light hover:to-podium-gold text-bg-root font-body-sm-bold text-body-sm uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(223,172,74,0.35)] active:scale-[0.98]" id="btn-create-event" type="button">
+<span class="material-symbols-outlined text-[22px]">add_circle</span>
+<span>+ CREAR NUEVO EVENTO</span>
+</button>
+</div>
+</div>
+<!-- Global Stats Overview (4 Metric Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-text-medium font-body-sm text-body-sm uppercase tracking-wider">Eventos Totales</span>
+<div class="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold">
+<span class="material-symbols-outlined text-[20px]">calendar_month</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<span class="font-headline-lg text-headline-lg text-text-high">24</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span> +3 este mes
+          </span>
+</div>
+<div class="mt-space-xs h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-podium-gold rounded-full w-[78%]"></div>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-text-medium font-body-sm text-body-sm uppercase tracking-wider">Participantes Activos</span>
+<div class="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-purple-light">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<span class="font-headline-lg text-headline-lg text-text-high">182</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-purple-light flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[16px]">bolt</span> 42 en sala
+          </span>
+</div>
+<div class="mt-space-xs h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-purple-light rounded-full w-[84%]"></div>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-text-medium font-body-sm text-body-sm uppercase tracking-wider">Votos Emitidos</span>
+<div class="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">how_to_vote</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<span class="font-headline-lg text-headline-lg text-text-high font-label-numeric-lg text-[32px]">3,450</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[16px]">sensors</span> Vía QR Activo
+          </span>
+</div>
+<div class="mt-space-xs h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary rounded-full w-[92%]"></div>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-text-medium font-body-sm text-body-sm uppercase tracking-wider">Módulos Plug &amp; Play</span>
+<div class="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold">
+<span class="material-symbols-outlined text-[20px]">extension</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-text-high">6</span>
+<span class="font-body-md text-body-md text-text-medium">/ 7 Activos</span>
+</div>
+<span class="font-label-numeric-sm text-label-numeric-sm text-podium-gold uppercase">Sincronizados</span>
+</div>
+<div class="mt-space-xs h-1 w-full bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-podium-gold to-purple-light rounded-full w-[85%]"></div>
+</div>
+</div>
+</div>
+<!-- Main Section Split Layout (40% Left / 60% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Event Selector & Management (40% approx -> 5 cols on 12-col grid) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm uppercase text-text-high tracking-wider">Cartelera de Fechas</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-2 text-text-medium font-label-numeric-sm text-label-numeric-sm">3 eventos</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-2 text-text-medium hover:text-text-high flex items-center justify-center" title="Filtrar" type="button">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-2 text-text-medium hover:text-text-high flex items-center justify-center" title="Buscar" type="button">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</button>
+</div>
+</div>
+<!-- Event Cards Container -->
+<div class="flex flex-col gap-space-md">
+<!-- EVENT 1: ACTIVE NOW (Glowing selection) -->
+<div class="relative overflow-hidden rounded-xl bg-surface-1 p-space-md shadow-[0_0_24px_rgba(223,172,74,0.22)] cursor-pointer transition-all hover:bg-surface-container-high group" style="box-shadow: inset 0 0 0 1.5px rgba(223, 172, 74, 0.4), 0 12px 32px -4px rgba(0,0,0,0.85);">
+<!-- Active Neon Edge Indicator -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-podium-gold via-gold-light to-gold-dark shadow-[0_0_12px_rgba(223,172,74,0.8)]"></div>
+<div class="pl-space-xs flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-danger opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-status-danger"></span>
+</span>
+<span class="font-label-numeric-sm text-label-numeric-sm uppercase text-status-danger font-bold tracking-wider">En Curso 🔴</span>
+<span class="text-text-low text-body-sm">•</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-podium-gold">ID #EV-2803</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-text-high uppercase tracking-wide mt-1 group-hover:text-primary transition-colors">
+                    Edición Primavera 2026 - Semifinal
+                  </h3>
+</div>
+<div class="shrink-0 p-1.5 rounded-lg bg-surface-2 text-podium-gold">
+<span class="material-symbols-outlined text-[20px]">radio_button_checked</span>
+</div>
+</div>
+<!-- Venue and Date Info -->
+<div class="grid grid-cols-2 gap-space-xs text-text-medium font-body-sm text-body-sm pt-space-xs">
+<div class="flex items-center gap-space-xs truncate">
+<span class="material-symbols-outlined text-[16px] text-podium-gold shrink-0">meeting_room</span>
+<span class="truncate">Lounge Central Palcos</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-podium-gold shrink-0">schedule</span>
+<span>Viernes 28 Mar • 22:00</span>
+</div>
+</div>
+<!-- Capacity & Progress -->
+<div class="flex flex-col gap-1 pt-space-xs">
+<div class="flex items-center justify-between font-label-numeric-sm text-label-numeric-sm">
+<span class="text-text-medium">Inscripción y Aforo:</span>
+<span class="text-text-high font-bold">42 / 50 Inscriptos <span class="text-podium-gold">(84%)</span></span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-podium-gold to-gold-light rounded-full w-[84%]"></div>
+</div>
+</div>
+<!-- Badges Array -->
+<div class="flex flex-wrap gap-space-xs pt-space-xs">
+<span class="px-space-sm py-0.5 rounded-md bg-surface-2 text-podium-gold font-label-sm text-[11px] uppercase tracking-wide">
+                  Torneo Oficial
+                </span>
+<span class="px-space-sm py-0.5 rounded-md bg-surface-2 text-purple-light font-label-sm text-[11px] uppercase tracking-wide">
+                  QR Público
+                </span>
+<span class="px-space-sm py-0.5 rounded-md bg-surface-2 text-tertiary font-label-sm text-[11px] uppercase tracking-wide">
+                  Jurado 3x
+                </span>
+</div>
+</div>
+</div>
+<!-- EVENT 2: UPCOMING -->
+<div class="relative overflow-hidden rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] cursor-pointer transition-all hover:bg-surface-container-high group opacity-90 hover:opacity-100" style="box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-numeric-sm text-label-numeric-sm uppercase text-purple-light font-semibold tracking-wider">Próximo Sábado</span>
+<span class="text-text-low text-body-sm">•</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-medium">ID #EV-0504</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-text-high uppercase tracking-wide mt-1 group-hover:text-purple-light transition-colors">
+                    Gran Final de Campeones
+                  </h3>
+</div>
+<div class="shrink-0 p-1.5 rounded-lg bg-surface-2 text-text-low group-hover:text-text-high transition-colors">
+<span class="material-symbols-outlined text-[20px]">radio_button_unchecked</span>
+</div>
+</div>
+<!-- Venue and Date Info -->
+<div class="grid grid-cols-2 gap-space-xs text-text-medium font-body-sm text-body-sm">
+<div class="flex items-center gap-space-xs truncate">
+<span class="material-symbols-outlined text-[16px] text-text-medium shrink-0">stadium</span>
+<span class="truncate">Main Stage VIP</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-text-medium shrink-0">calendar_today</span>
+<span>Sábado 05 Abr</span>
+</div>
+</div>
+<!-- Capacity & Progress -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-numeric-sm text-label-numeric-sm">
+<span class="text-text-medium">Capacidad:</span>
+<span class="text-text-high">30 / 60 Inscriptos <span class="text-text-medium">(50%)</span></span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-purple-light rounded-full w-[50%]"></div>
+</div>
+</div>
+<!-- Badges -->
+<div class="flex flex-wrap gap-space-xs">
+<span class="px-space-sm py-0.5 rounded-md bg-surface-2 text-text-medium font-label-sm text-[11px] uppercase tracking-wide">
+                  Copa Anual
+                </span>
+<span class="px-space-sm py-0.5 rounded-md bg-surface-2 text-text-medium font-label-sm text-[11px] uppercase tracking-wide">
+                  Jurado Invitado
+                </span>
+</div>
+</div>
+</div>
+<!-- EVENT 3: PAST / ARCHIVED -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-md shadow-md cursor-pointer transition-all hover:bg-surface-1 opacity-70 hover:opacity-90" style="box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-numeric-sm text-label-numeric-sm uppercase text-text-medium tracking-wider">Archivado • 14 Mar</span>
+<span class="text-text-low text-body-sm">•</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-text-low">ID #EV-1403</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-text-medium uppercase tracking-wide mt-1">
+                    Fecha Clasificatoria 2
+                  </h3>
+</div>
+<div class="shrink-0 p-1.5 rounded-lg bg-surface-2 text-text-low">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-text-low font-body-sm text-body-sm">
+<span>Ganador: Lucas "Falsetto" R. (142 pts)</span>
+<span class="text-podium-gold font-label-numeric-sm text-label-numeric-sm">Podio Cerrado</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Secondary Utility Card: Venue Audio Sync -->
+<div class="rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] flex items-center justify-between gap-space-md" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[22px]">podcasts</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm-bold text-body-sm-bold text-text-high">Stage Host Master Feed</span>
+<span class="font-body-sm text-body-sm text-text-medium">Transmisión a 4 monitores de retorno</span>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded bg-surface-2 text-tertiary font-label-numeric-sm text-label-numeric-sm">SYNC OK</span>
+</div>
+</div>
+<!-- Right Column: Module Activation Matrix (60% approx -> 7 cols on 12-col grid) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Header Panel with Active Event Context -->
+<div class="rounded-xl bg-surface-1 p-space-md lg:p-space-lg shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]" style="box-shadow: inset 0 0 0 1px rgba(223,172,74,0.25);">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs text-podium-gold font-label-numeric-sm text-label-numeric-sm">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>CONFIGURACIÓN ACTIVA EN TIEMPO REAL</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-text-high uppercase tracking-wide mt-1">
+                MÓDULOS PLUG-AND-PLAY: EDICIÓN PRIMAVERA 2026
+              </h2>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-2 text-podium-gold font-label-numeric-sm text-label-numeric-sm tracking-wider uppercase shrink-0 self-start sm:self-auto">
+              5 ON / 2 OFF
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium leading-relaxed">
+            Los cambios aplicados a continuación se propagan instantáneamente a las pantallas de escenario, jurados con tablet y códigos QR de mesas sin reiniciar la sesión.
+          </p>
+</div>
+<!-- Interactive Switches List -->
+<div class="flex flex-col gap-space-xs">
+<!-- MODULE 1: Torneo Oficial (ON) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md" style="box-shadow: inset 0 0 0 1px rgba(223, 172, 74, 0.2);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold shrink-0 mt-0.5 shadow-[0_0_12px_rgba(223,172,74,0.2)]">
+<span class="material-symbols-outlined text-[24px]">emoji_events</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Torneo Oficial Mic Club</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-podium-gold">Núcleo</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Reglas estándar de puntuación (1 a 150 pts), ponderación balanceada jurado (60%) y público (40%). Activa el ranking dinámico en TV.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (ON - Gold) -->
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gradient-to-r from-podium-gold to-gold-dark p-0.5 transition-colors duration-200 ease-in-out focus:outline-none shadow-[0_0_12px_rgba(223,172,74,0.4)]" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-bg-root shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-podium-gold">check</span>
+</span>
+</button>
+</div>
+<!-- MODULE 2: Karaoke Libre Intercalado (ON) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md" style="box-shadow: inset 0 0 0 1px rgba(223, 172, 74, 0.2);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold shrink-0 mt-0.5 shadow-[0_0_12px_rgba(223,172,74,0.2)]">
+<span class="material-symbols-outlined text-[24px]">queue_music</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Cola de Karaoke Libre Intercalada</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-purple-light">Modo Lounge</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Permite a asistentes fuera de competencia cantar entre rondas sin cómputo de puntaje, intercalando automáticamente en la consola del DJ.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (ON - Gold) -->
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gradient-to-r from-podium-gold to-gold-dark p-0.5 transition-colors duration-200 ease-in-out focus:outline-none shadow-[0_0_12px_rgba(223,172,74,0.4)]" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-bg-root shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-podium-gold">check</span>
+</span>
+</button>
+</div>
+<!-- MODULE 3: Votación Pública por QR en Mesa (ON) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md" style="box-shadow: inset 0 0 0 1px rgba(223, 172, 74, 0.2);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold shrink-0 mt-0.5 shadow-[0_0_12px_rgba(223,172,74,0.2)]">
+<span class="material-symbols-outlined text-[24px]">qr_code_scanner</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Votación Pública por QR en Mesa</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-tertiary">Urna Segura</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Urnas digitales con token único por dispositivo móvil, bloqueo anti-fraude IP/huella y cuenta regresiva de 45 segundos sincronizada al escenario.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (ON - Gold) -->
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gradient-to-r from-podium-gold to-gold-dark p-0.5 transition-colors duration-200 ease-in-out focus:outline-none shadow-[0_0_12px_rgba(223,172,74,0.4)]" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-bg-root shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-podium-gold">check</span>
+</span>
+</button>
+</div>
+<!-- MODULE 4: Categorías Temáticas Especiales (ON) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md" style="box-shadow: inset 0 0 0 1px rgba(223, 172, 74, 0.2);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold shrink-0 mt-0.5 shadow-[0_0_12px_rgba(223,172,74,0.2)]">
+<span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Categorías Temáticas Especiales</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-podium-gold">Extra Badges</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Módulos temáticos extra: "Rey &amp; Reina de la Noche", "Mejor Outfit Escénico" y "El Rescate Vocal", votables por separado al final de la jornada.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (ON - Gold) -->
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gradient-to-r from-podium-gold to-gold-dark p-0.5 transition-colors duration-200 ease-in-out focus:outline-none shadow-[0_0_12px_rgba(223,172,74,0.4)]" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-bg-root shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-podium-gold">check</span>
+</span>
+</button>
+</div>
+<!-- MODULE 5: Panel de Jurados Multi-criterio (ON) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md" style="box-shadow: inset 0 0 0 1px rgba(223, 172, 74, 0.2);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-podium-gold shrink-0 mt-0.5 shadow-[0_0_12px_rgba(223,172,74,0.2)]">
+<span class="material-symbols-outlined text-[24px]">rate_review</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Panel de Jurados Multi-criterio</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-podium-gold">3 Rúbricas</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Calificación segmentada en tiempo real: Afinación Vocal (40%), Puesta en Escena y Actitud (35%) y "Aguante de Mesa / Claque" (25%).
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (ON - Gold) -->
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gradient-to-r from-podium-gold to-gold-dark p-0.5 transition-colors duration-200 ease-in-out focus:outline-none shadow-[0_0_12px_rgba(223,172,74,0.4)]" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-bg-root shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-podium-gold">check</span>
+</span>
+</button>
+</div>
+<!-- MODULE 6: Modo Duelo 1 vs 1 (Karaoke Battle) (OFF - Gray) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md opacity-75 hover:opacity-100" style="box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-text-low shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">swords</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Modo Duelo 1 vs 1 (Karaoke Battle)</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-text-medium">Próximamente v2</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Batalla cara a cara en simultáneo en pantalla dividida con votación por aplausómetro y barra de energía estilo juego de peleas arcade.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (OFF - Gray) -->
+<button aria-checked="false" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-surface-container-highest p-0.5 transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-0 rounded-full bg-text-low shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-surface-1">close</span>
+</span>
+</button>
+</div>
+<!-- MODULE 7: Apuestas Gamificadas con Fichas Virtuales (OFF - Gray) -->
+<div class="module-card group rounded-xl bg-surface-1 p-space-md transition-all hover:bg-surface-container-high flex items-start justify-between gap-space-md shadow-md opacity-75 hover:opacity-100" style="box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-2 flex items-center justify-center text-text-low shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">casino</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-body-md-bold text-body-md-bold text-text-high">Apuestas Gamificadas con Fichas Virtuales</h4>
+<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-2 text-text-medium">Beta Lab</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-medium mt-1 leading-snug">
+                  Módulo experimental donde la audiencia recibe fichas simbólicas al pedir tragos para apostar por su participante favorito antes de subir al escenario.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle (OFF - Gray) -->
+<button aria-checked="false" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-surface-container-highest p-0.5 transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="toggle-handle pointer-events-none inline-block h-6 w-6 transform translate-x-0 rounded-full bg-text-low shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-surface-1">close</span>
+</span>
+</button>
+</div>
+</div>
+<!-- Action & Export Bar at Bottom -->
+<div class="mt-space-sm rounded-xl bg-surface-1 p-space-md shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)] flex flex-col gap-space-md" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-sm">
+<!-- Golden Primary Save Button -->
+<button class="flex items-center justify-center gap-space-xs px-space-lg h-12 rounded-lg bg-gradient-to-r from-podium-gold to-gold-dark hover:from-gold-light hover:to-podium-gold text-bg-root font-body-sm-bold text-body-sm uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(223,172,74,0.35)] active:scale-[0.98]" id="save-modules-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>GUARDAR CAMBIOS DE MÓDULOS</span>
+</button>
+<!-- Export Actions Group -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<button class="flex-1 sm:flex-initial flex items-center justify-center gap-space-xs px-space-md h-12 rounded-lg bg-surface-2 hover:bg-surface-container-high text-text-high font-body-sm text-body-sm transition-colors shadow-sm" title="Descargar CSV" type="button">
+<span class="material-symbols-outlined text-[18px] text-podium-gold">download</span>
+<span>Exportar CSV (Reservas/Votos)</span>
+</button>
+<button class="flex-1 sm:flex-initial flex items-center justify-center gap-space-xs px-space-md h-12 rounded-lg bg-surface-2 hover:bg-surface-container-high text-text-high font-body-sm text-body-sm transition-colors shadow-sm" title="Descargar Lista DJ" type="button">
+<span class="material-symbols-outlined text-[18px] text-purple-light">playlist_play</span>
+<span>Descargar YouTube DJ (.json)</span>
+</button>
+</div>
+</div>
+<!-- Danger Zone Trigger -->
+<div class="pt-space-xs border-t border-surface-container-highest flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<span class="text-text-low font-body-sm text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-warning">info</span>
+              Al cerrar el evento se sellará el acta con los cómputos de jurados y podio definitivo.
+            </span>
+<button class="flex items-center justify-center gap-space-xs px-space-md py-space-xs rounded-lg bg-error-container/40 hover:bg-error-container text-on-error-container font-body-sm-bold text-body-sm transition-colors self-start sm:self-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Cerrar Evento y Archivar Resultados</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Live System Toast Container (Hidden by default, triggered by JS) -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-sm px-space-md py-space-sm rounded-xl bg-surface-2 text-text-high shadow-[0_20px_40px_-8px_rgba(0,0,0,0.85)] border-l-4 border-podium-gold" id="toast-notification">
+<span class="material-symbols-outlined text-podium-gold text-[22px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-body-sm-bold text-body-sm-bold">Módulos actualizados</span>
+<span class="font-body-sm text-body-sm text-text-medium">Transmitido a TV Stage &amp; Tablets Jurado</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Interactive Toggle Behavior
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const isChecked = this.getAttribute('aria-checked') === 'true';
+      const handle = this.querySelector('.toggle-handle');
+      const icon = handle.querySelector('.material-symbols-outlined');
+      const card = this.closest('.module-card');
+      
+      if (isChecked) {
+        // Turn OFF
+        this.setAttribute('aria-checked', 'false');
+        this.classList.remove('bg-gradient-to-r', 'from-podium-gold', 'to-gold-dark', 'shadow-[0_0_12px_rgba(223,172,74,0.4)]');
+        this.classList.add('bg-surface-container-highest');
+        
+        handle.classList.remove('translate-x-5');
+        handle.classList.add('translate-x-0', 'bg-text-low');
+        
+        icon.textContent = 'close';
+        icon.className = 'material-symbols-outlined text-[14px] text-surface-1';
+        
+        if (card) {
+          card.classList.add('opacity-75');
+          card.style.boxShadow = 'inset 0 0 0 1px rgba(255, 255, 255, 0.05)';
+        }
+      } else {
+        // Turn ON
+        this.setAttribute('aria-checked', 'true');
+        this.classList.add('bg-gradient-to-r', 'from-podium-gold', 'to-gold-dark', 'shadow-[0_0_12px_rgba(223,172,74,0.4)]');
+        this.classList.remove('bg-surface-container-highest');
+        
+        handle.classList.add('translate-x-5');
+        handle.classList.remove('translate-x-0', 'bg-text-low');
+        
+        icon.textContent = 'check';
+        icon.className = 'material-symbols-outlined text-[14px] text-podium-gold';
+        
+        if (card) {
+          card.classList.remove('opacity-75');
+          card.style.boxShadow = 'inset 0 0 0 1px rgba(223, 172, 74, 0.2)';
+        }
+      }
+    });
+  });
+
+  // Save Modules feedback toast
+  const saveBtn = document.getElementById('save-modules-btn');
+  const toast = document.getElementById('toast-notification');
+
+  if (saveBtn && toast) {
+    saveBtn.addEventListener('click', function() {
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3500);
+    });
+  }
+
+  // Create new event dummy trigger
+  const createBtn = document.getElementById('btn-create-event');
+  if (createBtn) {
+    createBtn.addEventListener('click', function() {
+      alert('Asistente de Creación de Eventos Mic Club:\nConfigurará nombre de fecha, cupo de cantantes y esquema de votación.');
+    });
+  }
+</script></main><footer class="w-full bg-surface-container-lowest py-space-lg shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7)]"><div class="w-full px-gutter-md lg:px-gutter-lg flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-text-medium"><div><span class="font-headline-sm text-headline-sm text-primary">MIC CLUB</span> © 2025 Live Production &amp; Stage Engine.</div><div class="flex items-center gap-space-md font-label-numeric-sm text-label-numeric-sm"><span>LATENCIA STAGE: <span class="text-tertiary">12ms</span></span><span>CONEXIÓN TV: <span class="text-podium-gold">ACTIVA</span></span><span>MIC STATUS: <span class="text-tertiary">SINCRO OK</span></span></div></div></footer></body></html>

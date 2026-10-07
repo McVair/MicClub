@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Badge } from '@/design-system';
 import { EventService } from '@/services/firebase/firebase';
 import { Participant } from '@/types';
-import { ArrowLeft, Check, Sparkles, Music, Megaphone, CheckCircle2 } from 'lucide-react';
+import { getPerformerPhoto, getMockPerformersIfEmpty } from '@/utils/stitchAssets';
+import { ArrowLeft, Check, CheckCircle2 } from 'lucide-react';
 
-// Obtener o inicializar ID único persistente para este navegador de jurado
 const getJurorId = () => {
   let id = localStorage.getItem('jury_id');
   if (!id) {
@@ -44,10 +43,14 @@ export function JuryPage({
     return () => unsub();
   }, [eventId]);
 
-  const partList = Object.values(participants).filter(p => p.songConfirmed || p.songTitle);
+  const rawPartList = Object.values(participants)
+    .filter(p => p.songConfirmed || p.songTitle)
+    .sort((a, b) => (a.turnOrder || 99) - (b.turnOrder || 99));
+
+  const partList = getMockPerformersIfEmpty(rawPartList);
+
   const currentPart = selectedPartId ? participants[selectedPartId] : null;
 
-  // Cargar puntajes previos de este jurado cuando cambia el participante seleccionado
   useEffect(() => {
     if (!currentPart || !jurorId) return;
 
@@ -95,7 +98,7 @@ export function JuryPage({
         perf: perfScores,
         hinchada: hinchadaScores
       });
-      setSuccessMsg(`✅ ¡Calificación guardada para ${currentPart.name}! (${totalGeneral} pts)`);
+      setSuccessMsg(`¡Calificación transmitida para ${currentPart.name}! (${totalGeneral} pts)`);
       setTimeout(() => setSuccessMsg(null), 3500);
     } catch (e) {
       console.error(e);
@@ -113,214 +116,371 @@ export function JuryPage({
     );
   };
 
+  const adjustScore = (
+    category: 'song' | 'perf' | 'hinchada',
+    criterion: string,
+    delta: number
+  ) => {
+    if (category === 'song') {
+      setSongScores(prev => ({
+        ...prev,
+        [criterion]: Math.max(1, Math.min(10, ((prev as any)[criterion] || 7) + delta))
+      }));
+    } else if (category === 'perf') {
+      setPerfScores(prev => ({
+        ...prev,
+        [criterion]: Math.max(1, Math.min(10, ((prev as any)[criterion] || 7) + delta))
+      }));
+    } else {
+      setHinchadaScores(prev => ({
+        ...prev,
+        [criterion]: Math.max(1, Math.min(10, ((prev as any)[criterion] || 7) + delta))
+      }));
+    }
+  };
+
   return (
-    <div className="max-w-md mx-auto px-4 py-6 pb-28">
+    <div className="relative w-full max-w-4xl mx-auto px-4 py-6 pb-40 text-on-surface">
+      {/* Ambient background glow */}
+      <div className="absolute -top-12 left-1/4 w-96 h-96 bg-primary/15 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute top-1/3 -right-20 w-80 h-80 bg-purple-light/15 rounded-full blur-[140px] pointer-events-none"></div>
+
+      {/* Back button */}
       <button 
         onClick={onBack}
-        className="flex items-center gap-1.5 text-xs text-micclub-text-muted hover:text-micclub-gold mb-4 transition-colors"
+        className="flex items-center gap-1.5 text-xs text-text-medium hover:text-primary mb-4 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Volver al Inicio
+        <ArrowLeft className="w-4 h-4" /> Volver al Escenario
       </button>
 
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h1 className="font-display text-2xl tracking-wider text-micclub-gold">PANEL DE JURADO</h1>
-          <p className="text-xs text-micclub-text-muted">Rúbrica oficial (1 a 10) · Multi-jurado concurrente</p>
+      {/* Operational Status Bar */}
+      <section className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-surface-1 border border-border-gold shadow-xl mb-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-3 pr-4 border-r border-outline-variant/30">
+            <div className="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center text-primary shadow-[0_0_12px_rgba(223,172,74,0.25)]">
+              <span className="material-symbols-outlined text-[22px]">gavel</span>
+            </div>
+            <div>
+              <span className="font-label-sm text-[10px] uppercase tracking-wider text-text-medium block">Puesto Asignado</span>
+              <span className="font-headline-sm text-base text-text-high tracking-wide">
+                JURADO CALIFICADOR • TOKEN #{jurorId.slice(-4).toUpperCase()}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2 border border-outline-variant/30">
+            <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
+            <span className="font-body-sm-bold text-xs text-on-surface">Certamen Oficial en Escenario</span>
+          </div>
         </div>
-        <Badge variant="emerald">JURADO OFICIAL</Badge>
-      </div>
 
-      {successMsg && (
-        <div className="mb-4 p-3 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-xs text-emerald-300 font-bold text-center">
-          {successMsg}
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-2 border border-outline-variant/30">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-tertiary"></span>
+          </span>
+          <span className="font-label-numeric-sm text-xs uppercase text-tertiary tracking-wider font-bold">
+            Sincronización RTDB • En Línea
+          </span>
         </div>
-      )}
+      </section>
 
-      {/* Selector Horizontal de Cantantes */}
-      <div className="mb-6">
-        <label className="text-[11px] font-bold uppercase tracking-wider text-micclub-text-muted block mb-2">
-          Seleccionar cantante a calificar:
-        </label>
-        <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-none">
-          {partList.map(p => {
-            const scored = isAlreadyScored(p);
+      {/* Turn Order Slider / Participant Chips */}
+      <section className="w-full flex flex-col gap-2 mb-6">
+        <div className="flex items-center justify-between">
+          <span className="font-label-sm text-xs uppercase tracking-wider text-text-medium">
+            Orden de Salida • Seleccionar Participante
+          </span>
+          <span className="font-label-numeric-sm text-xs text-primary font-bold">
+            {partList.filter(isAlreadyScored).length} / {partList.length} EVALUADOS
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {partList.map((p, idx) => {
             const isSelected = selectedPartId === p.id;
+            const scored = isAlreadyScored(p);
             return (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => setSelectedPartId(p.id)}
-                className={`flex-shrink-0 px-3 py-2 rounded-xl border text-left transition-all ${
+                className={`flex items-center gap-2.5 p-2.5 rounded-xl transition-all text-left border ${
                   isSelected
-                    ? 'bg-micclub-gold/20 border-micclub-gold text-white shadow-glow-gold'
-                    : 'bg-micclub-card border-micclub-border text-micclub-text-muted hover:border-micclub-gold/40'
+                    ? 'bg-surface-2 border-primary shadow-[0_0_20px_rgba(223,172,74,0.35)] ring-1 ring-primary'
+                    : scored
+                    ? 'bg-surface-1/90 border-tertiary/40'
+                    : 'bg-surface-1/60 border-outline-variant/20 hover:bg-surface-2'
                 }`}
               >
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-xs truncate max-w-[110px]">{p.name}</span>
-                  {scored && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />}
+                <span className="font-label-numeric-md text-sm text-text-medium font-bold">
+                  #{idx + 1}
+                </span>
+                <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-surface-2 flex items-center justify-center border border-outline-variant/30">
+                  <img 
+                    className="w-full h-full object-cover" 
+                    src={getPerformerPhoto(p, idx)} 
+                    alt={p.name} 
+                  />
                 </div>
-                <div className="text-[10px] text-micclub-text-dim truncate max-w-[120px]">
-                  {p.songTitle || 'En vivo'}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1">
+                    <span className="font-body-sm-bold text-xs text-text-high truncate">{p.name}</span>
+                    {scored && <CheckCircle2 className="w-3.5 h-3.5 text-tertiary shrink-0" />}
+                  </div>
+                  <span className="font-label-sm text-[10px] text-text-medium truncate block">
+                    {p.songTitle || 'A confirmar'}
+                  </span>
                 </div>
               </button>
             );
           })}
         </div>
+      </section>
+
+      {/* Participant Hero Spotlight Card */}
+      {currentPart && (
+        <section className="w-full rounded-2xl bg-surface-1 border border-border-gold shadow-2xl p-5 mb-6 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-purple-light/10 pointer-events-none"></div>
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 shadow-[0_0_24px_rgba(223,172,74,0.35)] border-2 border-primary bg-surface-2 flex items-center justify-center">
+                <img 
+                  className="w-full h-full object-cover" 
+                  src={getPerformerPhoto(currentPart, 1)} 
+                  alt={currentPart.name} 
+                />
+                <div className="absolute bottom-1 right-1 bg-surface-container-lowest/80 px-1 py-0.2 rounded text-[9px] font-label-numeric-sm text-primary font-bold">
+                  LIVE
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-label-sm text-[10px] uppercase tracking-wider font-bold">
+                    Participante en Calificación
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-surface-2 text-text-medium font-label-numeric-sm text-[11px]">
+                    Mesa {currentPart.tableNumber || 'S/N'}
+                  </span>
+                </div>
+                <h1 className="font-headline-lg text-3xl text-text-high tracking-wide m-0">
+                  {currentPart.name}
+                </h1>
+                <div className="flex items-center gap-2 text-primary font-body-sm text-xs">
+                  <span className="material-symbols-outlined text-[18px] text-podium-gold">music_note</span>
+                  <span className="font-body-md-bold text-gold-light italic">
+                    "{currentPart.songTitle || 'Canción a confirmar'}"
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Total Points Badge */}
+            <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-surface-2 border border-border-gold shrink-0 text-center">
+              <span className="font-label-sm text-[10px] text-text-medium uppercase tracking-wider">
+                TOTAL RÚBRICA
+              </span>
+              <span className="font-label-numeric-lg text-3xl text-primary font-bold drop-shadow-[0_0_12px_rgba(223,172,74,0.5)]">
+                {totalGeneral}
+              </span>
+              <span className="font-label-sm text-[10px] text-text-low">DE 80 PTS MAX</span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {successMsg && (
+        <div className="mb-6 p-4 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-xs text-emerald-300 font-bold text-center shadow-lg">
+          {successMsg}
+        </div>
+      )}
+
+      {/* Main Scoring Rubrics (3 Cards) */}
+      <div className="flex flex-col gap-6">
+        {/* Rubric 1: Calidad Vocal & Canción (4 criterios = max 40 pts) */}
+        <div className="rounded-2xl bg-surface-1 p-5 shadow-xl border border-outline-variant/30 flex flex-col gap-4">
+          <div className="flex items-center justify-between pb-3 border-b border-outline-variant/20">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-primary">
+                <span className="material-symbols-outlined text-[22px]">graphic_eq</span>
+              </div>
+              <div>
+                <h2 className="font-headline-md text-lg text-text-high tracking-wide m-0 uppercase">
+                  1. Calidad Vocal & Canción
+                </h2>
+                <span className="font-body-sm text-xs text-text-medium">Afinación, expresividad acústica y técnica</span>
+              </div>
+            </div>
+            <span className="font-label-numeric-lg text-lg text-podium-gold font-bold">
+              {totalSong} / 40 PTS
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { id: 'afinacion', label: 'Afinación y Timbre', desc: 'Precisión tonal y estabilidad' },
+              { id: 'emocional', label: 'Interpretación Emocional', desc: 'Transmisión y sentimiento' },
+              { id: 'conexion', label: 'Conexión con la Canción', desc: 'Apropiación del tema' },
+              { id: 'tematica', label: 'Dificultad Técnica', desc: 'Rango y exigencia vocal' },
+            ].map(crit => (
+              <div key={crit.id} className="p-3 rounded-xl bg-surface-2 flex items-center justify-between border border-outline-variant/20">
+                <div className="min-w-0 pr-2">
+                  <div className="font-body-sm-bold text-xs text-text-high truncate">{crit.label}</div>
+                  <div className="font-body-sm text-[10px] text-text-medium truncate">{crit.desc}</div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => adjustScore('song', crit.id, -1)}
+                    className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center font-bold text-text-high active:scale-95"
+                  >
+                    -
+                  </button>
+                  <span className="font-label-numeric-md text-base text-primary w-6 text-center font-bold">
+                    {(songScores as any)[crit.id]}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => adjustScore('song', crit.id, 1)}
+                    className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center font-bold text-text-high active:scale-95"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Rubric 2: Actitud Escénica & Performance (2 criterios = max 20 pts) */}
+        <div className="rounded-2xl bg-surface-1 p-5 shadow-xl border border-outline-variant/30 flex flex-col gap-4">
+          <div className="flex items-center justify-between pb-3 border-b border-outline-variant/20">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-secondary-container/30 flex items-center justify-center text-purple-light">
+                <span className="material-symbols-outlined text-[22px]">star</span>
+              </div>
+              <div>
+                <h2 className="font-headline-md text-lg text-text-high tracking-wide m-0 uppercase">
+                  2. Actitud Escénica & Performance
+                </h2>
+                <span className="font-body-sm text-xs text-text-medium">Presencia, vestuario, soltura y desplante</span>
+              </div>
+            </div>
+            <span className="font-label-numeric-lg text-lg text-purple-light font-bold">
+              {totalPerf} / 20 PTS
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { id: 'actitud', label: 'Presencia & Dominio Escénico', desc: 'Uso del escenario y carisma' },
+              { id: 'vestuario', label: 'Vestuario & Look de Concierto', desc: 'Producción estética y estilo' },
+            ].map(crit => (
+              <div key={crit.id} className="p-3 rounded-xl bg-surface-2 flex items-center justify-between border border-outline-variant/20">
+                <div className="min-w-0 pr-2">
+                  <div className="font-body-sm-bold text-xs text-text-high truncate">{crit.label}</div>
+                  <div className="font-body-sm text-[10px] text-text-medium truncate">{crit.desc}</div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => adjustScore('perf', crit.id, -1)}
+                    className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center font-bold text-text-high active:scale-95"
+                  >
+                    -
+                  </button>
+                  <span className="font-label-numeric-md text-base text-purple-light w-6 text-center font-bold">
+                    {(perfScores as any)[crit.id]}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => adjustScore('perf', crit.id, 1)}
+                    className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center font-bold text-text-high active:scale-95"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Rubric 3: Hinchada & Mesa (2 criterios = max 20 pts) */}
+        <div className="rounded-2xl bg-surface-1 p-5 shadow-xl border border-outline-variant/30 flex flex-col gap-4">
+          <div className="flex items-center justify-between pb-3 border-b border-outline-variant/20">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-tertiary">
+                <span className="material-symbols-outlined text-[22px]">groups</span>
+              </div>
+              <div>
+                <h2 className="font-headline-md text-lg text-text-high tracking-wide m-0 uppercase">
+                  3. Hinchada & Mesa del Participante
+                </h2>
+                <span className="font-body-sm text-xs text-text-medium">Pancartas, cánticos, ovación y apoyo de mesa</span>
+              </div>
+            </div>
+            <span className="font-label-numeric-lg text-lg text-tertiary font-bold">
+              {totalHinchada} / 20 PTS
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { id: 'pancartas', label: 'Pancartas, Cotillón & Apoyo', desc: 'Decoración y banderas de mesa' },
+              { id: 'energia', label: 'Energía Grupal & Cánticos', desc: 'Ovación y aplausos durante el tema' },
+            ].map(crit => (
+              <div key={crit.id} className="p-3 rounded-xl bg-surface-2 flex items-center justify-between border border-outline-variant/20">
+                <div className="min-w-0 pr-2">
+                  <div className="font-body-sm-bold text-xs text-text-high truncate">{crit.label}</div>
+                  <div className="font-body-sm text-[10px] text-text-medium truncate">{crit.desc}</div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => adjustScore('hinchada', crit.id, -1)}
+                    className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center font-bold text-text-high active:scale-95"
+                  >
+                    -
+                  </button>
+                  <span className="font-label-numeric-md text-base text-tertiary w-6 text-center font-bold">
+                    {(hinchadaScores as any)[crit.id]}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => adjustScore('hinchada', crit.id, 1)}
+                    className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center font-bold text-text-high active:scale-95"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {currentPart ? (
-        <div className="flex flex-col gap-5">
-          <Card className="border-micclub-gold/40 bg-gradient-to-r from-micclub-card to-micclub-card2 flex items-center justify-between">
-            <div>
-              <div className="text-[10px] text-micclub-gold font-bold uppercase tracking-wider">Cantante en evaluación:</div>
-              <div className="text-lg font-bold text-white mt-0.5">{currentPart.name}</div>
-              <div className="text-xs text-micclub-text-muted italic">"{currentPart.songTitle || 'Pista oficial'}"</div>
-            </div>
-            <div className="text-right">
-              <div className="text-[10px] text-micclub-text-dim uppercase">Total Otorgado</div>
-              <div className="font-display text-2xl text-micclub-gold font-bold">{totalGeneral} <span className="text-xs font-normal text-micclub-text-dim">pts</span></div>
-            </div>
-          </Card>
+      {/* Floating Bottom Submit Drawer */}
+      <aside className="fixed bottom-20 left-0 right-0 z-40 max-w-xl mx-auto px-4">
+        <div className="w-full rounded-2xl bg-surface-1/95 backdrop-blur-xl p-4 shadow-[0_20px_40px_-8px_rgba(0,0,0,0.95)] border border-border-gold flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="font-body-sm-bold text-xs text-text-high">
+              Participante: <strong className="text-primary">{currentPart?.name || 'Seleccionar'}</strong>
+            </span>
+            <span className="font-label-numeric-md text-sm text-gold-light font-bold">
+              Total: {totalGeneral} pts
+            </span>
+          </div>
 
-          {/* RÚBRICA 1: CALIDAD VOCAL Y CANCIÓN (Max 40 pts) */}
-          <Card className="border-micclub-gold/30">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-micclub-gold mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-1.5"><Music className="w-4 h-4" /> 1. Canción & Vocal</span>
-              <span className="font-display text-sm">{totalSong} / 40 pts</span>
-            </h3>
-            <div className="flex flex-col gap-4">
-              {[
-                { key: 'afinacion', label: 'Afinación & Tono', desc: 'Precisión tonal y entonación' },
-                { key: 'emocional', label: 'Interp. Emocional', desc: 'Transmisión de sentimiento' },
-                { key: 'conexion', label: 'Conexión con el Público', desc: 'Energía y respuesta' },
-                { key: 'tematica', label: 'Coherencia Temática', desc: 'Adecuación al evento' },
-              ].map(c => {
-                const currentVal = songScores[c.key as keyof typeof songScores];
-                return (
-                  <div key={c.key} className="flex flex-col gap-1.5 pb-2 border-b border-micclub-border/40 last:border-0 last:pb-0">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-white">{c.label}</span>
-                      <span className="font-display text-sm text-micclub-gold font-bold">{currentVal} / 10</span>
-                    </div>
-                    <div className="grid grid-cols-10 gap-1">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(val => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => setSongScores(prev => ({ ...prev, [c.key]: val }))}
-                          className={`h-7 rounded text-[11px] font-bold border transition-all ${
-                            currentVal === val
-                              ? 'bg-micclub-gold text-black border-micclub-gold shadow-glow-gold'
-                              : 'bg-micclub-card2 text-micclub-text-muted border-micclub-border hover:border-micclub-gold/40'
-                          }`}
-                        >
-                          {val}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          {/* RÚBRICA 2: PERFORMANCE & ACTITUD (Max 20 pts) */}
-          <Card className="border-micclub-purple/40">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-micclub-purple-light mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> 2. Performance & Look</span>
-              <span className="font-display text-sm">{totalPerf} / 20 pts</span>
-            </h3>
-            <div className="flex flex-col gap-4">
-              {[
-                { key: 'vestuario', label: 'Vestuario & Look', desc: 'Originalidad y estilo' },
-                { key: 'actitud', label: 'Actitud Escénica', desc: 'Seguridad y soltura' },
-              ].map(c => {
-                const currentVal = perfScores[c.key as keyof typeof perfScores];
-                return (
-                  <div key={c.key} className="flex flex-col gap-1.5 pb-2 border-b border-micclub-border/40 last:border-0 last:pb-0">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-white">{c.label}</span>
-                      <span className="font-display text-sm text-micclub-purple-light font-bold">{currentVal} / 10</span>
-                    </div>
-                    <div className="grid grid-cols-10 gap-1">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(val => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => setPerfScores(prev => ({ ...prev, [c.key]: val }))}
-                          className={`h-7 rounded text-[11px] font-bold border transition-all ${
-                            currentVal === val
-                              ? 'bg-micclub-purple text-white border-micclub-purple shadow-glow-purple'
-                              : 'bg-micclub-card2 text-micclub-text-muted border-micclub-border hover:border-micclub-purple/40'
-                          }`}
-                        >
-                          {val}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          {/* RÚBRICA 3: HINCHADA & MESA (Max 20 pts) */}
-          <Card className="border-teal-500/40">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-teal-400 mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-1.5"><Megaphone className="w-4 h-4" /> 3. Hinchada & Mesa</span>
-              <span className="font-display text-sm">{totalHinchada} / 20 pts</span>
-            </h3>
-            <div className="flex flex-col gap-4">
-              {[
-                { key: 'pancartas', label: 'Pancartas & Presencia', desc: 'Presencia visual de la mesa' },
-                { key: 'energia', label: 'Energía Grupal', desc: 'Aliento y entusiasmo' },
-              ].map(c => {
-                const currentVal = hinchadaScores[c.key as keyof typeof hinchadaScores];
-                return (
-                  <div key={c.key} className="flex flex-col gap-1.5 pb-2 border-b border-micclub-border/40 last:border-0 last:pb-0">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-white">{c.label}</span>
-                      <span className="font-display text-sm text-teal-400 font-bold">{currentVal} / 10</span>
-                    </div>
-                    <div className="grid grid-cols-10 gap-1">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(val => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => setHinchadaScores(prev => ({ ...prev, [c.key]: val }))}
-                          className={`h-7 rounded text-[11px] font-bold border transition-all ${
-                            currentVal === val
-                              ? 'bg-teal-500 text-black border-teal-500 shadow-lg'
-                              : 'bg-micclub-card2 text-micclub-text-muted border-micclub-border hover:border-teal-500/40'
-                          }`}
-                        >
-                          {val}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          <Button
-            variant="primary"
-            size="lg"
+          <button
+            disabled={submitting || !currentPart}
             onClick={handleSubmitScores}
-            disabled={submitting}
-            className="w-full mt-2 shadow-glow-gold"
+            className="w-full h-12 rounded-xl bg-gradient-to-r from-gold-light via-primary to-gold-dark text-on-primary font-headline-sm text-base uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(223,172,74,0.5)] active:scale-[0.98] transition-transform disabled:opacity-50"
           >
-            {submitting ? 'GUARDANDO...' : isAlreadyScored(currentPart) ? 'ACTUALIZAR CALIFICACIÓN' : 'ENVIAR CALIFICACIÓN OFICIAL'}
-          </Button>
+            <span className="material-symbols-outlined text-[20px] font-bold">gavel</span>
+            <span>{submitting ? 'GUARDANDO CALIFICACIÓN...' : 'GUARDAR CALIFICACIÓN OFICIAL'}</span>
+          </button>
         </div>
-      ) : (
-        <Card className="text-center py-10">
-          <p className="text-xs text-micclub-text-muted">
-            No hay participantes con canción confirmada en este evento aún.
-          </p>
-        </Card>
-      )}
+      </aside>
     </div>
   );
 }
