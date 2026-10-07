@@ -11,15 +11,68 @@ export type EventStatus =
   | 'finished' 
   | 'archived';
 
+export interface ProgramModulesConfig {
+  sponsorsTop: boolean;
+  description: boolean;
+  apertura: boolean;
+  guests: boolean;
+  participants: boolean;
+  voting: boolean;
+  awards: boolean;
+  karaoke: boolean;
+  sponsorsBottom: boolean;
+  joinCommunity: boolean;
+  extraVote: boolean;
+  footer: boolean;
+}
+
+export const DEFAULT_PROGRAM_MODULES: ProgramModulesConfig = {
+  sponsorsTop: true,
+  description: true,
+  apertura: true,
+  guests: true,
+  participants: true,
+  voting: true,
+  awards: true,
+  karaoke: true,
+  sponsorsBottom: true,
+  joinCommunity: true,
+  extraVote: true,
+  footer: true
+};
+
+export interface SponsorItem {
+  id: string;
+  name?: string;
+  img?: string;
+  link?: string;
+}
+
+export interface HistoryItem {
+  closedAt: number;
+  closedDate?: string;
+  eventInfo: {
+    name: string;
+    date: string;
+    time?: string;
+    venue?: string;
+    startedAt?: number;
+  };
+  participants?: Record<string, any>;
+}
+
 export interface EventEntity {
-  id: string; // e.g. "fecha-1-octubre-2026"
+  id: string;
   name: string;
-  date: string; // YYYY-MM-DD or DD/MM/YYYY
+  date: string;
   time?: string;
   venue?: string;
   capacity: number;
+  freeKaraokeCap?: number;
   status: EventStatus;
   adminPassword?: string;
+  bonusActive?: boolean;
+  programModules?: ProgramModulesConfig;
   activeModules: {
     contestants: boolean;
     freeKaraoke: boolean;
@@ -37,13 +90,15 @@ export interface Participant {
   eventId: string;
   name: string;
   email: string;
-  people: number; // Acompañantes para mesa / hinchada (+1 pt c/u)
+  whatsapp?: string;
+  people: number;
   songTitle: string;
   songArtist: string;
   karaokeLink: string;
   songConfirmed: boolean;
   attended: boolean;
   extraPts: number;
+  micclubPts?: number; // Puntos históricos acumulados
   referrerEmail?: string;
   prizes?: {
     bestSong?: boolean;
@@ -85,40 +140,32 @@ export interface GuestArtist {
   order: number;
 }
 
-// Votación Especial Dinámica (creada desde el Admin)
+// Votación Especial Dinámica
 export interface SpecialVoteDefinition {
   id: string;
   eventId: string;
-  title: string; // ej: "Rey y Reina de la Primavera", "Premios Halloween"
+  title: string;
   isOpen: boolean;
   categories: SpecialVoteCategory[];
   createdAt: number;
 }
 
 export interface SpecialVoteCategory {
-  id: string; // ej: "rey", "reina", "outfit"
-  label: string; // ej: "Rey de la Noche"
+  id: string;
+  label: string;
   allowContestants: boolean;
   allowFreeKaraoke: boolean;
 }
 
-export interface SpecialVoteCast {
-  voterId: string;
-  eventId: string;
-  voteDefinitionId: string;
-  selections: Record<string, string>; // categoryId -> candidateName / candidateId
-  timestamp: number;
-}
-
-// Emisión en Pantalla Bar / Proyector (Receptor Pasivo)
+// Emisión en Pantalla Bar / Proyector
 export type BarScreenMode =
-  | 'locked'             // Esperando PIN de sala
-  | 'standby'            // Conectado, logo animado esperando show
-  | 'ranking'            // Ranking general en vivo
-  | 'qr_voting'          // QR gigante de votación
-  | 'guests'             // Placa de artistas invitados
-  | 'screensaver'        // Salvapantallas dual (Día + Histórico)
-  | 'reveal_category';   // Revelado de categoría individual a pantalla completa
+  | 'locked'
+  | 'standby'
+  | 'ranking'
+  | 'qr_voting'
+  | 'guests'
+  | 'screensaver'
+  | 'reveal_category';
 
 export interface BarDisplayState {
   currentMode: BarScreenMode;

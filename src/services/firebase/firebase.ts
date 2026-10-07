@@ -4,9 +4,21 @@ import {
   ref, 
   set, 
   onValue, 
-  update 
+  update,
+  remove
 } from 'firebase/database';
-import { EventEntity, Participant, FreeKaraokeItem, GuestArtist, SpecialVoteDefinition, BarDisplayState } from '@/types';
+import { 
+  EventEntity, 
+  Participant, 
+  FreeKaraokeItem, 
+  GuestArtist, 
+  SpecialVoteDefinition, 
+  BarDisplayState,
+  ProgramModulesConfig,
+  DEFAULT_PROGRAM_MODULES,
+  SponsorItem,
+  HistoryItem
+} from '@/types';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCbpxxFmEKNvEEvl471odiCs8w5X64_860",
@@ -23,21 +35,19 @@ const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 
 // ============================================================================
-// RETROCOMPATIBLE REALTIME DATA LAYER (Lectura y Escritura Real de Firebase)
+// COMPREHENSIVE REALTIME DATA LAYER (Lectura y Escritura Real de Firebase)
 // ============================================================================
 
 export const EventService = {
-  // Escuchar eventos (combina settings/events existente con /events modular)
+  // Escuchar eventos
   onEventsChange: (callback: (events: Record<string, EventEntity>) => void) => {
     return onValue(ref(db, 'settings/events'), (snapSettings) => {
       const legacyEvents = snapSettings.val() || {};
       
-      // También escuchamos /events por si se crearon eventos nuevos en v2
       onValue(ref(db, 'events'), (snapV2) => {
         const v2Events = snapV2.val() || {};
         const merged: Record<string, EventEntity> = {};
 
-        // Mapear eventos legados (event1, event2)
         Object.entries(legacyEvents).forEach(([id, ev]: [string, any]) => {
           merged[id] = {
             id,
@@ -46,8 +56,11 @@ export const EventService = {
             time: ev.time || '21:00',
             venue: ev.venue || 'Stanley Bar',
             capacity: ev.capacity || 80,
+            freeKaraokeCap: ev.freeKaraokeCap || 20,
             status: 'live',
             adminPassword: '3984',
+            bonusActive: !!ev.bonusActive,
+            programModules: ev.programModules || DEFAULT_PROGRAM_MODULES,
             activeModules: {
               contestants: true,
               freeKaraoke: true,
@@ -60,7 +73,6 @@ export const EventService = {
           };
         });
 
-        // Combinar con eventos creados en v2
         Object.entries(v2Events).forEach(([id, ev]: [string, any]) => {
           merged[id] = { ...merged[id], ...ev };
         });
@@ -70,7 +82,7 @@ export const EventService = {
     });
   },
 
-  // Guardar / Crear evento (escribe en settings/events Y en /events)
+  // Guardar / Crear evento
   saveEvent: async (event: EventEntity) => {
     await update(ref(db, `settings/events/${event.id}`), {
       id: event.id,
@@ -79,7 +91,9 @@ export const EventService = {
       time: event.time || '21:00',
       venue: event.venue || 'Stanley Bar',
       capacity: event.capacity || 80,
-      startedAt: event.createdAt || Date.now()
+      freeKaraokeCap: event.freeKaraokeCap || 20,
+      startedAt: event.createdAt || Date.now(),
+      programModules: event.programModules || DEFAULT_PROGRAM_MODULES
     });
 
     await update(ref(db, `events/${event.id}`), {
@@ -88,7 +102,7 @@ export const EventService = {
     });
   },
 
-  // Escuchar participantes reales (lee de /participants y adapta por evento)
+  // Escuchar participantes
   onParticipantsChange: (eventId: string, callback: (participants: Record<string, Participant>) => void) => {
     return onValue(ref(db, 'participants'), (snap) => {
       const rawData = snap.val() || {};
@@ -98,7 +112,6 @@ export const EventService = {
         const res = p.reservations?.[eventId] || {};
         const isEvent1 = eventId === 'event1';
 
-        // Si es event1 o tiene reserva, mapear los datos
         const songTitle = res.songTitle || (isEvent1 ? p.songTitle : '') || p.song || '';
         const songArtist = res.songArtist || (isEvent1 ? p.songArtist : '') || '';
         const karaokeLink = res.karaokeLink || (isEvent1 ? p.karaokeLink : '') || '';
@@ -110,6 +123,7 @@ export const EventService = {
           eventId: eventId || 'event1',
           name: p.name || 'Sin nombre',
           email: p.email || '',
+          whatsapp: p.whatsapp || '',
           people: parseInt(people) || 0,
           songTitle,
           songArtist,
@@ -117,6 +131,7 @@ export const EventService = {
           songConfirmed,
           attended: true,
           extraPts: parseInt(p.extraPts) || 0,
+          micclubPts: parseInt(p.micclubPts) || 0,
           referrerEmail: p.referrer || '',
           prizes: {
             bestSong: !!(res.prizeSong || p.prizeSong),
@@ -141,14 +156,14 @@ export const EventService = {
     });
   },
 
-  // Guardar participante (escribe retrocompatible en /participants y reserva)
+  // Guardar participante
   saveParticipant: async (p: Participant) => {
     const eventId = p.eventId || 'event1';
 
-    // 1. Guardar en el formato retrocompatible de la base de datos real
     await update(ref(db, `participants/${p.id}`), {
       name: p.name,
       email: p.email,
+      whatsapp: p.whatsapp || '',
       people: p.people,
       songTitle: p.songTitle,
       songArtist: p.songArtist,
@@ -156,6 +171,7 @@ export const EventService = {
       karaokeLink: p.karaokeLink,
       songConfirmed: p.songConfirmed,
       extraPts: p.extraPts,
+      micclubPts: p.micclubPts ?? 0,
       voteSong: p.votes?.song || 0,
       votePerf: p.votes?.perf || 0,
       updatedAt: Date.now(),
@@ -177,12 +193,59 @@ export const EventService = {
       }
     });
 
-    // 2. También guardar en nodo modular v2
     try {
       await set(ref(db, `events/${eventId}/participants/${p.id}`), p);
-    } catch (e) {
-      // Ignorar si las reglas no tienen /events abierto
-    }
+    } catch (e) {}
+  },
+
+  // Eliminar participante
+  deleteParticipant: async (id: string) => {
+    await remove(ref(db, `participants/${id}`));
+  },
+
+  // Escuchar Módulos del Programa
+  onProgramModulesChange: (eventId: string, callback: (mods: ProgramModulesConfig) => void) => {
+    return onValue(ref(db, `settings/events/${eventId}/programModules`), (snap) => {
+      const val = snap.val();
+      if (val) {
+        callback({ ...DEFAULT_PROGRAM_MODULES, ...val });
+      } else {
+        onValue(ref(db, 'settings/programModules'), (snapGlobal) => {
+          callback({ ...DEFAULT_PROGRAM_MODULES, ...(snapGlobal.val() || {}) });
+        });
+      }
+    });
+  },
+
+  saveProgramModules: async (eventId: string, mods: ProgramModulesConfig) => {
+    await update(ref(db, `settings/events/${eventId}/programModules`), mods);
+    await update(ref(db, `settings/programModules`), mods);
+  },
+
+  // Escuchar Sponsors
+  onSponsorsChange: (callback: (sponsors: SponsorItem[]) => void) => {
+    return onValue(ref(db, 'settings/sponsors'), (snap) => {
+      const raw = snap.val() || [];
+      const list: SponsorItem[] = [];
+      if (Array.isArray(raw)) {
+        raw.forEach((s, idx) => {
+          if (s) list.push({ id: `sp_${idx}`, name: s.name, img: s.img, link: s.link });
+        });
+      } else if (typeof raw === 'object') {
+        Object.entries(raw).forEach(([k, s]: [string, any]) => {
+          if (s) list.push({ id: k, name: s.name, img: s.img, link: s.link });
+        });
+      }
+      callback(list);
+    });
+  },
+
+  saveSponsorsList: async (sponsors: SponsorItem[]) => {
+    await set(ref(db, 'settings/sponsors'), sponsors.map(s => ({
+      name: s.name || '',
+      img: s.img || '',
+      link: s.link || ''
+    })));
   },
 
   // Escuchar Karaoke Libre
@@ -211,7 +274,6 @@ export const EventService = {
     });
   },
 
-  // Agregar a Karaoke Libre
   addFreeKaraoke: async (item: FreeKaraokeItem) => {
     const eventId = item.eventId || 'event1';
     await set(ref(db, `freeKaraoke/${eventId}/${item.id}`), {
@@ -224,7 +286,11 @@ export const EventService = {
     });
   },
 
-  // Escuchar Artistas Invitados (lee de settings/guestArtists)
+  deleteFreeKaraoke: async (eventId: string, id: string) => {
+    await remove(ref(db, `freeKaraoke/${eventId}/${id}`));
+  },
+
+  // Escuchar Artistas Invitados
   onGuestsChange: (eventId: string, callback: (guests: Record<string, GuestArtist>) => void) => {
     return onValue(ref(db, 'settings/guestArtists'), (snap) => {
       const rawGuests = snap.val() || [];
@@ -249,7 +315,15 @@ export const EventService = {
     });
   },
 
-  // Votaciones Especiales Dinámicas (lee de settings/events/${eventId}/extraVote o settings/extraVote)
+  saveGuestsList: async (guests: GuestArtist[]) => {
+    await set(ref(db, 'settings/guestArtists'), guests.map(g => ({
+      name: g.name,
+      song: g.songTitle,
+      youtubeLink: g.youtubeLink || ''
+    })));
+  },
+
+  // Escuchar Votaciones Especiales
   onSpecialVotesChange: (eventId: string, callback: (votes: Record<string, SpecialVoteDefinition>) => void) => {
     return onValue(ref(db, `settings/events/${eventId}/extraVote`), (snap) => {
       const extra = snap.val();
@@ -271,7 +345,6 @@ export const EventService = {
         };
       }
 
-      // También chequear si hay en v2
       onValue(ref(db, `events/${eventId}/specialVotes`), (snapV2) => {
         const v2Votes = snapV2.val() || {};
         callback({ ...result, ...v2Votes });
@@ -280,7 +353,6 @@ export const EventService = {
   },
 
   saveSpecialVote: async (voteDef: SpecialVoteDefinition) => {
-    // Guardar en settings para compatibilidad con la base
     await update(ref(db, `settings/events/${voteDef.eventId}/extraVote`), {
       enabled: voteDef.isOpen,
       title: voteDef.title,
@@ -290,11 +362,45 @@ export const EventService = {
         emoji: '✨'
       }))
     });
-
     await set(ref(db, `events/${voteDef.eventId}/specialVotes/${voteDef.id}`), voteDef);
   },
 
-  // Emisión en Pantalla Bar (lee de settings/barDisplay)
+  // Escuchar Historial de eventos pasados
+  onHistoryChange: (callback: (history: Record<string, HistoryItem>) => void) => {
+    return onValue(ref(db, 'history'), (snap) => {
+      callback(snap.val() || {});
+    });
+  },
+
+  // Cerrar evento y guardar snapshot histórico
+  archiveEventSnapshot: async (eventId: string, eventInfo: any, participantsSnapshot: Record<string, any>) => {
+    const timestamp = Date.now();
+    const dateFormatted = new Date().toLocaleDateString('es-AR');
+
+    await set(ref(db, `history/${timestamp}`), {
+      closedAt: timestamp,
+      closedDate: dateFormatted,
+      eventInfo: {
+        name: eventInfo.name,
+        date: eventInfo.date,
+        venue: eventInfo.venue || 'Stanley Bar',
+        time: eventInfo.time || '21hs',
+        startedAt: eventInfo.startedAt || timestamp
+      },
+      participants: participantsSnapshot
+    });
+
+    // Actualizar puntos de temporada de los participantes
+    Object.entries(participantsSnapshot).forEach(async ([id, p]: [string, any]) => {
+      const addedPts = p.eventMicclubPts || p.totalScore || 0;
+      const currentPts = p.micclubPts || 0;
+      await update(ref(db, `participants/${id}`), {
+        micclubPts: currentPts + addedPts
+      });
+    });
+  },
+
+  // Emisión en Pantalla Bar
   onBarDisplayChange: (eventId: string, callback: (state: BarDisplayState) => void) => {
     return onValue(ref(db, `settings/barDisplay/${eventId}`), (snap) => {
       callback(snap.val() || { currentMode: 'standby', activeEventId: eventId, updatedAt: Date.now() });
