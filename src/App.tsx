@@ -8,7 +8,7 @@ import { BarScreenPage } from './pages/BarScreen';
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<string>('home');
-  const [selectedEventId, setSelectedEventId] = useState<string>('default');
+  const [selectedEventId, setSelectedEventId] = useState<string>('event1');
 
   useEffect(() => {
     // Escuchar parámetros de URL para acceso directo (?mode=bar, ?mode=vote, ?mode=admin)

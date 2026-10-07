@@ -20,7 +20,7 @@ export function HomePage({
   useEffect(() => {
     const unsub = EventService.onEventsChange((all) => {
       setEvents(all);
-      if (!selectedEventId && Object.keys(all).length > 0) {
+      if ((!selectedEventId || selectedEventId === 'default' || !all[selectedEventId]) && Object.keys(all).length > 0) {
         onSelectEvent(Object.keys(all)[0]);
       }
     });
