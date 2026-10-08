@@ -10,8 +10,18 @@ import {
   ChevronLeft, ChevronRight, PartyPopper
 } from 'lucide-react';
 
-// Imagen de fondo predeterminada para eventos sin flyer
-const DEFAULT_EVENT_IMAGE = 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&auto=format&fit=crop&q=80';
+// 5 imágenes atmosféricas para el carrusel del Hero del Mic Club
+const DEFAULT_HERO_CAROUSEL_IMAGES = [
+  'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1200&auto=format&fit=crop&q=80', // Micrófono vintage y escenario
+  'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&auto=format&fit=crop&q=80', // Luces de concierto y multitud
+  'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&auto=format&fit=crop&q=80', // Noche de fiesta y club
+  'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=1200&auto=format&fit=crop&q=80', // Cantante en vivo con micrófono
+  'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&auto=format&fit=crop&q=80', // Escenario con reflectores y ambiente
+];
+const DEFAULT_EVENT_IMAGE = DEFAULT_HERO_CAROUSEL_IMAGES[0];
+
+// Dimensiones uniformes para los botones de acción principales (Ingresar, Participar, Ver Programa)
+const ACTION_BTN_CLASSES = 'w-32 sm:w-36 h-9 flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 whitespace-nowrap shrink-0';
 
 // Avatar genérico para participantes (preparado para foto real)
 function ParticipantAvatar({
@@ -100,30 +110,25 @@ function computeCompetitionRanks<T>(
 }
 
 // Estilos de tonalidad para puestos en la tabla de posiciones:
-// Fading de izquierda a derecha, más fuerte hacia la derecha (detrás del avatar),
-// y fade-out completo justo donde comienza el nombre (~100px)
+// Fade con punto más intenso en el margen izquierdo (0px), desvaneciéndose hacia la derecha,
+// hasta desaparecer por completo justo donde comienza el nombre (~100px). Sin barra sólida.
 function getRankRowStyle(rank: number): React.CSSProperties {
   if (rank === 1) {
     return {
-      backgroundImage: 'linear-gradient(to right, rgba(223, 172, 74, 0.18) 0px, rgba(223, 172, 74, 0.48) 55px, rgba(223, 172, 74, 0.15) 85px, transparent 100px)',
-      borderLeftColor: '#DFAC4A',
+      backgroundImage: 'linear-gradient(to right, rgba(223, 172, 74, 0.45) 0px, rgba(223, 172, 74, 0.24) 45px, rgba(223, 172, 74, 0.07) 75px, transparent 100px)',
     };
   }
   if (rank === 2) {
     return {
-      backgroundImage: 'linear-gradient(to right, rgba(203, 213, 225, 0.15) 0px, rgba(226, 232, 240, 0.42) 55px, rgba(203, 213, 225, 0.12) 85px, transparent 100px)',
-      borderLeftColor: '#CBD5E1',
+      backgroundImage: 'linear-gradient(to right, rgba(226, 232, 240, 0.40) 0px, rgba(203, 213, 225, 0.20) 45px, rgba(203, 213, 225, 0.05) 75px, transparent 100px)',
     };
   }
   if (rank === 3) {
     return {
-      backgroundImage: 'linear-gradient(to right, rgba(205, 127, 50, 0.18) 0px, rgba(217, 119, 6, 0.46) 55px, rgba(205, 127, 50, 0.15) 85px, transparent 100px)',
-      borderLeftColor: '#CD7F32',
+      backgroundImage: 'linear-gradient(to right, rgba(217, 119, 6, 0.45) 0px, rgba(205, 127, 50, 0.24) 45px, rgba(205, 127, 50, 0.07) 75px, transparent 100px)',
     };
   }
-  return {
-    borderLeftColor: 'transparent',
-  };
+  return {};
 }
 
 function getRankBadgeStyles(rank: number) {
@@ -212,17 +217,27 @@ export function HomePage({
   const [historyRecords, setHistoryRecords] = useState<Record<string, HistoryItem>>({});
   const [allSpecialVotes, setAllSpecialVotes] = useState<Record<string, any>>({});
 
-  // Estados de navegación para Próximas Fechas
+  // Estados de navegación para Próximas Fechas y carrusel de 5 fotos
   const [activeUpcomingIndex, setActiveUpcomingIndex] = useState(0);
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
 
   // Estados de interfaz para Ranking
   const [isRankingExpanded, setIsRankingExpanded] = useState(false);
   const [rankingSearch, setRankingSearch] = useState('');
 
-  // Estados de navegación para Resultados
+  // Estados de navegación para Resultados y Votaciones Especiales
   const [selectedHistoryKey, setSelectedHistoryKey] = useState<string>('');
   const [selectedCategoryKey, setSelectedCategoryKey] = useState<OfficialCategoryKey>('puntos_mic');
   const [selectedSpecialCategory, setSelectedSpecialCategory] = useState<string>('');
+  const [isSpecialVotesExpanded, setIsSpecialVotesExpanded] = useState(false);
+
+  // Carrusel automático para el Hero (secuencia de 5 imágenes cada 4.5s)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroSlideIndex((prev) => (prev + 1) % 5);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
 
   // 1. Escuchar eventos activos
   useEffect(() => {
@@ -601,9 +616,9 @@ export function HomePage({
           ) : (
             <button
               onClick={openLoginModal}
-              className="gold-gradient-btn px-4 py-2 rounded-xl text-xs font-bold text-black shadow-glow-gold hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
+              className={`${ACTION_BTN_CLASSES} gold-gradient-btn text-black shadow-glow-gold hover:brightness-110`}
             >
-              <LogIn className="w-3.5 h-3.5" />
+              <LogIn className="w-3.5 h-3.5 shrink-0" />
               <span>Ingresar</span>
             </button>
           )}
@@ -652,17 +667,21 @@ export function HomePage({
           {/* Botón de "Participar" que lleva al logueo (o a anotarse si ya está logueado) */}
           <button
             onClick={handleParticipar}
-            className="gold-gradient-btn px-4 py-1.5 rounded-xl text-xs font-bold text-black shadow-glow-gold hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
+            className={`${ACTION_BTN_CLASSES} gold-gradient-btn text-black shadow-glow-gold hover:brightness-110`}
           >
-            <Mic className="w-3.5 h-3.5" />
+            <Mic className="w-3.5 h-3.5 shrink-0" />
             <span>Participar</span>
           </button>
         </div>
 
-        {/* Tarjeta de la fecha */}
+        {/* Tarjeta de la fecha con carrusel de 5 fotos */}
         {(() => {
           const ev = currentUpcomingEvent;
-          const flyerUrl = ev.nextEventFlyer || DEFAULT_EVENT_IMAGE;
+          const flyerUrl = ev.nextEventFlyer;
+          const heroImages = flyerUrl
+            ? [flyerUrl, ...DEFAULT_HERO_CAROUSEL_IMAGES.filter(img => img !== flyerUrl).slice(0, 4)]
+            : DEFAULT_HERO_CAROUSEL_IMAGES;
+
           const formattedTime = ev.time ? (ev.time.includes(':') ? ev.time : `${ev.time}:00`) : '21:00';
           const venueName = ev.venue || 'Stanley Bar';
           
@@ -672,28 +691,49 @@ export function HomePage({
 
           return (
             <div className="rounded-2xl overflow-hidden border border-micclub-border bg-micclub-card shadow-card">
-              {/* Foto del evento */}
+              {/* Foto del evento con Carrusel de 5 imágenes */}
               <div className="relative h-48 sm:h-56 w-full overflow-hidden">
-                <img
-                  src={flyerUrl}
-                  alt={ev.name}
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+                {heroImages.map((imgSrc, idx) => (
+                  <img
+                    key={imgSrc + idx}
+                    src={imgSrc}
+                    alt={`${ev.name} ${idx + 1}`}
+                    className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
+                      idx === heroSlideIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
+                  />
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20 pointer-events-none" />
 
-                {/* Badge "Inscripciones abiertas" con fondo oscuro semitransparente para que resalte */}
-                <div className="absolute top-3 right-3">
-                  <div className="bg-black/80 backdrop-blur-md border border-white/20 text-white font-semibold text-xs px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5">
+                {/* Badge "Inscripciones abiertas" semitransparente */}
+                <div className="absolute top-3 right-3 z-10">
+                  <div className="bg-black/40 backdrop-blur-md border border-white/20 text-white font-medium text-xs px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-micclub-emerald animate-pulse" />
                     <span>{ev.status === 'live' ? 'En vivo' : 'Inscripciones abiertas'}</span>
                   </div>
                 </div>
 
-                {/* Título sobre la foto */}
-                <div className="absolute bottom-3 left-4 right-4">
+                {/* Título sobre la foto y controles del carrusel */}
+                <div className="absolute bottom-3 left-4 right-4 z-10 flex items-end justify-between gap-3">
                   <h3 className="font-display text-2xl sm:text-3xl text-white drop-shadow-md leading-tight">
                     {ev.name}
                   </h3>
+
+                  {/* Indicadores carrusel (5 fotos) */}
+                  <div className="flex items-center gap-1.5 pb-1 shrink-0">
+                    {heroImages.map((_, dotIdx) => (
+                      <button
+                        key={dotIdx}
+                        onClick={() => setHeroSlideIndex(dotIdx)}
+                        className={`transition-all rounded-full ${
+                          dotIdx === heroSlideIndex
+                            ? 'w-4 h-1.5 bg-micclub-gold shadow-sm'
+                            : 'w-1.5 h-1.5 bg-white/40 hover:bg-white/70'
+                        }`}
+                        title={`Foto ${dotIdx + 1}`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -708,20 +748,20 @@ export function HomePage({
                     </span>
                   </div>
 
-                  {/* Botón Ver Programa ubicado donde antes decía el bar */}
+                  {/* Botón Ver Programa (mismo tamaño que Ingresar y Participar) */}
                   <button
                     onClick={() => onNavigate('program')}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-micclub-card border border-micclub-border hover:border-micclub-gold text-white hover:text-micclub-gold transition-all shadow-sm active:scale-95"
+                    className={`${ACTION_BTN_CLASSES} bg-micclub-card border border-micclub-border hover:border-micclub-gold text-white hover:text-micclub-gold shadow-sm`}
                   >
-                    <Music className="w-3.5 h-3.5 text-micclub-gold" />
+                    <Music className="w-3.5 h-3.5 text-micclub-gold shrink-0" />
                     <span>Ver Programa</span>
                   </button>
                 </div>
 
-                {/* Renglón 2: Lugar, dirección y localidad */}
+                {/* Renglón 2: Lugar, dirección y localidad (sin bold) */}
                 <div className="pt-2 border-t border-micclub-border/40 flex items-center gap-2 text-xs sm:text-sm text-micclub-text-muted">
                   <MapPin className="w-4 h-4 text-micclub-gold shrink-0" />
-                  <span className="text-white font-medium">
+                  <span className="text-white/85 font-normal">
                     {venueName}, {address}, {city}
                   </span>
                 </div>
@@ -773,7 +813,7 @@ export function HomePage({
                   <div
                     key={p.id}
                     style={rowStyle}
-                    className="flex items-center justify-between p-3.5 border-l-4 transition-colors hover:bg-white/[0.02]"
+                    className="flex items-center justify-between p-3.5 transition-colors hover:bg-white/[0.02]"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-7 text-center font-display text-base font-bold flex items-center justify-center">
@@ -933,7 +973,7 @@ export function HomePage({
                     <div 
                       key={p.id} 
                       style={rowStyle}
-                      className="p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm border-l-4 transition-colors hover:bg-white/[0.02]"
+                      className="p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm transition-colors hover:bg-white/[0.02]"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-7 text-center font-display text-base flex items-center justify-center">
@@ -991,7 +1031,10 @@ export function HomePage({
                   return (
                     <button
                       key={catKey}
-                      onClick={() => setSelectedSpecialCategory(catKey)}
+                      onClick={() => {
+                        setSelectedSpecialCategory(catKey);
+                        setIsSpecialVotesExpanded(false);
+                      }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                         isSelected
                           ? 'bg-gradient-to-r from-micclub-purple to-purple-800 text-white shadow-glow-purple border border-purple-500'
@@ -1004,43 +1047,70 @@ export function HomePage({
                 })}
               </div>
 
-              {/* Tabla de Votos Especiales Limpia */}
-              <Card className="p-0 border-micclub-border overflow-hidden">
-                <div className="divide-y divide-micclub-border/40 max-h-56 overflow-y-auto">
-                  {specialCategoryRanking.fullList.map((s) => {
-                    const rowStyle = getRankRowStyle(s.rank);
-                    const badgeStyles = getRankBadgeStyles(s.rank);
+              {/* Tabla de Votos Especiales Limpia (Primeros 6, sin scrollbar, con botón expandible) */}
+              {(() => {
+                const displayedSpecialList = isSpecialVotesExpanded
+                  ? specialCategoryRanking.fullList
+                  : specialCategoryRanking.fullList.slice(0, 6);
 
-                    return (
-                      <div 
-                        key={s.name} 
-                        style={rowStyle}
-                        className="p-2.5 sm:p-3 flex items-center justify-between text-xs sm:text-sm border-l-4 transition-colors hover:bg-white/[0.02]"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-6 text-center font-display font-bold flex items-center justify-center">
-                            {s.rank === 1 ? (
-                              <Crown className="w-4 h-4 text-micclub-gold" />
-                            ) : s.rank === 2 ? (
-                              <Award className="w-4 h-4 text-slate-300" />
-                            ) : s.rank === 3 ? (
-                              <Award className="w-4 h-4 text-amber-500" />
-                            ) : (
-                              <span className={badgeStyles}>{s.rank}</span>
-                            )}
+                return (
+                  <Card className="p-0 border-micclub-border overflow-hidden">
+                    <div className="divide-y divide-micclub-border/40">
+                      {displayedSpecialList.map((s) => {
+                        const rowStyle = getRankRowStyle(s.rank);
+                        const badgeStyles = getRankBadgeStyles(s.rank);
+
+                        return (
+                          <div 
+                            key={s.name} 
+                            style={rowStyle}
+                            className="p-2.5 sm:p-3 flex items-center justify-between text-xs sm:text-sm transition-colors hover:bg-white/[0.02]"
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-6 text-center font-display font-bold flex items-center justify-center">
+                                {s.rank === 1 ? (
+                                  <Crown className="w-4 h-4 text-micclub-gold" />
+                                ) : s.rank === 2 ? (
+                                  <Award className="w-4 h-4 text-slate-300" />
+                                ) : s.rank === 3 ? (
+                                  <Award className="w-4 h-4 text-amber-500" />
+                                ) : (
+                                  <span className={badgeStyles}>{s.rank}</span>
+                                )}
+                              </div>
+                              <ParticipantAvatar name={s.name} size="sm" />
+                              <span className="font-semibold text-white">{s.name}</span>
+                            </div>
+
+                            <span className="font-display font-bold text-micclub-gold text-sm">
+                              {s.votes} {s.votes === 1 ? 'voto' : 'votos'}
+                            </span>
                           </div>
-                          <ParticipantAvatar name={s.name} size="sm" />
-                          <span className="font-semibold text-white">{s.name}</span>
-                        </div>
+                        );
+                      })}
+                    </div>
 
-                        <span className="font-display font-bold text-micclub-gold text-sm">
-                          {s.votes} {s.votes === 1 ? 'voto' : 'votos'}
-                        </span>
+                    {specialCategoryRanking.fullList.length > 6 && (
+                      <div className="p-3 border-t border-micclub-border/60 bg-micclub-card2 text-center">
+                        <button
+                          onClick={() => setIsSpecialVotesExpanded(!isSpecialVotesExpanded)}
+                          className="text-xs font-bold text-micclub-gold hover:text-white flex items-center justify-center gap-1.5 mx-auto transition-colors"
+                        >
+                          {isSpecialVotesExpanded ? (
+                            <>
+                              <ChevronUp className="w-4 h-4" /> Mostrar solo los primeros 6
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="w-4 h-4" /> Ver todas las votaciones ({specialCategoryRanking.fullList.length})
+                            </>
+                          )}
+                        </button>
                       </div>
-                    );
-                  })}
-                </div>
-              </Card>
+                    )}
+                  </Card>
+                );
+              })()}
             </div>
           )}
 
