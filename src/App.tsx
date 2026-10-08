@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { AuthProvider } from './context/AuthContext';
 import { Navigation } from './components/Navigation';
+import { LoginModal } from './components/LoginModal';
 import { HomePage } from './pages/Home';
 import { ProgramPage } from './pages/Program';
 import { RegisterPage } from './pages/Register';
@@ -12,7 +14,7 @@ import { BarScreenPage } from './pages/BarScreen';
 import { HistoryPage } from './pages/History';
 import { PlaylistsPage } from './pages/Playlists';
 
-export function App() {
+export function AppContent() {
   const [currentPage, setCurrentPage] = useState<string>('home');
   const [selectedEventId, setSelectedEventId] = useState<string>('event1');
 
@@ -65,6 +67,9 @@ export function App() {
         />
       )}
 
+      {/* Modal global de inicio de sesión (Participante / Admin) */}
+      <LoginModal />
+
       <main className="w-full">
         {currentPage === 'home' && (
           <HomePage
@@ -84,6 +89,7 @@ export function App() {
         {currentPage === 'register' && (
           <RegisterPage
             eventId={selectedEventId}
+            onSelectEvent={setSelectedEventId}
             onBack={() => handleNavigate('home')}
           />
         )}
@@ -147,4 +153,13 @@ export function App() {
     </div>
   );
 }
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
 export default App;

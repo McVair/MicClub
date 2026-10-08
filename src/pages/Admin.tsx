@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Input, Badge } from '@/design-system';
 import { EventService } from '@/services/firebase/firebase';
+import { useAuth } from '@/context/AuthContext';
 import { 
   EventEntity, 
   Participant, 
@@ -44,8 +45,13 @@ export function AdminPage({
   onSelectEvent: (id: string) => void;
   onBack: () => void;
 }) {
-  const [authed, setAuthed] = useState(false);
+  const { isAdmin, loginAsAdmin } = useAuth();
+  const [authed, setAuthed] = useState(isAdmin);
   const [passInput, setPassInput] = useState('');
+
+  useEffect(() => {
+    if (isAdmin) setAuthed(true);
+  }, [isAdmin]);
   const [adminTab, setAdminTab] = useState<'director' | 'events' | 'participants' | 'program' | 'special_votes' | 'links' | 'settings'>('director');
   
   const [events, setEvents] = useState<Record<string, EventEntity>>({});
@@ -214,9 +220,10 @@ export function AdminPage({
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (passInput === '3984' || passInput === 'admin') {
+      await loginAsAdmin('3984');
       setAuthed(true);
     } else {
       alert('Contraseña incorrecta (por defecto: 3984)');
