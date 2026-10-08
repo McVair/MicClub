@@ -199,10 +199,12 @@ export function HomePage({
   const [historyRecords, setHistoryRecords] = useState<Record<string, HistoryItem>>({});
   const [allSpecialVotes, setAllSpecialVotes] = useState<Record<string, any>>({});
 
+  // Estados de navegación para Próximas Fechas
+  const [activeUpcomingIndex, setActiveUpcomingIndex] = useState(0);
+
   // Estados de interfaz para Ranking
   const [isRankingExpanded, setIsRankingExpanded] = useState(false);
   const [rankingSearch, setRankingSearch] = useState('');
-  const [selectedOpenEventId, setSelectedOpenEventId] = useState<string>('');
 
   // Estados de navegación para Resultados
   const [selectedHistoryKey, setSelectedHistoryKey] = useState<string>('');
@@ -217,9 +219,6 @@ export function HomePage({
       if (keys.length > 0) {
         if (!selectedEventId || !all[selectedEventId]) {
           onSelectEvent(keys[0]);
-        }
-        if (!selectedOpenEventId || !all[selectedOpenEventId]) {
-          setSelectedOpenEventId(keys[0]);
         }
       }
     });
@@ -240,7 +239,6 @@ export function HomePage({
       setHistoryRecords(hist);
       const histKeys = Object.keys(hist);
       if (histKeys.length > 0 && !selectedHistoryKey) {
-        // Seleccionar por defecto el evento más reciente que tenga participantes
         const sorted = Object.entries(hist)
           .filter(([_, item]) => item.participants && Object.keys(item.participants).length > 0)
           .sort((a, b) => (Number(b[1].closedAt) || 0) - (Number(a[1].closedAt) || 0));
@@ -268,8 +266,10 @@ export function HomePage({
         id: 'event1',
         name: 'Que personaje! Tu otro yo',
         date: '09/10/2026',
-        time: '21:00 hs',
+        time: '21:00',
         venue: 'Stanley Bar',
+        address: '25 de Mayo 3301',
+        city: 'Santa Fe',
         capacity: 80,
         status: 'open_registration' as const,
         nextEventFlyer: '',
@@ -281,10 +281,13 @@ export function HomePage({
     return list;
   }, [events]);
 
-  // Fechas abiertas para anotarse
-  const openEvents = useMemo(() => {
-    return upcomingEvents.filter(ev => ev.status !== 'archived' && ev.status !== 'finished');
-  }, [upcomingEvents]);
+  // Evento activo de la tarjeta de fecha
+  const currentUpcomingEvent = useMemo(() => {
+    if (activeUpcomingIndex >= 0 && activeUpcomingIndex < upcomingEvents.length) {
+      return upcomingEvents[activeUpcomingIndex];
+    }
+    return upcomingEvents[0];
+  }, [upcomingEvents, activeUpcomingIndex]);
 
   // Ranking general de puntos MicClub con regla estricta de empates ("1224")
   const leaderboard = useMemo(() => {
@@ -327,7 +330,7 @@ export function HomePage({
     return list;
   }, [historyRecords]);
 
-  // Índice del evento seleccionado
+  // Índice del evento seleccionado en resultados
   const currentEventIndex = useMemo(() => {
     const idx = availableHistoricalEvents.findIndex(e => e.key === selectedHistoryKey);
     return idx >= 0 ? idx : 0;
@@ -457,22 +460,18 @@ export function HomePage({
   const { rank1, rank2, rank3, allRanked, activeDef } = useMemo(() => {
     const activeDef = OFFICIAL_CATEGORIES.find(c => c.key === selectedCategoryKey) || OFFICIAL_CATEGORIES[0];
 
-    // Aplicar función de ranking de competencia con regla de empates
     const rankedWithCompetitionRule = computeCompetitionRanks(
       computedCategoryResults,
       p => p.scores[selectedCategoryKey]
     );
 
-    // Filtrar participantes para podio (solo con puntaje mayor a 0)
     const validPodium = rankedWithCompetitionRule.filter(p => p.scores[selectedCategoryKey] > 0);
 
     const rank1 = validPodium.filter(p => p.rank === 1);
-    // Encontrar el rango del segundo grupo (el menor rank > 1)
     const secondRanks = validPodium.filter(p => p.rank > 1);
     const minRank2 = secondRanks.length > 0 ? Math.min(...secondRanks.map(p => p.rank)) : null;
     const rank2 = minRank2 !== null ? validPodium.filter(p => p.rank === minRank2) : [];
 
-    // Encontrar el rango del tercer grupo
     const thirdRanks = validPodium.filter(p => minRank2 !== null && p.rank > minRank2);
     const minRank3 = thirdRanks.length > 0 ? Math.min(...thirdRanks.map(p => p.rank)) : null;
     const rank3 = minRank3 !== null ? validPodium.filter(p => p.rank === minRank3) : [];
@@ -486,7 +485,6 @@ export function HomePage({
 
     let eventVotes = currentHistoryEvent.specialVotes;
 
-    // Si no está embebido en el objeto, verificar si la fecha coincide con la edición donde se registraron votos en settings (Primavera / Humboldt)
     if (!eventVotes) {
       const isPrimaveraDate = 
         currentHistoryEvent.name.toLowerCase().includes('primavera') ||
@@ -503,7 +501,6 @@ export function HomePage({
       return null;
     }
 
-    // Calcular conteo por categoría
     const tallies: Record<string, Record<string, number>> = {};
     Object.values(eventVotes).forEach((v: any) => {
       if (!v || typeof v !== 'object') return;
@@ -521,7 +518,6 @@ export function HomePage({
     return { tallies, categories };
   }, [currentHistoryEvent, allSpecialVotes]);
 
-  // Categoría especial activa (por defecto la primera si no está seleccionada)
   const currentSpecialCatKey = useMemo(() => {
     if (!specialVotesData) return '';
     if (selectedSpecialCategory && specialVotesData.categories.includes(selectedSpecialCategory)) {
@@ -530,7 +526,6 @@ export function HomePage({
     return specialVotesData.categories[0] || '';
   }, [specialVotesData, selectedSpecialCategory]);
 
-  // Lógica de empates ("1224") para la categoría especial activa
   const specialCategoryRanking = useMemo(() => {
     if (!specialVotesData || !currentSpecialCatKey) return { rank1: [], rank2: [], rank3: [], fullList: [] };
 
@@ -563,201 +558,197 @@ export function HomePage({
     }
   };
 
-  // Manejo de clic en "Anotarse para el próximo Mic Club"
-  const handleRegisterClick = () => {
+  // Manejo de clic en "Participar"
+  const handleParticipar = () => {
     if (!isLoggedIn) {
       openLoginModal();
-      return;
+    } else {
+      onSelectEvent(currentUpcomingEvent.id || 'event1');
+      onNavigate('register');
     }
-    const targetEvent = selectedOpenEventId || (openEvents[0]?.id || 'event1');
-    onSelectEvent(targetEvent);
-    onNavigate('register');
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-5 pb-28 space-y-8 animate-fadeIn">
+    <div className="max-w-2xl mx-auto px-4 py-5 pb-28 space-y-7 animate-fadeIn">
       
       {/* ─────────────────────────────────────────────────────────────
-          1. HEADER PRINCIPAL Y ESTADO DE USUARIO
+          1. HEADER LIMPIO Y EXCLUSIVO: Solo MicClub, Las Alas de Mi Voz y el botón Ingresar
       ───────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between border-b border-micclub-border/60 pb-4">
+      <div className="flex items-center justify-between border-b border-micclub-border/40 pb-3">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl tracking-widest gold-gradient-text leading-tight">
             MIC CLUB
           </h1>
-          <p className="text-xs text-micclub-text-muted">
-            Las Alas de Mi Voz · La experiencia de karaoke en vivo
+          <p className="text-xs text-micclub-text-muted font-medium">
+            Las Alas de Mi Voz
           </p>
         </div>
 
         <div>
           {isLoggedIn ? (
-            <Badge variant={isAdmin ? 'purple' : 'gold'} className="py-1 px-3">
-              {isAdmin ? '👑 ADMIN' : `🎤 ${user?.name?.split(' ')[0]}`}
-            </Badge>
+            <div className="flex items-center gap-2 bg-micclub-card2 border border-micclub-border rounded-xl px-3 py-1.5">
+              <div 
+                onClick={() => onNavigate('profile')}
+                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                title="Ver Mi Perfil"
+              >
+                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-micclub-gold to-amber-600 flex items-center justify-center text-black font-bold text-xs shadow-sm">
+                  {user?.name ? user.name.slice(0, 1).toUpperCase() : 'U'}
+                </div>
+                <div className="text-left">
+                  <div className="text-xs font-bold text-white leading-tight">
+                    {user?.name}
+                  </div>
+                  <div className="text-[10px] text-micclub-gold font-semibold">
+                    {isAdmin ? '👑 Admin' : `${user?.micclubPts || 0} pts`}
+                  </div>
+                </div>
+              </div>
+            </div>
           ) : (
             <button
               onClick={openLoginModal}
-              className="text-xs text-micclub-gold hover:underline flex items-center gap-1 font-semibold"
+              className="gold-gradient-btn px-4 py-2 rounded-xl text-xs font-bold text-black shadow-glow-gold hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
             >
-              <LogIn className="w-3.5 h-3.5" /> Ingresar
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Ingresar</span>
             </button>
           )}
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. PRÓXIMAS FECHAS (Foto, Fecha, Lugar y Horario)
+          2. PRÓXIMAS FECHAS / PRÓXIMA FECHA
+          - Fila con título, navegación suave si hay > 1, y botón "Participar"
+          - Foto con badge semitransparente oscuro y título sobre la foto
+          - Debajo: dd/mm/aaaa y HH:mm, lugar, dirección y ciudad
       ───────────────────────────────────────────────────────────── */}
       <section className="space-y-3">
+        {/* Fila del Título y botón "Participar" */}
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl sm:text-2xl text-white tracking-wide flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-micclub-gold" /> PRÓXIMAS FECHAS
-          </h2>
-          <span className="text-[11px] text-micclub-gold font-bold uppercase tracking-wider">
-            {upcomingEvents.length} {upcomingEvents.length === 1 ? 'Fecha' : 'Fechas'}
-          </span>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-xl sm:text-2xl text-white tracking-wide">
+              {upcomingEvents.length > 1 ? 'PRÓXIMAS FECHAS' : 'PRÓXIMA FECHA'}
+            </h2>
+
+            {/* Botones de navegación suaves si hay más de una fecha */}
+            {upcomingEvents.length > 1 && (
+              <div className="flex items-center gap-1 ml-2">
+                <button
+                  onClick={() => setActiveUpcomingIndex(prev => prev > 0 ? prev - 1 : upcomingEvents.length - 1)}
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-micclub-text-muted hover:text-white border border-white/10 transition-colors"
+                  title="Fecha anterior"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-[11px] text-micclub-text-dim px-1 font-mono">
+                  {activeUpcomingIndex + 1}/{upcomingEvents.length}
+                </span>
+                <button
+                  onClick={() => setActiveUpcomingIndex(prev => prev < upcomingEvents.length - 1 ? prev + 1 : 0)}
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-micclub-text-muted hover:text-white border border-white/10 transition-colors"
+                  title="Fecha siguiente"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Botón de "Participar" que lleva al logueo (o a anotarse si ya está logueado) */}
+          <button
+            onClick={handleParticipar}
+            className="gold-gradient-btn px-4 py-1.5 rounded-xl text-xs font-bold text-black shadow-glow-gold hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
+          >
+            <Mic className="w-3.5 h-3.5" />
+            <span>Participar</span>
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
-          {upcomingEvents.map((ev) => {
-            const flyerUrl = ev.nextEventFlyer || DEFAULT_EVENT_IMAGE;
-            return (
-              <div
-                key={ev.id}
-                className="group relative rounded-2xl overflow-hidden border border-micclub-border bg-micclub-card shadow-card hover:border-micclub-gold/60 transition-all duration-300"
-              >
-                {/* Imagen del evento */}
-                <div className="relative h-44 sm:h-52 w-full overflow-hidden">
-                  <img
-                    src={flyerUrl}
-                    alt={ev.name}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-micclub-card via-black/40 to-transparent" />
-                  
-                  {/* Badge de estado */}
-                  <div className="absolute top-3 right-3">
-                    <Badge variant={ev.status === 'live' ? 'emerald' : 'gold'}>
-                      {ev.status === 'live' ? '🔴 EN VIVO' : '✨ INSCRIPCIONES ABIERTAS'}
-                    </Badge>
-                  </div>
+        {/* Tarjeta de la fecha seleccionada */}
+        {(() => {
+          const ev = currentUpcomingEvent;
+          const flyerUrl = ev.nextEventFlyer || DEFAULT_EVENT_IMAGE;
+          const formattedTime = ev.time ? (ev.time.includes(':') ? ev.time : `${ev.time}:00`) : '21:00';
+          const venueName = ev.venue || 'Stanley Bar';
+          
+          // Dirección y ciudad configurada o inferida del local
+          const isStanley = venueName.toLowerCase().includes('stanley');
+          const address = (ev as any).address || (isStanley ? '25 de Mayo 3301' : 'San Martín y Belgrano');
+          const city = (ev as any).city || (venueName.toLowerCase().includes('humboldt') || ev.name.toLowerCase().includes('humboldt') ? 'Humboldt' : 'Santa Fe');
 
-                  {/* Título en la imagen */}
-                  <div className="absolute bottom-3 left-3 right-3">
-                    <h3 className="font-display text-2xl sm:text-3xl text-white drop-shadow-md leading-tight">
-                      {ev.name}
-                    </h3>
+          return (
+            <div className="rounded-2xl overflow-hidden border border-micclub-border bg-micclub-card shadow-card">
+              {/* Foto del evento */}
+              <div className="relative h-48 sm:h-56 w-full overflow-hidden">
+                <img
+                  src={flyerUrl}
+                  alt={ev.name}
+                  className="w-full h-full object-cover object-center"
+                />
+                {/* Gradiente oscuro sobre la foto para contraste */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+
+                {/* Badge "Inscripciones abiertas" con fondo oscuro semitransparente para que resalte */}
+                <div className="absolute top-3 right-3">
+                  <div className="bg-black/75 backdrop-blur-md border border-white/20 text-white font-semibold text-xs px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-micclub-emerald animate-pulse" />
+                    <span>{ev.status === 'live' ? 'En vivo' : 'Inscripciones abiertas'}</span>
                   </div>
                 </div>
 
-                {/* Detalles: Fecha, Lugar y Horario */}
-                <div className="p-4 grid grid-cols-3 gap-2 bg-gradient-to-b from-micclub-card to-micclub-card2 text-xs">
-                  <div className="flex items-center gap-2 text-white">
-                    <Calendar className="w-4 h-4 text-micclub-gold shrink-0" />
-                    <div>
-                      <div className="text-[10px] text-micclub-text-muted uppercase font-bold">Fecha</div>
-                      <div className="font-semibold">{ev.date || 'Próximamente'}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-white">
-                    <MapPin className="w-4 h-4 text-micclub-gold shrink-0" />
-                    <div>
-                      <div className="text-[10px] text-micclub-text-muted uppercase font-bold">Lugar</div>
-                      <div className="font-semibold truncate">{ev.venue || 'Stanley Bar'}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-white">
-                    <Clock className="w-4 h-4 text-micclub-gold shrink-0" />
-                    <div>
-                      <div className="text-[10px] text-micclub-text-muted uppercase font-bold">Horario</div>
-                      <div className="font-semibold">{ev.time || '21:00'} hs</div>
-                    </div>
-                  </div>
+                {/* Título sobre la foto */}
+                <div className="absolute bottom-3 left-4 right-4">
+                  <h3 className="font-display text-2xl sm:text-3xl text-white drop-shadow-md leading-tight">
+                    {ev.name}
+                  </h3>
                 </div>
               </div>
-            );
-          })}
-        </div>
+
+              {/* Debajo de la foto: Fecha y hora, lugar, dirección y ciudad */}
+              <div className="p-4 bg-gradient-to-b from-micclub-card to-micclub-card2 space-y-2.5">
+                {/* Fila 1: dd/mm/aaaa y HH:mm + Nombre del lugar */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-white">
+                    <Calendar className="w-4 h-4 text-micclub-gold shrink-0" />
+                    <span className="font-semibold text-sm">
+                      {ev.date} y {formattedTime} hs
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-white">
+                    <MapPin className="w-4 h-4 text-micclub-gold shrink-0" />
+                    <span className="font-semibold text-sm">
+                      {venueName}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Fila 2: Dirección y Ciudad */}
+                <div className="pt-2 border-t border-micclub-border/40 flex items-center gap-2 text-xs text-micclub-text-muted">
+                  <MapPin className="w-3.5 h-3.5 text-micclub-text-dim shrink-0" />
+                  <span>
+                    {address}, {city}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. BOTONES DE ACCIÓN PRINCIPALES
-          - Acceder al Programa Oficial
-          - Anotarse para el Próximo Mic Club (Apagado si no está logueado)
+          3. ACCESO RÁPIDO AL PROGRAMA
       ───────────────────────────────────────────────────────────── */}
-      <section className="space-y-4 pt-2">
-        {openEvents.length > 1 && (
-          <div className="p-3 rounded-xl bg-micclub-card2 border border-micclub-border flex items-center justify-between gap-3">
-            <span className="text-xs text-micclub-text-muted flex items-center gap-1.5 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-micclub-gold" />
-              Elegir fecha para anotarse:
-            </span>
-            <select
-              value={selectedOpenEventId}
-              onChange={(e) => setSelectedOpenEventId(e.target.value)}
-              className="bg-micclub-card border border-micclub-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-micclub-gold font-bold"
-            >
-              {openEvents.map(ev => (
-                <option key={ev.id} value={ev.id}>
-                  {ev.name} ({ev.date})
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Botón 1: Acceder al Programa Oficial */}
-          <button
-            onClick={() => onNavigate('program')}
-            className="flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm bg-micclub-card2 text-white border border-micclub-border hover:border-micclub-gold/70 hover:shadow-glow-gold transition-all duration-200 active:scale-95"
-          >
-            <Music className="w-4 h-4 text-micclub-gold" />
-            <span>Ver Programa Oficial</span>
-            <ArrowRight className="w-4 h-4 text-micclub-text-muted ml-auto" />
-          </button>
-
-          {/* Botón 2: Anotarse para el próximo Mic Club */}
-          {isLoggedIn ? (
-            <button
-              onClick={handleRegisterClick}
-              className="gold-gradient-btn flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm text-black shadow-glow-gold transition-all duration-200 active:scale-95 hover:brightness-110"
-            >
-              <Mic className="w-4 h-4" />
-              <span>Anotarse al Próximo Mic Club</span>
-              <ArrowRight className="w-4 h-4 text-black ml-auto" />
-            </button>
-          ) : (
-            <button
-              onClick={openLoginModal}
-              title="Iniciá sesión para anotarte al evento"
-              className="opacity-50 cursor-not-allowed bg-micclub-card2/50 text-micclub-text-dim border border-dashed border-micclub-border rounded-xl py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-70"
-            >
-              <Lock className="w-4 h-4 text-micclub-text-dim" />
-              <span>Anotarse al Próximo Mic Club</span>
-              <span className="text-[10px] text-micclub-gold underline ml-auto font-normal">
-                Ingresar
-              </span>
-            </button>
-          )}
-        </div>
-
-        {!isLoggedIn && (
-          <div className="p-2.5 rounded-lg bg-micclub-card2/80 border border-micclub-border/60 text-center">
-            <p className="text-[11px] text-micclub-text-muted">
-              🔒 El botón de anotarse se activa al iniciar sesión.{' '}
-              <button 
-                onClick={openLoginModal}
-                className="text-micclub-gold font-bold underline hover:brightness-125"
-              >
-                Hacé clic acá para ingresar
-              </button>
-            </p>
-          </div>
-        )}
+      <section className="pt-1">
+        <button
+          onClick={() => onNavigate('program')}
+          className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl font-bold text-sm bg-micclub-card2 text-white border border-micclub-border hover:border-micclub-gold/70 hover:shadow-glow-gold transition-all duration-200 active:scale-95"
+        >
+          <Music className="w-4 h-4 text-micclub-gold" />
+          <span>Ver Programa Oficial de Canciones</span>
+          <ArrowRight className="w-4 h-4 text-micclub-text-muted ml-auto" />
+        </button>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────

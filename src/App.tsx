@@ -55,12 +55,13 @@ export function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // En modo Pantalla Bar TV, ocultar toda la navegación para que sea 100% fullscreen
+  // En modo Pantalla Bar TV o en la pantalla principal Home, ocultar las barras de navegación completas
   const isBarMode = currentPage === 'bar';
+  const showNavigation = !isBarMode && currentPage !== 'home';
 
   return (
     <div className="min-h-screen bg-micclub-bg text-micclub-text selection:bg-micclub-gold selection:text-black">
-      {!isBarMode && (
+      {showNavigation && (
         <Navigation 
           currentPage={currentPage} 
           onNavigate={handleNavigate} 
