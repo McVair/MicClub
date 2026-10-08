@@ -518,6 +518,12 @@ export const EventService = {
     });
   },
 
+  onAllSpecialVotesChange: (callback: (allVotes: Record<string, any>) => void) => {
+    return onValue(ref(db, 'settings/primaveraVotes'), (snap) => {
+      callback(snap.val() || {});
+    });
+  },
+
   // Escuchar Historial
   onHistoryChange: (callback: (history: Record<string, HistoryItem>) => void) => {
     return onValue(ref(db, 'history'), (snap) => {
