@@ -86,35 +86,6 @@ export const EventService = {
           merged[id] = { ...merged[id], ...ev };
         });
 
-        // Garantizar que siempre haya al menos un evento activo configurado
-        if (Object.keys(merged).length === 0) {
-          merged['event1'] = {
-            id: 'event1',
-            name: 'Mic Club · Las Alas de Mi Voz',
-            date: 'Viernes 21:00 hs',
-            time: '21:00',
-            venue: 'Stanley Bar',
-            capacity: 80,
-            freeKaraokeCap: 20,
-            status: 'live',
-            adminPassword: '3984',
-            votingOpen: true,
-            bonusActive: false,
-            showRunning: true,
-            nextEventFlyer: '',
-            programModules: DEFAULT_PROGRAM_MODULES,
-            activeModules: {
-              contestants: true,
-              freeKaraoke: true,
-              officialVoting: true,
-              specialVotes: true,
-              jury: true
-            },
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          };
-        }
-
         callback(merged);
       });
     });

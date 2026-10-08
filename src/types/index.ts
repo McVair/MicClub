@@ -103,10 +103,6 @@ export interface Participant {
   extraPts: number;
   micclubPts?: number;
   referrerEmail?: string;
-  photoUrl?: string;
-  turnOrder?: number;
-  tableNumber?: string | number;
-  genre?: string;
   prizes?: {
     bestSong?: boolean;
     bestPerf?: boolean;
@@ -134,8 +130,7 @@ export interface FreeKaraokeItem {
   name: string;
   songTitle: string;
   songArtist: string;
-  youtubeLink?: string;
-  karaokeLink?: string;
+  youtubeLink: string;
   createdAt: number;
 }
 
@@ -146,7 +141,6 @@ export interface GuestArtist {
   name: string;
   songTitle: string;
   youtubeLink?: string;
-  karaokeLink?: string;
   order: number;
 }
 
@@ -155,8 +149,6 @@ export interface SpecialVoteDefinition {
   id: string;
   eventId: string;
   title: string;
-  name?: string;
-  description?: string;
   isOpen: boolean;
   categories: SpecialVoteCategory[];
   createdAt: number;

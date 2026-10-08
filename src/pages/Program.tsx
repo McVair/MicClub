@@ -14,7 +14,6 @@ import {
   Sparkles, Users, Music, Trophy, Vote, Mic, 
   Search, ExternalLink, Calendar, MapPin, Clock, MessageCircle 
 } from 'lucide-react';
-import { getPerformerPhoto } from '@/utils/stitchAssets';
 
 export function ProgramPage({
   activeEventId,
@@ -37,8 +36,6 @@ export function ProgramPage({
     const unsubEvents = EventService.onEventsChange((all) => {
       if (all[activeEventId]) {
         setEvent(all[activeEventId]);
-      } else if (Object.keys(all).length > 0) {
-        setEvent(Object.values(all)[0]);
       }
     });
 
@@ -213,26 +210,15 @@ export function ProgramPage({
                 </div>
               </div>
 
-              <div className="divide-y divide-border-gold/20 max-h-64 overflow-y-auto pr-1">
+              <div className="divide-y divide-micclub-border/30 max-h-64 overflow-y-auto">
                 {filteredParts.map((p, idx) => (
-                  <div key={p.id} className="py-2.5 flex items-center justify-between text-xs hover:bg-surface-2/40 px-2 rounded-lg transition-colors">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-primary/40 bg-surface-2 flex items-center justify-center">
-                        <img 
-                          className="w-full h-full object-cover" 
-                          src={getPerformerPhoto(p, idx)} 
-                          alt={p.name} 
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-bold text-text-high truncate">#{idx + 1} {p.name}</div>
-                        <div className="text-[11px] text-text-medium italic truncate">{p.songTitle} {p.songArtist ? `(${p.songArtist})` : ''}</div>
-                      </div>
+                  <div key={p.id} className="py-2 flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-bold text-white mr-2">#{idx + 1} {p.name}</span>
+                      <span className="text-micclub-text-muted italic">{p.songTitle} {p.songArtist ? `(${p.songArtist})` : ''}</span>
                     </div>
                     {p.people > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-numeric-sm text-[10px] font-bold shrink-0 ml-2">
-                        Mesa: +{p.people}
-                      </span>
+                      <Badge variant="gold">Mesa: +{p.people}</Badge>
                     )}
                   </div>
                 ))}
