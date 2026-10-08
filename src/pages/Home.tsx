@@ -99,18 +99,31 @@ function computeCompetitionRanks<T>(
   return result;
 }
 
-// Estilos de tonalidad para puestos en la tabla de posiciones
-function getRankRowStyles(rank: number) {
+// Estilos de tonalidad para puestos en la tabla de posiciones:
+// Fading de izquierda a derecha, más fuerte hacia la derecha (detrás del avatar),
+// y fade-out completo justo donde comienza el nombre (~100px)
+function getRankRowStyle(rank: number): React.CSSProperties {
   if (rank === 1) {
-    return 'bg-gradient-to-r from-amber-500/20 via-amber-600/10 to-transparent border-l-4 border-l-micclub-gold';
+    return {
+      backgroundImage: 'linear-gradient(to right, rgba(223, 172, 74, 0.18) 0px, rgba(223, 172, 74, 0.48) 55px, rgba(223, 172, 74, 0.15) 85px, transparent 100px)',
+      borderLeftColor: '#DFAC4A',
+    };
   }
   if (rank === 2) {
-    return 'bg-gradient-to-r from-slate-300/15 via-slate-400/10 to-transparent border-l-4 border-l-slate-300';
+    return {
+      backgroundImage: 'linear-gradient(to right, rgba(203, 213, 225, 0.15) 0px, rgba(226, 232, 240, 0.42) 55px, rgba(203, 213, 225, 0.12) 85px, transparent 100px)',
+      borderLeftColor: '#CBD5E1',
+    };
   }
   if (rank === 3) {
-    return 'bg-gradient-to-r from-amber-800/25 via-amber-900/15 to-transparent border-l-4 border-l-amber-700';
+    return {
+      backgroundImage: 'linear-gradient(to right, rgba(205, 127, 50, 0.18) 0px, rgba(217, 119, 6, 0.46) 55px, rgba(205, 127, 50, 0.15) 85px, transparent 100px)',
+      borderLeftColor: '#CD7F32',
+    };
   }
-  return 'hover:bg-white/[0.02] border-l-4 border-l-transparent';
+  return {
+    borderLeftColor: 'transparent',
+  };
 }
 
 function getRankBadgeStyles(rank: number) {
@@ -753,13 +766,14 @@ export function HomePage({
               </div>
             ) : (
               displayedRanking.map((p) => {
-                const rankStyles = getRankRowStyles(p.rank);
+                const rowStyle = getRankRowStyle(p.rank);
                 const badgeStyles = getRankBadgeStyles(p.rank);
 
                 return (
                   <div
                     key={p.id}
-                    className={`flex items-center justify-between p-3.5 transition-colors ${rankStyles}`}
+                    style={rowStyle}
+                    className="flex items-center justify-between p-3.5 border-l-4 transition-colors hover:bg-white/[0.02]"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-7 text-center font-display text-base font-bold flex items-center justify-center">
@@ -912,11 +926,15 @@ export function HomePage({
                 </div>
               ) : (
                 allRanked.map((p) => {
-                  const rankStyles = getRankRowStyles(p.rank);
+                  const rowStyle = getRankRowStyle(p.rank);
                   const badgeStyles = getRankBadgeStyles(p.rank);
 
                   return (
-                    <div key={p.id} className={`p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm transition-colors ${rankStyles}`}>
+                    <div 
+                      key={p.id} 
+                      style={rowStyle}
+                      className="p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm border-l-4 transition-colors hover:bg-white/[0.02]"
+                    >
                       <div className="flex items-center gap-3">
                         <div className="w-7 text-center font-display text-base flex items-center justify-center">
                           {p.rank === 1 ? (
@@ -990,11 +1008,15 @@ export function HomePage({
               <Card className="p-0 border-micclub-border overflow-hidden">
                 <div className="divide-y divide-micclub-border/40 max-h-56 overflow-y-auto">
                   {specialCategoryRanking.fullList.map((s) => {
-                    const rowStyles = getRankRowStyles(s.rank);
+                    const rowStyle = getRankRowStyle(s.rank);
                     const badgeStyles = getRankBadgeStyles(s.rank);
 
                     return (
-                      <div key={s.name} className={`p-2.5 sm:p-3 flex items-center justify-between text-xs sm:text-sm transition-colors ${rowStyles}`}>
+                      <div 
+                        key={s.name} 
+                        style={rowStyle}
+                        className="p-2.5 sm:p-3 flex items-center justify-between text-xs sm:text-sm border-l-4 transition-colors hover:bg-white/[0.02]"
+                      >
                         <div className="flex items-center gap-2.5">
                           <div className="w-6 text-center font-display font-bold flex items-center justify-center">
                             {s.rank === 1 ? (
