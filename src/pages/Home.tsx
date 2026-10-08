@@ -131,53 +131,53 @@ type OfficialCategoryKey =
 
 interface OfficialCategoryDef {
   key: OfficialCategoryKey;
-  label: string;
-  shortLabel: string;
-  icon: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
   badgeSuffix: string;
 }
 
 const OFFICIAL_CATEGORIES: OfficialCategoryDef[] = [
   {
     key: 'puntos_mic',
-    label: 'Puntos Mic Club',
-    shortLabel: 'Puntos Mic Club (Fecha)',
-    icon: '🏆',
+    title: 'Puntos Mic Club',
+    subtitle: '(totales de la fecha)',
+    icon: Trophy,
     badgeSuffix: 'pts Mic'
   },
   {
     key: 'perf_jurado',
-    label: 'Mejor Performance (Jurado)',
-    shortLabel: 'Perf. Jurado',
-    icon: '👑',
+    title: 'Mejor Performance',
+    subtitle: '(Jurado)',
+    icon: Crown,
     badgeSuffix: 'pts Jurado'
   },
   {
     key: 'cancion_jurado',
-    label: 'Mejor Canción (Jurado)',
-    shortLabel: 'Canción Jurado',
-    icon: '🎤',
+    title: 'Mejor Canción',
+    subtitle: '(Jurado)',
+    icon: Mic,
     badgeSuffix: 'pts Jurado'
   },
   {
     key: 'perf_publico',
-    label: 'Mejor Performance (Publico)',
-    shortLabel: 'Perf. Público',
-    icon: '✨',
+    title: 'Mejor Performance',
+    subtitle: '(Público)',
+    icon: Sparkles,
     badgeSuffix: 'votos'
   },
   {
     key: 'cancion_publico',
-    label: 'Mejor Canción (Publico)',
-    shortLabel: 'Canción Público',
-    icon: '🎵',
+    title: 'Mejor Canción',
+    subtitle: '(Público)',
+    icon: Music,
     badgeSuffix: 'votos'
   },
   {
     key: 'hinchada',
-    label: 'Mejor Hinchada',
-    shortLabel: 'Mejor Hinchada',
-    icon: '👥',
+    title: 'Mejor Hinchada',
+    subtitle: '(alientos, pancartas y outfits)',
+    icon: Users,
     badgeSuffix: 'pts hinchada'
   }
 ];
@@ -457,7 +457,7 @@ export function HomePage({
   }, [currentHistoryEvent]);
 
   // Lógica estricta de EMPATES ("1224") para la categoría seleccionada
-  const { rank1, rank2, rank3, allRanked, activeDef } = useMemo(() => {
+  const { allRanked, activeDef } = useMemo(() => {
     const activeDef = OFFICIAL_CATEGORIES.find(c => c.key === selectedCategoryKey) || OFFICIAL_CATEGORIES[0];
 
     const rankedWithCompetitionRule = computeCompetitionRanks(
@@ -465,18 +465,7 @@ export function HomePage({
       p => p.scores[selectedCategoryKey]
     );
 
-    const validPodium = rankedWithCompetitionRule.filter(p => p.scores[selectedCategoryKey] > 0);
-
-    const rank1 = validPodium.filter(p => p.rank === 1);
-    const secondRanks = validPodium.filter(p => p.rank > 1);
-    const minRank2 = secondRanks.length > 0 ? Math.min(...secondRanks.map(p => p.rank)) : null;
-    const rank2 = minRank2 !== null ? validPodium.filter(p => p.rank === minRank2) : [];
-
-    const thirdRanks = validPodium.filter(p => minRank2 !== null && p.rank > minRank2);
-    const minRank3 = thirdRanks.length > 0 ? Math.min(...thirdRanks.map(p => p.rank)) : null;
-    const rank3 = minRank3 !== null ? validPodium.filter(p => p.rank === minRank3) : [];
-
-    return { rank1, rank2, rank3, allRanked: rankedWithCompetitionRule, activeDef };
+    return { allRanked: rankedWithCompetitionRule, activeDef };
   }, [computedCategoryResults, selectedCategoryKey]);
 
   // Votaciones especiales asociadas ESTRICTAMENTE a la fecha seleccionada
@@ -527,34 +516,23 @@ export function HomePage({
   }, [specialVotesData, selectedSpecialCategory]);
 
   const specialCategoryRanking = useMemo(() => {
-    if (!specialVotesData || !currentSpecialCatKey) return { rank1: [], rank2: [], rank3: [], fullList: [] };
+    if (!specialVotesData || !currentSpecialCatKey) return { fullList: [] };
 
     const counts = specialVotesData.tallies[currentSpecialCatKey] || {};
     const rawList = Object.entries(counts).map(([name, votes]) => ({ name, votes }));
 
     const ranked = computeCompetitionRanks(rawList, s => s.votes);
-    const valid = ranked.filter(s => s.votes > 0);
-
-    const rank1 = valid.filter(s => s.rank === 1);
-    const secondGroup = valid.filter(s => s.rank > 1);
-    const minRank2 = secondGroup.length > 0 ? Math.min(...secondGroup.map(s => s.rank)) : null;
-    const rank2 = minRank2 !== null ? valid.filter(s => s.rank === minRank2) : [];
-
-    const thirdGroup = valid.filter(s => minRank2 !== null && s.rank > minRank2);
-    const minRank3 = thirdGroup.length > 0 ? Math.min(...thirdGroup.map(s => s.rank)) : null;
-    const rank3 = minRank3 !== null ? valid.filter(s => s.rank === minRank3) : [];
-
-    return { rank1, rank2, rank3, fullList: ranked };
+    return { fullList: ranked };
   }, [specialVotesData, currentSpecialCatKey]);
 
   const formatSpecialCatName = (cat: string) => {
     switch (cat.toLowerCase()) {
-      case 'rey': return '👑 Rey del Mic Club';
-      case 'reina': return '👸 Reina del Mic Club';
-      case 'outfit': return '👗 Mejor Outfit / Look';
-      case 'mejor_disfraz': return '🎭 Mejor Disfraz';
-      case 'personaje': return '✨ Mejor Personaje';
-      default: return `✨ ${cat.charAt(0).toUpperCase() + cat.slice(1)}`;
+      case 'rey': return 'Rey del Mic Club';
+      case 'reina': return 'Reina del Mic Club';
+      case 'outfit': return 'Mejor Outfit / Look';
+      case 'mejor_disfraz': return 'Mejor Disfraz';
+      case 'personaje': return 'Mejor Personaje';
+      default: return cat.charAt(0).toUpperCase() + cat.slice(1);
     }
   };
 
@@ -568,20 +546,22 @@ export function HomePage({
     }
   };
 
+  const CategoryIcon = activeDef.icon;
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-5 pb-28 space-y-7 animate-fadeIn">
       
       {/* ─────────────────────────────────────────────────────────────
-          1. HEADER LIMPIO Y EXCLUSIVO: Solo MicClub, Las Alas de Mi Voz y el botón Ingresar
+          1. HEADER: MIC CLUB con Las Alas de Mi Voz al lado (150%, blanco) y botón Ingresar
       ───────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between border-b border-micclub-border/40 pb-3">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl tracking-widest gold-gradient-text leading-tight">
+        <div className="flex items-baseline gap-2.5 sm:gap-3 flex-wrap">
+          <h1 className="font-display text-3xl sm:text-4xl tracking-widest gold-gradient-text leading-none">
             MIC CLUB
           </h1>
-          <p className="text-xs text-micclub-text-muted font-medium">
+          <span className="text-white text-lg sm:text-xl font-medium tracking-wide leading-none">
             Las Alas de Mi Voz
-          </p>
+          </span>
         </div>
 
         <div>
@@ -619,9 +599,10 @@ export function HomePage({
 
       {/* ─────────────────────────────────────────────────────────────
           2. PRÓXIMAS FECHAS / PRÓXIMA FECHA
-          - Fila con título, navegación suave si hay > 1, y botón "Participar"
-          - Foto con badge semitransparente oscuro y título sobre la foto
-          - Debajo: dd/mm/aaaa y HH:mm, lugar, dirección y ciudad
+          - Fila: título (PRÓXIMA FECHA o PRÓXIMAS FECHAS con flechas suaves) y botón "Participar"
+          - Foto: badge "Inscripciones abiertas" con fondo oscuro semitransparente
+          - Renglón 1 abajo: Fecha y hora (sin 'y') + botón "Ver Programa"
+          - Renglón 2 abajo: Lugar, dirección y localidad
       ───────────────────────────────────────────────────────────── */}
       <section className="space-y-3">
         {/* Fila del Título y botón "Participar" */}
@@ -665,14 +646,13 @@ export function HomePage({
           </button>
         </div>
 
-        {/* Tarjeta de la fecha seleccionada */}
+        {/* Tarjeta de la fecha */}
         {(() => {
           const ev = currentUpcomingEvent;
           const flyerUrl = ev.nextEventFlyer || DEFAULT_EVENT_IMAGE;
           const formattedTime = ev.time ? (ev.time.includes(':') ? ev.time : `${ev.time}:00`) : '21:00';
           const venueName = ev.venue || 'Stanley Bar';
           
-          // Dirección y ciudad configurada o inferida del local
           const isStanley = venueName.toLowerCase().includes('stanley');
           const address = (ev as any).address || (isStanley ? '25 de Mayo 3301' : 'San Martín y Belgrano');
           const city = (ev as any).city || (venueName.toLowerCase().includes('humboldt') || ev.name.toLowerCase().includes('humboldt') ? 'Humboldt' : 'Santa Fe');
@@ -686,12 +666,11 @@ export function HomePage({
                   alt={ev.name}
                   className="w-full h-full object-cover object-center"
                 />
-                {/* Gradiente oscuro sobre la foto para contraste */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
 
                 {/* Badge "Inscripciones abiertas" con fondo oscuro semitransparente para que resalte */}
                 <div className="absolute top-3 right-3">
-                  <div className="bg-black/75 backdrop-blur-md border border-white/20 text-white font-semibold text-xs px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5">
+                  <div className="bg-black/80 backdrop-blur-md border border-white/20 text-white font-semibold text-xs px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-micclub-emerald animate-pulse" />
                     <span>{ev.status === 'live' ? 'En vivo' : 'Inscripciones abiertas'}</span>
                   </div>
@@ -705,30 +684,32 @@ export function HomePage({
                 </div>
               </div>
 
-              {/* Debajo de la foto: Fecha y hora, lugar, dirección y ciudad */}
-              <div className="p-4 bg-gradient-to-b from-micclub-card to-micclub-card2 space-y-2.5">
-                {/* Fila 1: dd/mm/aaaa y HH:mm + Nombre del lugar */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              {/* Debajo de la foto */}
+              <div className="p-4 bg-gradient-to-b from-micclub-card to-micclub-card2 space-y-3">
+                {/* Renglón 1: Fecha y hora (sin 'y') + Botón Ver Programa */}
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-white">
                     <Calendar className="w-4 h-4 text-micclub-gold shrink-0" />
-                    <span className="font-semibold text-sm">
-                      {ev.date} y {formattedTime} hs
+                    <span className="font-semibold text-sm sm:text-base">
+                      {ev.date} · {formattedTime} hs
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-white">
-                    <MapPin className="w-4 h-4 text-micclub-gold shrink-0" />
-                    <span className="font-semibold text-sm">
-                      {venueName}
-                    </span>
-                  </div>
+                  {/* Botón Ver Programa ubicado donde antes decía el bar */}
+                  <button
+                    onClick={() => onNavigate('program')}
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-micclub-card border border-micclub-border hover:border-micclub-gold text-white hover:text-micclub-gold transition-all shadow-sm active:scale-95"
+                  >
+                    <Music className="w-3.5 h-3.5 text-micclub-gold" />
+                    <span>Ver Programa</span>
+                  </button>
                 </div>
 
-                {/* Fila 2: Dirección y Ciudad */}
-                <div className="pt-2 border-t border-micclub-border/40 flex items-center gap-2 text-xs text-micclub-text-muted">
-                  <MapPin className="w-3.5 h-3.5 text-micclub-text-dim shrink-0" />
-                  <span>
-                    {address}, {city}
+                {/* Renglón 2: Lugar, dirección y localidad */}
+                <div className="pt-2 border-t border-micclub-border/40 flex items-center gap-2 text-xs sm:text-sm text-micclub-text-muted">
+                  <MapPin className="w-4 h-4 text-micclub-gold shrink-0" />
+                  <span className="text-white font-medium">
+                    {venueName}, {address}, {city}
                   </span>
                 </div>
               </div>
@@ -738,36 +719,15 @@ export function HomePage({
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. ACCESO RÁPIDO AL PROGRAMA
+          3. RANKING MICCLUB, puntajes totales (todo en un renglón, sin pill 46 cantantes, sin textos redundantes)
       ───────────────────────────────────────────────────────────── */}
-      <section className="pt-1">
-        <button
-          onClick={() => onNavigate('program')}
-          className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl font-bold text-sm bg-micclub-card2 text-white border border-micclub-border hover:border-micclub-gold/70 hover:shadow-glow-gold transition-all duration-200 active:scale-95"
-        >
-          <Music className="w-4 h-4 text-micclub-gold" />
-          <span>Ver Programa Oficial de Canciones</span>
-          <ArrowRight className="w-4 h-4 text-micclub-text-muted ml-auto" />
-        </button>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          4. RANKING DE PUNTOS MICCLUB (Con Regla 1224 y Tonalidades)
-      ───────────────────────────────────────────────────────────── */}
-      <section className="space-y-4">
+      <section className="space-y-3">
+        {/* Título en un solo renglón */}
         <div className="flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-xl sm:text-2xl text-white tracking-wide flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-micclub-gold" /> RANKING MICCLUB
-            </h2>
-            <p className="text-xs text-micclub-text-muted">
-              Puntajes oficiales acumulados en la temporada
-            </p>
-          </div>
-
-          <Badge variant="gold">
-            {leaderboard.length} Cantantes
-          </Badge>
+          <h2 className="font-display text-xl sm:text-2xl text-white tracking-wide flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-micclub-gold" />
+            <span>RANKING MICCLUB, puntajes totales</span>
+          </h2>
         </div>
 
         {/* Buscador cuando el ranking está ampliado */}
@@ -802,13 +762,13 @@ export function HomePage({
                     className={`flex items-center justify-between p-3.5 transition-colors ${rankStyles}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-7 text-center font-display text-base font-bold">
+                      <div className="w-7 text-center font-display text-base font-bold flex items-center justify-center">
                         {p.rank === 1 ? (
-                          <span className="text-lg">👑</span>
+                          <Crown className="w-4 h-4 text-micclub-gold" />
                         ) : p.rank === 2 ? (
-                          <span className="text-lg">🥈</span>
+                          <Award className="w-4 h-4 text-slate-300" />
                         ) : p.rank === 3 ? (
-                          <span className="text-lg">🥉</span>
+                          <Award className="w-4 h-4 text-amber-500" />
                         ) : (
                           <span className={badgeStyles}>{p.rank}</span>
                         )}
@@ -825,13 +785,10 @@ export function HomePage({
                             </span>
                           )}
                           {p.isTied && (
-                            <span className="text-[9px] text-micclub-gold/80 bg-micclub-gold/10 px-1 rounded font-medium">
+                            <span className="text-[9px] text-micclub-gold/80 bg-micclub-gold/10 px-1 rounded font-normal">
                               (empate #{p.rank})
                             </span>
                           )}
-                        </div>
-                        <div className="text-[11px] text-micclub-text-muted">
-                          Cantante Mic Club
                         </div>
                       </div>
                     </div>
@@ -839,9 +796,6 @@ export function HomePage({
                     <div className="text-right">
                       <div className="font-display text-base font-bold text-micclub-gold">
                         {p.micclubPts} pts
-                      </div>
-                      <div className="text-[9px] text-micclub-text-dim uppercase tracking-wider">
-                        Mic Points
                       </div>
                     </div>
                   </div>
@@ -865,7 +819,7 @@ export function HomePage({
                   </>
                 ) : (
                   <>
-                    <ChevronDown className="w-4 h-4" /> Ver todos los puntajes ({leaderboard.length} cantantes)
+                    <ChevronDown className="w-4 h-4" /> Ver ranking completo ({leaderboard.length})
                   </>
                 )}
               </button>
@@ -875,310 +829,144 @@ export function HomePage({
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          5. RESULTADOS DE LOS SHOWS
-          - Navegación entre fechas: < Fecha >
-          - Navegación entre categorías: < Categoría >
-          - Podio UNIFICADO si coinciden participantes
-          - Tabla con tonalidad dorada / plateada / bronce
+          4. ÚLTIMOS RESULTADOS
+          - Título en blanco: ÚLTIMOS RESULTADOS
+          - Navegador de eventos: solo flechas discretas, nombre, fecha y lugar
+          - Navegador de categorías: solo flechas discretas, título y subtítulo entre paréntesis
+          - Solo la tabla limpia (sin podio, sin textos de categorías ni posición/participante)
       ───────────────────────────────────────────────────────────── */}
       {currentHistoryEvent && (
         <section className="space-y-4 pt-2">
           
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-micclub-gold block mb-1">
-              HISTORIAL & EDICIONES
-            </span>
-            <h2 className="font-display text-xl sm:text-2xl text-white tracking-wide">
-              RESULTADOS DE LOS SHOWS
+            <h2 className="font-display text-2xl sm:text-3xl text-white tracking-wide">
+              ÚLTIMOS RESULTADOS
             </h2>
           </div>
 
-          {/* NAVEGADOR DE FECHAS: < Fecha > */}
-          <div className="flex items-center justify-between bg-micclub-card2 border border-micclub-border rounded-2xl p-2 sm:p-2.5 shadow-md">
+          {/* NAVEGADOR DE FECHAS: solo flechas discretas, nombre, fecha y lugar */}
+          <div className="flex items-center justify-between bg-micclub-card2 border border-micclub-border rounded-2xl p-2.5 sm:p-3 shadow-md">
             <button
               onClick={handlePrevEvent}
               disabled={currentEventIndex >= availableHistoricalEvents.length - 1}
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-micclub-card text-micclub-gold hover:bg-micclub-gold hover:text-black border border-micclub-border/60 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 text-xs font-bold shrink-0"
-              title="Fecha Anterior"
+              className="p-1.5 rounded-lg text-micclub-text-dim hover:text-micclub-gold disabled:opacity-20 disabled:pointer-events-none transition-colors"
+              title="Anterior"
             >
-              <ChevronLeft className="w-5 h-5" />
-              <span className="hidden sm:inline">Anterior</span>
+              <ChevronLeft className="w-6 h-6" />
             </button>
 
-            <div className="text-center px-2 flex-1 min-w-0">
-              <div className="text-[10px] text-micclub-text-muted uppercase font-bold tracking-wider">
-                Fecha {availableHistoricalEvents.length - currentEventIndex} de {availableHistoricalEvents.length}
-              </div>
-              <div className="font-display text-base sm:text-xl text-white truncate drop-shadow-sm">
+            <div className="text-center px-3 flex-1 min-w-0">
+              <div className="font-display text-lg sm:text-2xl text-white truncate drop-shadow-sm leading-tight">
                 {currentHistoryEvent.name}
               </div>
-              <div className="text-[11px] text-micclub-gold font-medium truncate">
-                {currentHistoryEvent.date} · {currentHistoryEvent.venue} ({currentHistoryEvent.participantsCount} cantantes)
+              <div className="text-xs sm:text-sm text-micclub-gold font-medium mt-0.5 truncate">
+                {currentHistoryEvent.date} · {currentHistoryEvent.venue}
               </div>
             </div>
 
             <button
               onClick={handleNextEvent}
               disabled={currentEventIndex <= 0}
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-micclub-card text-micclub-gold hover:bg-micclub-gold hover:text-black border border-micclub-border/60 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 text-xs font-bold shrink-0"
-              title="Fecha Siguiente"
+              className="p-1.5 rounded-lg text-micclub-text-dim hover:text-micclub-gold disabled:opacity-20 disabled:pointer-events-none transition-colors"
+              title="Siguiente"
             >
-              <span className="hidden sm:inline">Siguiente</span>
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
-          {/* NAVEGADOR DE CATEGORÍAS: < Categoría > */}
-          <div className="flex items-center justify-between bg-micclub-card2 border border-micclub-border rounded-2xl p-2 sm:p-2.5 shadow-md">
+          {/* NAVEGADOR DE CATEGORÍAS: solo flechas discretas, título y subtítulo */}
+          <div className="flex items-center justify-between bg-micclub-card2 border border-micclub-border rounded-2xl p-2.5 sm:p-3 shadow-md">
             <button
               onClick={handlePrevCategory}
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-micclub-card text-micclub-gold hover:bg-micclub-gold hover:text-black border border-micclub-border/60 transition-all flex items-center gap-1 text-xs font-bold shrink-0"
-              title="Categoría Anterior"
+              className="p-1.5 rounded-lg text-micclub-text-dim hover:text-micclub-gold transition-colors"
+              title="Anterior"
             >
-              <ChevronLeft className="w-5 h-5" />
-              <span className="hidden sm:inline">Anterior</span>
+              <ChevronLeft className="w-6 h-6" />
             </button>
 
-            <div className="text-center px-2 flex-1 min-w-0">
-              <div className="text-[10px] text-micclub-text-muted uppercase font-bold tracking-wider">
-                Categoría {currentCatIndex + 1} de {OFFICIAL_CATEGORIES.length}
+            <div className="text-center px-3 flex-1 min-w-0">
+              <div className="font-display text-lg sm:text-2xl text-micclub-gold truncate drop-shadow-sm flex items-center justify-center gap-2">
+                <CategoryIcon className="w-5 h-5 text-micclub-gold shrink-0" />
+                <span>{activeDef.title}</span>
               </div>
-              <div className="font-display text-base sm:text-xl text-micclub-gold truncate drop-shadow-sm flex items-center justify-center gap-2">
-                <span>{activeDef.icon}</span>
-                <span>{activeDef.label}</span>
-              </div>
-              <div className="text-[11px] text-micclub-text-dim">
-                {activeDef.shortLabel}
+              <div className="text-xs sm:text-sm text-micclub-text-muted mt-0.5 font-medium">
+                {activeDef.subtitle}
               </div>
             </div>
 
             <button
               onClick={handleNextCategory}
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-micclub-card text-micclub-gold hover:bg-micclub-gold hover:text-black border border-micclub-border/60 transition-all flex items-center gap-1 text-xs font-bold shrink-0"
-              title="Categoría Siguiente"
+              className="p-1.5 rounded-lg text-micclub-text-dim hover:text-micclub-gold transition-colors"
+              title="Siguiente"
             >
-              <span className="hidden sm:inline">Siguiente</span>
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
-          {/* PODIO UNIFICADO (Un solo pedestal por puesto, con fotos, nombres y canciones abajo) */}
-          {rank1.length > 0 ? (
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-micclub-gold flex items-center gap-1.5">
-                  <Crown className="w-4 h-4 text-micclub-gold" /> Podio Oficial · {activeDef.label}
-                </span>
-                {(rank1.length > 1 || rank2.length > 1 || rank3.length > 1) && (
-                  <Badge variant="purple">
-                    ⚡ Empate en podio
-                  </Badge>
-                )}
-              </div>
-
-              {/* Grid de Podio Unificado: 2° (Plata) | 1° (Oro) | 3° (Bronce) */}
-              <div className="grid grid-cols-3 gap-2 text-center items-end">
-                
-                {/* 🥈 PEDESTAL UNIFICADO: 2° LUGAR (Plata) */}
-                <div className="order-1">
-                  {rank2.length === 0 ? (
-                    <Card className="pt-5 pb-4 border-silver/30 bg-micclub-card/50 text-micclub-text-dim text-xs">
-                      <div className="text-xl mb-1">🥈</div>
-                      <div>Sin 2° puesto</div>
-                    </Card>
-                  ) : (
-                    <Card className="pt-5 pb-4 border-silver/50 bg-gradient-to-t from-micclub-card to-micclub-card2 shadow-md relative">
-                      <div className="text-xl mb-1">🥈</div>
-                      {rank2.length > 1 && (
-                        <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-silver/20 text-white uppercase mb-1">
-                          Empate ({rank2.length})
-                        </span>
-                      )}
-
-                      {/* Fotos de los artistas juntos */}
-                      <div className="flex items-center justify-center -space-x-2 mb-2 overflow-hidden">
-                        {rank2.map(p => (
-                          <ParticipantAvatar key={p.id} name={p.name} size="sm" className="ring-2 ring-silver" />
-                        ))}
-                      </div>
-
-                      {/* Nombres de los artistas */}
-                      <div className="font-bold text-xs text-white leading-tight mb-1">
-                        {rank2.map(p => p.name).join(' & ')}
-                      </div>
-
-                      {/* Canción de cada uno abajo */}
-                      <div className="space-y-0.5 text-[10px] text-micclub-text-muted leading-tight mb-2">
-                        {rank2.map(p => (
-                          <div key={p.id} className="truncate" title={`${p.name}: ${p.song}`}>
-                            {rank2.length > 1 && <span className="text-white font-medium">{p.name}: </span>}
-                            <span>{p.song}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Puntaje compartido */}
-                      <div className="text-sm font-display text-micclub-gold font-bold">
-                        {rank2[0].scores[selectedCategoryKey]} {activeDef.badgeSuffix}
-                      </div>
-                    </Card>
-                  )}
-                </div>
-
-                {/* 👑 PEDESTAL UNIFICADO: 1° LUGAR (Oro) */}
-                <div className="order-2">
-                  <Card className="pt-7 pb-6 border-micclub-gold shadow-glow-gold bg-gradient-to-b from-micclub-card to-micclub-card2 relative border-2">
-                    <div className="text-2xl mb-1">👑</div>
-                    {rank1.length > 1 && (
-                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-micclub-gold/25 text-micclub-gold uppercase mb-1">
-                        1° Puesto Empate ({rank1.length})
-                      </span>
-                    )}
-
-                    {/* Fotos de los ganadores juntos */}
-                    <div className="flex items-center justify-center -space-x-2 mb-2 overflow-hidden">
-                      {rank1.map(p => (
-                        <ParticipantAvatar key={p.id} name={p.name} size="md" className="ring-2 ring-micclub-gold" />
-                      ))}
-                    </div>
-
-                    {/* Nombres de los ganadores */}
-                    <div className="font-bold text-sm text-micclub-gold leading-tight mb-1">
-                      {rank1.map(p => p.name).join(' & ')}
-                    </div>
-
-                    {/* Canción de cada uno abajo */}
-                    <div className="space-y-0.5 text-[10px] text-micclub-text-muted leading-tight mb-2">
-                      {rank1.map(p => (
-                        <div key={p.id} className="truncate" title={`${p.name}: ${p.song}`}>
-                          {rank1.length > 1 && <span className="text-white font-medium">{p.name}: </span>}
-                          <span>{p.song}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Puntaje compartido */}
-                    <div className="text-base font-display text-micclub-gold font-bold">
-                      {rank1[0].scores[selectedCategoryKey]} {activeDef.badgeSuffix}
-                    </div>
-                  </Card>
-                </div>
-
-                {/* 🥉 PEDESTAL UNIFICADO: 3° LUGAR (Bronce) */}
-                <div className="order-3">
-                  {rank3.length === 0 ? (
-                    <Card className="pt-4 pb-3 border-amber-800/30 bg-micclub-card/50 text-micclub-text-dim text-xs">
-                      <div className="text-lg mb-1">🥉</div>
-                      <div>Sin 3° puesto</div>
-                    </Card>
-                  ) : (
-                    <Card className="pt-4 pb-3 border-amber-800/50 bg-gradient-to-t from-micclub-card to-micclub-card2 shadow-md relative">
-                      <div className="text-lg mb-1">🥉</div>
-                      {rank3.length > 1 && (
-                        <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-800/20 text-amber-500 uppercase mb-1">
-                          Empate ({rank3.length})
-                        </span>
-                      )}
-
-                      {/* Fotos de los artistas juntos */}
-                      <div className="flex items-center justify-center -space-x-2 mb-2 overflow-hidden">
-                        {rank3.map(p => (
-                          <ParticipantAvatar key={p.id} name={p.name} size="sm" className="ring-2 ring-amber-700" />
-                        ))}
-                      </div>
-
-                      {/* Nombres de los artistas */}
-                      <div className="font-bold text-xs text-white leading-tight mb-1">
-                        {rank3.map(p => p.name).join(' & ')}
-                      </div>
-
-                      {/* Canción de cada uno abajo */}
-                      <div className="space-y-0.5 text-[10px] text-micclub-text-muted leading-tight mb-2">
-                        {rank3.map(p => (
-                          <div key={p.id} className="truncate" title={`${p.name}: ${p.song}`}>
-                            {rank3.length > 1 && <span className="text-white font-medium">{p.name}: </span>}
-                            <span>{p.song}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Puntaje compartido */}
-                      <div className="text-sm font-display text-micclub-gold font-bold">
-                        {rank3[0].scores[selectedCategoryKey]} {activeDef.badgeSuffix}
-                      </div>
-                    </Card>
-                  )}
-                </div>
-
-              </div>
-            </div>
-          ) : (
-            <div className="p-6 text-center text-xs text-micclub-text-dim bg-micclub-card rounded-xl border border-micclub-border">
-              No se registraron puntajes mayores a cero para esta categoría en esta fecha.
-            </div>
-          )}
-
-          {/* TABLA DE POSICIONES CON TONALIDADES (Oro #1, Plata #2, Bronce #3) */}
+          {/* TABLA DE POSICIONES LIMPIA (Sin podio, sin encabezados redundantes, con tonalidades) */}
           <Card className="p-0 border-micclub-border overflow-hidden">
-            <div className="p-3 bg-black/40 border-b border-micclub-border text-xs font-bold text-micclub-text-muted flex justify-between">
-              <span>Posición & Participante</span>
-              <span>{activeDef.label}</span>
-            </div>
+            <div className="divide-y divide-micclub-border/40 max-h-96 overflow-y-auto">
+              {allRanked.length === 0 ? (
+                <div className="p-6 text-center text-xs text-micclub-text-dim">
+                  No se registraron puntajes para esta categoría en esta fecha.
+                </div>
+              ) : (
+                allRanked.map((p) => {
+                  const rankStyles = getRankRowStyles(p.rank);
+                  const badgeStyles = getRankBadgeStyles(p.rank);
 
-            <div className="divide-y divide-micclub-border/40 max-h-80 overflow-y-auto">
-              {allRanked.map((p) => {
-                const rankStyles = getRankRowStyles(p.rank);
-                const badgeStyles = getRankBadgeStyles(p.rank);
-
-                return (
-                  <div key={p.id} className={`p-3 flex items-center justify-between text-xs transition-colors ${rankStyles}`}>
-                    <div className="flex items-center gap-2.5">
-                      <span className={`w-8 text-center font-display text-sm ${badgeStyles}`}>
-                        #{p.rank}
-                      </span>
-                      <ParticipantAvatar name={p.name} size="sm" />
-                      <div>
-                        <div className="font-bold text-white flex items-center gap-1.5">
-                          <span>{p.name}</span>
-                          {p.isTied && (
-                            <span className="text-[9px] text-micclub-gold/80 bg-micclub-gold/10 px-1 rounded font-normal">
-                              (empate #{p.rank})
-                            </span>
+                  return (
+                    <div key={p.id} className={`p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm transition-colors ${rankStyles}`}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-7 text-center font-display text-base flex items-center justify-center">
+                          {p.rank === 1 ? (
+                            <Crown className="w-4 h-4 text-micclub-gold" />
+                          ) : p.rank === 2 ? (
+                            <Award className="w-4 h-4 text-slate-300" />
+                          ) : p.rank === 3 ? (
+                            <Award className="w-4 h-4 text-amber-500" />
+                          ) : (
+                            <span className={badgeStyles}>{p.rank}</span>
                           )}
                         </div>
-                        <div className="text-[11px] text-micclub-text-muted italic">{p.song}</div>
+
+                        <ParticipantAvatar name={p.name} size="sm" />
+
+                        <div>
+                          <div className="font-bold text-white leading-tight">
+                            {p.name}
+                          </div>
+                          <div className="text-[11px] text-micclub-text-muted italic truncate max-w-[200px] sm:max-w-xs">
+                            {p.song}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="font-display text-sm sm:text-base font-bold text-micclub-gold">
+                          {p.scores[selectedCategoryKey]} {activeDef.badgeSuffix}
+                        </span>
                       </div>
                     </div>
-
-                    <div className="text-right">
-                      <span className="font-display text-sm font-bold text-micclub-gold">
-                        {p.scores[selectedCategoryKey]} {activeDef.badgeSuffix}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </Card>
 
           {/* ─────────────────────────────────────────────────────────────
-              6. VOTACIONES ESPECIALES (SOLO SI SE VOTÓ EN ESTA FECHA)
+              5. VOTACIONES ESPECIALES (SOLO SI SE VOTÓ EN ESTA FECHA)
           ───────────────────────────────────────────────────────────── */}
           {specialVotesData && specialVotesData.categories.length > 0 && (
             <div className="space-y-3 pt-6 border-t border-micclub-border/70">
               <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-micclub-purple-light block">
-                    VOTACIONES POPULARES DE ESTA FECHA
-                  </span>
-                  <h3 className="font-display text-xl text-white tracking-wide flex items-center gap-2">
-                    <PartyPopper className="w-5 h-5 text-micclub-gold" /> VOTACIONES ESPECIALES
-                  </h3>
-                </div>
-                <Badge variant="purple">Voto Especial</Badge>
+                <h3 className="font-display text-xl text-white tracking-wide flex items-center gap-2">
+                  <PartyPopper className="w-5 h-5 text-micclub-gold" />
+                  <span>VOTACIONES ESPECIALES</span>
+                </h3>
               </div>
 
-              {/* Selector de Categorías Especiales con botones */}
+              {/* Selector discreto de categorías especiales con botones */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                 {specialVotesData.categories.map(catKey => {
                   const isSelected = catKey === currentSpecialCatKey;
@@ -1198,124 +986,32 @@ export function HomePage({
                 })}
               </div>
 
-              {/* Podio Especial UNIFICADO con regla de empates */}
-              {specialCategoryRanking.rank1.length > 0 && (
-                <div className="grid grid-cols-3 gap-2 text-center items-end pt-2">
-                  
-                  {/* 🥈 2° Lugar Especial (Plata) */}
-                  <div className="order-1">
-                    {specialCategoryRanking.rank2.length === 0 ? (
-                      <Card className="pt-4 pb-3 border-silver/30 bg-micclub-card/50 text-micclub-text-dim text-xs">
-                        <div className="text-lg mb-1">🥈</div>
-                        <div>Sin 2° puesto</div>
-                      </Card>
-                    ) : (
-                      <Card className="pt-4 pb-3 border-silver/50 bg-micclub-card2">
-                        <div className="text-lg mb-1">🥈</div>
-                        {specialCategoryRanking.rank2.length > 1 && (
-                          <span className="text-[9px] font-bold text-silver bg-silver/20 px-1 rounded uppercase mb-1 inline-block">
-                            Empate ({specialCategoryRanking.rank2.length})
-                          </span>
-                        )}
-                        <div className="flex items-center justify-center -space-x-1 mb-1.5 overflow-hidden">
-                          {specialCategoryRanking.rank2.map(s => (
-                            <ParticipantAvatar key={s.name} name={s.name} size="sm" />
-                          ))}
-                        </div>
-                        <div className="font-bold text-xs truncate text-white">
-                          {specialCategoryRanking.rank2.map(s => s.name).join(' & ')}
-                        </div>
-                        <div className="text-sm font-display text-micclub-gold font-bold mt-1">
-                          {specialCategoryRanking.rank2[0].votes} {specialCategoryRanking.rank2[0].votes === 1 ? 'voto' : 'votos'}
-                        </div>
-                      </Card>
-                    )}
-                  </div>
-
-                  {/* 👑 1° Lugar Especial (Oro) */}
-                  <div className="order-2">
-                    <Card className="pt-6 pb-5 border-micclub-purple shadow-glow-purple bg-gradient-to-b from-micclub-card to-micclub-card2 border-2">
-                      <div className="text-2xl mb-1">👑</div>
-                      {specialCategoryRanking.rank1.length > 1 && (
-                        <span className="text-[10px] font-bold text-micclub-gold bg-micclub-gold/25 px-1.5 py-0.5 rounded uppercase mb-1 inline-block">
-                          1° Puesto Empate ({specialCategoryRanking.rank1.length})
-                        </span>
-                      )}
-                      <div className="flex items-center justify-center -space-x-2 mb-2 overflow-hidden">
-                        {specialCategoryRanking.rank1.map(s => (
-                          <ParticipantAvatar key={s.name} name={s.name} size="md" className="border-2 border-purple-500" />
-                        ))}
-                      </div>
-                      <div className="font-bold text-sm text-micclub-gold leading-tight">
-                        {specialCategoryRanking.rank1.map(s => s.name).join(' & ')}
-                      </div>
-                      <div className="text-base font-display text-micclub-gold font-bold mt-1">
-                        {specialCategoryRanking.rank1[0].votes} {specialCategoryRanking.rank1[0].votes === 1 ? 'voto' : 'votos'}
-                      </div>
-                    </Card>
-                  </div>
-
-                  {/* 🥉 3° Lugar Especial (Bronce) */}
-                  <div className="order-3">
-                    {specialCategoryRanking.rank3.length === 0 ? (
-                      <Card className="pt-4 pb-3 border-amber-800/30 bg-micclub-card/50 text-micclub-text-dim text-xs">
-                        <div className="text-lg mb-1">🥉</div>
-                        <div>Sin 3° puesto</div>
-                      </Card>
-                    ) : (
-                      <Card className="pt-4 pb-3 border-amber-800/50 bg-micclub-card2">
-                        <div className="text-lg mb-1">🥉</div>
-                        {specialCategoryRanking.rank3.length > 1 && (
-                          <span className="text-[9px] font-bold text-amber-500 bg-amber-800/20 px-1 rounded uppercase mb-1 inline-block">
-                            Empate ({specialCategoryRanking.rank3.length})
-                          </span>
-                        )}
-                        <div className="flex items-center justify-center -space-x-1 mb-1.5 overflow-hidden">
-                          {specialCategoryRanking.rank3.map(s => (
-                            <ParticipantAvatar key={s.name} name={s.name} size="sm" />
-                          ))}
-                        </div>
-                        <div className="font-bold text-xs truncate text-white">
-                          {specialCategoryRanking.rank3.map(s => s.name).join(' & ')}
-                        </div>
-                        <div className="text-sm font-display text-micclub-gold font-bold mt-1">
-                          {specialCategoryRanking.rank3[0].votes} {specialCategoryRanking.rank3[0].votes === 1 ? 'voto' : 'votos'}
-                        </div>
-                      </Card>
-                    )}
-                  </div>
-
-                </div>
-              )}
-
-              {/* Tabla de Votos Especiales con Tonalidades y Regla "1224" */}
+              {/* Tabla de Votos Especiales Limpia */}
               <Card className="p-0 border-micclub-border overflow-hidden">
-                <div className="p-2.5 bg-black/40 border-b border-micclub-border text-xs font-bold text-micclub-text-muted flex justify-between">
-                  <span>Nominado / Candidato</span>
-                  <span>Votos Recibidos</span>
-                </div>
-
                 <div className="divide-y divide-micclub-border/40 max-h-56 overflow-y-auto">
                   {specialCategoryRanking.fullList.map((s) => {
                     const rowStyles = getRankRowStyles(s.rank);
                     const badgeStyles = getRankBadgeStyles(s.rank);
 
                     return (
-                      <div key={s.name} className={`p-2.5 flex items-center justify-between text-xs transition-colors ${rowStyles}`}>
-                        <div className="flex items-center gap-2">
-                          <span className={`w-6 text-center font-display font-bold ${badgeStyles}`}>
-                            #{s.rank}
-                          </span>
+                      <div key={s.name} className={`p-2.5 sm:p-3 flex items-center justify-between text-xs sm:text-sm transition-colors ${rowStyles}`}>
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-6 text-center font-display font-bold flex items-center justify-center">
+                            {s.rank === 1 ? (
+                              <Crown className="w-4 h-4 text-micclub-gold" />
+                            ) : s.rank === 2 ? (
+                              <Award className="w-4 h-4 text-slate-300" />
+                            ) : s.rank === 3 ? (
+                              <Award className="w-4 h-4 text-amber-500" />
+                            ) : (
+                              <span className={badgeStyles}>{s.rank}</span>
+                            )}
+                          </div>
                           <ParticipantAvatar name={s.name} size="sm" />
                           <span className="font-semibold text-white">{s.name}</span>
-                          {s.isTied && (
-                            <span className="text-[9px] text-micclub-gold/80 bg-micclub-gold/10 px-1 rounded font-normal">
-                              (empate #{s.rank})
-                            </span>
-                          )}
                         </div>
 
-                        <span className="font-display font-bold text-micclub-gold">
+                        <span className="font-display font-bold text-micclub-gold text-sm">
                           {s.votes} {s.votes === 1 ? 'voto' : 'votos'}
                         </span>
                       </div>
