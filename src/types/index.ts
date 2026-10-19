@@ -56,9 +56,12 @@ export interface HistoryItem {
     date: string;
     time?: string;
     venue?: string;
+    address?: string;
+    city?: string;
     startedAt?: number;
   };
   participants?: Record<string, any>;
+  specialVotes?: Record<string, any>;
 }
 
 export interface EventEntity {
@@ -67,6 +70,8 @@ export interface EventEntity {
   date: string;
   time?: string;
   venue?: string;
+  address?: string;
+  city?: string;
   capacity: number;
   freeKaraokeCap?: number;
   status: EventStatus;
@@ -94,6 +99,7 @@ export interface Participant {
   name: string;
   email: string;
   whatsapp?: string;
+  photoUrl?: string;
   people: number;
   songTitle: string;
   songArtist: string;

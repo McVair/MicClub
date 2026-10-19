@@ -112,6 +112,8 @@ export function AppContent() {
         {currentPage === 'profile' && (
           <ProfilePage
             activeEventId={selectedEventId}
+            onSelectEvent={setSelectedEventId}
+            onBack={() => handleNavigate('home')}
           />
         )}
 

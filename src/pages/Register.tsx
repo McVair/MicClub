@@ -1,9 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button, Input, Badge } from '@/design-system';
 import { EventService } from '@/services/firebase/firebase';
 import { Participant, EventEntity } from '@/types';
 import { useAuth } from '@/context/AuthContext';
-import { ArrowLeft, CheckCircle2, Music, Users, Sparkles, AlertCircle, Calendar } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Music, Users, Sparkles, AlertCircle, Calendar, Camera } from 'lucide-react';
+
+function resizeImageFile(file: File, maxDim = 256): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width;
+        let h = img.height;
+        if (w > h) {
+          if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        } else {
+          if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        } else {
+          reject(new Error('Canvas context unavailable'));
+        }
+      };
+      img.onerror = reject;
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 export function RegisterPage({
   eventId,
@@ -14,14 +46,16 @@ export function RegisterPage({
   onBack: () => void;
   onSelectEvent?: (id: string) => void;
 }) {
-  const { user } = useAuth();
+  const { user, updateUserProfile } = useAuth();
   const [allEvents, setAllEvents] = useState<Record<string, EventEntity>>({});
   const [currentEventId, setCurrentEventId] = useState(eventId || 'event1');
   const [participants, setParticipants] = useState<Record<string, Participant>>({});
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [whatsapp, setWhatsapp] = useState(user?.whatsapp || '');
+  const [photoUrl, setPhotoUrl] = useState(user?.photoUrl || '');
   const [people, setPeople] = useState('0');
   const [songTitle, setSongTitle] = useState('');
   const [songArtist, setSongArtist] = useState('');
@@ -55,19 +89,40 @@ export function RegisterPage({
     return () => unsubParts();
   }, [currentEventId]);
 
-  // Si el usuario se loguea o cambia, rellenar sus datos automáticamente
+  // Buscar si el usuario ya existe en la lista de participantes
+  const existingParticipant = Object.values(participants).find(p =>
+    (user?.participantId && p.id === user.participantId) ||
+    (email && p.email && p.email.toLowerCase() === email.trim().toLowerCase()) ||
+    (user?.name && p.name && p.name.toLowerCase() === user.name.trim().toLowerCase())
+  );
+
+  // Si el usuario se loguea o cambia de fecha abierta, rellenar sus datos
   useEffect(() => {
-    if (user?.name && !name) setName(user.name);
-    if (user?.email && !email) setEmail(user.email);
-    if (user?.whatsapp && !whatsapp) setWhatsapp(user.whatsapp);
-  }, [user]);
+    if (existingParticipant) {
+      if (!name) setName(existingParticipant.name || '');
+      if (!email) setEmail(existingParticipant.email || '');
+      if (!whatsapp) setWhatsapp(existingParticipant.whatsapp || '');
+      if (!photoUrl && existingParticipant.photoUrl) setPhotoUrl(existingParticipant.photoUrl);
+      setPeople(String(existingParticipant.people || 0));
+      setSongTitle(existingParticipant.songTitle || '');
+      setSongArtist(existingParticipant.songArtist || '');
+      setKaraokeLink(existingParticipant.karaokeLink || '');
+    } else if (user) {
+      if (user.name && !name) setName(user.name);
+      if (user.email && !email) setEmail(user.email);
+      if (user.whatsapp && !whatsapp) setWhatsapp(user.whatsapp);
+      if (user.photoUrl && !photoUrl) setPhotoUrl(user.photoUrl);
+    }
+  }, [user, existingParticipant?.id, currentEventId]);
 
   const event = allEvents[currentEventId] || null;
   const partList = Object.values(participants);
   const capacity = event?.capacity || 80;
-  const totalReservedSeats = partList.reduce((sum, p) => sum + 1 + (p.people || 0), 0);
+  const totalReservedSeats = partList
+    .filter(p => p.songConfirmed || (p.people && p.people > 0))
+    .reduce((sum, p) => sum + (p.people || 0), 0);
   const remainingSeats = Math.max(0, capacity - totalReservedSeats);
-  const isFull = remainingSeats <= 0;
+  const isFull = capacity > 0 && remainingSeats <= 0 && !existingParticipant;
 
   const openEventsList = Object.values(allEvents).filter(
     ev => ev.status !== 'archived' && ev.status !== 'finished'
@@ -78,33 +133,55 @@ export function RegisterPage({
     if (onSelectEvent) onSelectEvent(newId);
   };
 
+  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImageFile(file, 256);
+      setPhotoUrl(dataUrl);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || isFull) return;
 
     setLoading(true);
+    const targetId = existingParticipant?.id || user?.participantId || `p_${Date.now()}`;
     const newParticipant: Participant = {
-      id: user?.participantId || `p_${Date.now()}`,
+      ...(existingParticipant || {}),
+      id: targetId,
       eventId: currentEventId || 'event1',
       name: name.trim(),
       email: email.trim().toLowerCase(),
       whatsapp: whatsapp.trim(),
+      photoUrl: photoUrl || existingParticipant?.photoUrl || '',
       people: parseInt(people) || 0,
       songTitle: songTitle.trim(),
       songArtist: songArtist.trim(),
       karaokeLink: karaokeLink.trim(),
       songConfirmed: !!(songTitle.trim() && karaokeLink.trim()),
       attended: true,
-      extraPts: 0,
+      extraPts: existingParticipant?.extraPts || 0,
+      micclubPts: existingParticipant?.micclubPts ?? user?.micclubPts ?? 0,
       referrerEmail: referrerEmail.trim().toLowerCase(),
-      createdAt: Date.now()
+      createdAt: existingParticipant?.createdAt || Date.now()
     };
 
     try {
       await EventService.saveParticipant(newParticipant);
-      if (referrerEmail.trim()) {
+      if (referrerEmail.trim() && !existingParticipant) {
         await EventService.awardReferralBonus(referrerEmail.trim().toLowerCase());
       }
+      updateUserProfile({
+        name: newParticipant.name,
+        email: newParticipant.email,
+        whatsapp: newParticipant.whatsapp,
+        photoUrl: newParticipant.photoUrl,
+        participantId: newParticipant.id
+      });
       localStorage.setItem('micclub_user_email', email.trim().toLowerCase());
       setSubmitted(true);
     } catch (err) {
@@ -151,7 +228,7 @@ export function RegisterPage({
       {openEventsList.length > 1 && (
         <div className="mb-4 p-3 bg-micclub-card2 border border-micclub-border rounded-xl">
           <label className="text-[11px] font-bold uppercase tracking-wider text-micclub-gold flex items-center gap-1.5 mb-2">
-            <Calendar className="w-3.5 h-3.5" /> Cambiar fecha del show:
+            <Calendar className="w-3.5 h-3.5" /> Cambiar fecha abierta del show:
           </label>
           <select
             value={currentEventId}
@@ -195,6 +272,42 @@ export function RegisterPage({
             <h3 className="text-xs font-bold uppercase tracking-wider text-micclub-gold mb-3 flex items-center gap-2">
               <Sparkles className="w-4 h-4" /> Tus Datos de Cantante
             </h3>
+
+            {/* Avatar / Foto opcional */}
+            <div className="flex items-center gap-3 mb-4 pb-3 border-b border-micclub-border/40">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={name || 'Avatar'}
+                  className="w-12 h-12 rounded-full object-cover border border-micclub-gold shadow-sm"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-900 via-neutral-900 to-amber-700/80 border border-micclub-gold/50 flex items-center justify-center font-display text-base text-micclub-gold">
+                  {(name || 'MC').slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="flex-1">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-xs font-bold text-micclub-gold hover:underline flex items-center gap-1.5"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {photoUrl ? 'Cambiar mi foto de perfil' : 'Subir mi foto de perfil (opcional)'}
+                </button>
+                <p className="text-[11px] text-micclub-text-dim">
+                  Se verá junto a tu nombre en el Ranking MicClub y en los resultados.
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelect}
+                  className="hidden"
+                />
+              </div>
+            </div>
+
             <div className="flex flex-col gap-3">
               <Input 
                 label="Nombre y Apellido"
@@ -212,7 +325,7 @@ export function RegisterPage({
                 required
               />
               <Input 
-                label="WhatsApp (opcional)"
+                label="WhatsApp"
                 type="tel"
                 placeholder="Ej: 342..."
                 value={whatsapp}
@@ -226,7 +339,7 @@ export function RegisterPage({
                   <input 
                     type="number"
                     min="0"
-                    max="15"
+                    max="25"
                     value={people}
                     onChange={e => setPeople(e.target.value)}
                     className="w-24 bg-micclub-card2 border border-micclub-border rounded-lg px-3 py-2 text-sm text-center text-micclub-text focus:outline-none focus:border-micclub-gold"
@@ -270,8 +383,8 @@ export function RegisterPage({
               <Users className="w-4 h-4 text-micclub-gold" /> ¿Te recomendó alguien?
             </h3>
             <Input 
-              label="Email o Nombre de quien te invitó"
-              placeholder="ejemplo@amigo.com (le sumará +2 pts a su cuenta)"
+              label="Email de quien te invitó"
+              placeholder="ejemplo@amigo.com (le sumará +10 pts a su cuenta)"
               value={referrerEmail}
               onChange={e => setReferrerEmail(e.target.value)}
             />

@@ -68,6 +68,8 @@ export function AdminPage({
   const [newEventDate, setNewEventDate] = useState('');
   const [newEventTime, setNewEventTime] = useState('21:00');
   const [newEventVenue, setNewEventVenue] = useState('Stanley Bar');
+  const [newEventAddress, setNewEventAddress] = useState('25 de Mayo 3301');
+  const [newEventCity, setNewEventCity] = useState('Santa Fe');
   const [newEventCapacity, setNewEventCapacity] = useState(80);
   const [newEventFreeCap, setNewEventFreeCap] = useState(20);
 
@@ -76,6 +78,8 @@ export function AdminPage({
   const [editEventDate, setEditEventDate] = useState('');
   const [editEventTime, setEditEventTime] = useState('21:00');
   const [editEventVenue, setEditEventVenue] = useState('Stanley Bar');
+  const [editEventAddress, setEditEventAddress] = useState('25 de Mayo 3301');
+  const [editEventCity, setEditEventCity] = useState('Santa Fe');
   const [editEventCapacity, setEditEventCapacity] = useState(80);
   const [editEventFreeCap, setEditEventFreeCap] = useState(20);
 
@@ -136,6 +140,8 @@ export function AdminPage({
       setEditEventDate(currentEvent.date || '');
       setEditEventTime(currentEvent.time || '21:00');
       setEditEventVenue(currentEvent.venue || 'Stanley Bar');
+      setEditEventAddress(currentEvent.address || '25 de Mayo 3301');
+      setEditEventCity(currentEvent.city || 'Santa Fe');
       setEditEventCapacity(currentEvent.capacity || 80);
       setEditEventFreeCap(currentEvent.freeKaraokeCap || 20);
     }
@@ -166,9 +172,11 @@ export function AdminPage({
       date: newEventDate.trim(),
       time: newEventTime.trim() || '21:00',
       venue: newEventVenue.trim() || 'Stanley Bar',
+      address: newEventAddress.trim() || '25 de Mayo 3301',
+      city: newEventCity.trim() || 'Santa Fe',
       capacity: Number(newEventCapacity) || 80,
       freeKaraokeCap: Number(newEventFreeCap) || 20,
-      status: 'live',
+      status: 'open_registration',
       votingOpen: false,
       bonusActive: false,
       showRunning: false,
@@ -206,6 +214,8 @@ export function AdminPage({
       date: editEventDate.trim(),
       time: editEventTime.trim() || '21:00',
       venue: editEventVenue.trim() || 'Stanley Bar',
+      address: editEventAddress.trim() || '25 de Mayo 3301',
+      city: editEventCity.trim() || 'Santa Fe',
       capacity: Number(editEventCapacity) || 80,
       freeKaraokeCap: Number(editEventFreeCap) || 20,
       updatedAt: Date.now()
@@ -213,7 +223,7 @@ export function AdminPage({
 
     try {
       await EventService.saveEvent(updated);
-      alert('✅ ¡Datos del evento actualizados con éxito en Firebase!');
+      alert('✅ ¡Datos del evento actualizados con éxito!');
     } catch (err) {
       console.error(err);
       alert('Error actualizando el evento.');
@@ -268,24 +278,44 @@ export function AdminPage({
   };
 
   const handleEndShow = async () => {
-    if (!confirm('¿Estás seguro de que deseas cerrar el show y archivar los resultados en el historial inmutable?')) return;
-    const partList = Object.values(participants);
+    if (!confirm('¿Estás seguro de que deseas cerrar el show y archivar los resultados en el historial?')) return;
+    const partList = Object.values(participants).filter(
+      p => p.songConfirmed || p.songTitle || p.people > 0 || (p.votes?.song || 0) > 0 || (p.votes?.perf || 0) > 0
+    );
     const scoresMap = computeEventScores(partList, !!currentEvent?.bonusActive);
 
     const snapshotData: Record<string, any> = {};
     partList.forEach(p => {
+      const juryTotal = getJuryTotal(p, 'song') + getJuryTotal(p, 'perf') + getJuryTotal(p, 'hinchada');
       snapshotData[p.id] = {
+        id: p.id,
         name: p.name,
         email: p.email,
+        photoUrl: p.photoUrl || '',
+        people: p.people || 0,
         songTitle: p.songTitle,
         songArtist: p.songArtist,
+        song: p.songTitle && p.songArtist ? `${p.songTitle} — ${p.songArtist}` : p.songTitle,
+        songConfirmed: p.songConfirmed,
+        voteSong: p.votes?.song || 0,
+        votePerf: p.votes?.perf || 0,
+        juryScoresSong: p.juryScores?.song || {},
+        juryScoresPerf: p.juryScores?.perf || {},
+        juryScoresHinchada: p.juryScores?.hinchada || {},
+        prizeSong: !!p.prizes?.bestSong,
+        prizePerf: !!p.prizes?.bestPerf,
+        prizeHinchada: !!p.prizes?.bestHinchada,
+        prizeMesa: !!p.prizes?.bestMesa,
+        extraPts: p.extraPts || 0,
         eventVotesPublico: (p.votes?.song || 0) + (p.votes?.perf || 0),
+        eventJuryTotal: juryTotal,
         eventMicclubPts: scoresMap[p.id]?.totalScore || 0,
         micclubPts: p.micclubPts || 0
       };
     });
 
-    await EventService.archiveEventSnapshot(activeEventId, currentEvent, snapshotData);
+    const specialVotesSnap = Object.keys(specialVotesCast).length > 0 ? specialVotesCast : undefined;
+    await EventService.archiveEventSnapshot(activeEventId, currentEvent, snapshotData, specialVotesSnap);
     alert('¡Show cerrado y archivado en el Historial con éxito!');
   };
 
@@ -889,10 +919,25 @@ export function AdminPage({
 
               <Input
                 label="Lugar / Venue"
-                placeholder="Ej: Stanley Bar"
+                placeholder="Ej: Stanley Rock Bar"
                 value={newEventVenue}
                 onChange={e => setNewEventVenue(e.target.value)}
               />
+
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Dirección"
+                  placeholder="Ej: 25 de Mayo 3101"
+                  value={newEventAddress}
+                  onChange={e => setNewEventAddress(e.target.value)}
+                />
+                <Input
+                  label="Ciudad / Localidad"
+                  placeholder="Ej: Santa Fe"
+                  value={newEventCity}
+                  onChange={e => setNewEventCity(e.target.value)}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <Input
@@ -959,6 +1004,19 @@ export function AdminPage({
                   value={editEventVenue}
                   onChange={e => setEditEventVenue(e.target.value)}
                 />
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="Dirección"
+                    value={editEventAddress}
+                    onChange={e => setEditEventAddress(e.target.value)}
+                  />
+                  <Input
+                    label="Ciudad / Localidad"
+                    value={editEventCity}
+                    onChange={e => setEditEventCity(e.target.value)}
+                  />
+                </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <Input

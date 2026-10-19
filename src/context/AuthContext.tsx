@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Participant } from '@/types';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { EventService } from '@/services/firebase/firebase';
 
 export type UserRole = 'guest' | 'participant' | 'admin';
@@ -10,8 +9,14 @@ export interface AuthUser {
   email: string;
   whatsapp?: string;
   participantId?: string;
+  photoUrl?: string;
   avatar?: string;
   micclubPts?: number;
+}
+
+export interface LoginModalOptions {
+  defaultTab?: 'participant' | 'admin';
+  onSuccess?: (user: AuthUser) => void;
 }
 
 interface AuthContextType {
@@ -21,10 +26,12 @@ interface AuthContextType {
   isAdmin: boolean;
   isParticipant: boolean;
   isLoginModalOpen: boolean;
-  openLoginModal: () => void;
+  loginModalDefaultTab: 'participant' | 'admin';
+  openLoginModal: (options?: LoginModalOptions) => void;
   closeLoginModal: () => void;
   loginAsParticipant: (nameOrEmail: string, optionalEmail?: string) => Promise<boolean>;
   loginAsAdmin: (password: string) => Promise<boolean>;
+  updateUserProfile: (updates: Partial<AuthUser>) => void;
   logout: () => void;
 }
 
@@ -35,6 +42,8 @@ const STORAGE_KEY = 'micclub_auth_user_v2';
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [loginModalDefaultTab, setLoginModalDefaultTab] = useState<'participant' | 'admin'>('participant');
+  const pendingSuccessCallbackRef = useRef<((user: AuthUser) => void) | null>(null);
 
   // Cargar sesión persistida
   useEffect(() => {
@@ -53,17 +62,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Actualizar datos del participante en tiempo real si está logueado
   useEffect(() => {
-    if (user?.role === 'participant' && user.email) {
+    if (user?.role === 'participant' && (user.email || user.participantId)) {
       const unsub = EventService.onParticipantsChange('event1', (allParts) => {
         const found = Object.values(allParts).find(p => 
-          p.email && p.email.toLowerCase() === user.email.toLowerCase()
+          (user.participantId && p.id === user.participantId) ||
+          (p.email && user.email && p.email.toLowerCase() === user.email.toLowerCase()) ||
+          (p.name && user.name && p.name.toLowerCase() === user.name.toLowerCase())
         );
         if (found) {
           const updatedUser: AuthUser = {
             ...user,
             name: found.name || user.name,
+            email: found.email || user.email,
             micclubPts: found.micclubPts ?? user.micclubPts ?? 0,
             whatsapp: found.whatsapp || user.whatsapp,
+            photoUrl: found.photoUrl || user.photoUrl,
             participantId: found.id || user.participantId
           };
           setUser(updatedUser);
@@ -72,10 +85,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       return () => unsub();
     }
-  }, [user?.email, user?.role]);
+  }, [user?.email, user?.participantId, user?.role]);
 
-  const openLoginModal = () => setIsLoginModalOpen(true);
-  const closeLoginModal = () => setIsLoginModalOpen(false);
+  const openLoginModal = (options?: LoginModalOptions) => {
+    setLoginModalDefaultTab(options?.defaultTab || 'participant');
+    pendingSuccessCallbackRef.current = options?.onSuccess || null;
+    setIsLoginModalOpen(true);
+  };
+
+  const closeLoginModal = () => {
+    setIsLoginModalOpen(false);
+    pendingSuccessCallbackRef.current = null;
+  };
+
+  const updateUserProfile = (updates: Partial<AuthUser>) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const next = { ...prev, ...updates };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        if (next.email) {
+          localStorage.setItem('micclub_user_email', next.email);
+        }
+      } catch (e) {}
+      return next;
+    });
+  };
 
   // Iniciar sesión como participante
   const loginAsParticipant = async (nameOrEmail: string, optionalEmail?: string): Promise<boolean> => {
@@ -83,9 +118,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanEmail = optionalEmail?.trim().toLowerCase() || cleanSearch;
 
     return new Promise((resolve) => {
-      // Intentar buscar en Firebase participants
       const unsub = EventService.onParticipantsChange('event1', (allParts) => {
-        unsub(); // Desuscribir para una sola búsqueda
+        unsub();
         const partList = Object.values(allParts);
         const match = partList.find(p => 
           (p.email && p.email.toLowerCase() === cleanSearch) ||
@@ -98,18 +132,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           newUser = {
             role: 'participant',
             name: match.name,
-            email: match.email || cleanEmail,
+            email: match.email || (cleanEmail.includes('@') ? cleanEmail : `${match.id}@micclub.live`),
             whatsapp: match.whatsapp || '',
+            photoUrl: match.photoUrl || '',
             participantId: match.id,
             micclubPts: match.micclubPts ?? 0
           };
         } else {
-          // Si no existe aún en Firebase, permitir ingreso como nuevo participante
-          const inferredName = nameOrEmail.includes('@') ? nameOrEmail.split('@')[0] : nameOrEmail;
+          const inferredName = nameOrEmail.includes('@') ? nameOrEmail.split('@')[0] : nameOrEmail.trim();
           newUser = {
             role: 'participant',
             name: inferredName,
-            email: cleanEmail.includes('@') ? cleanEmail : `${inferredName.toLowerCase()}@micclub.live`,
+            email: cleanEmail.includes('@') ? cleanEmail : `${inferredName.toLowerCase().replace(/\s+/g, '.')}@micclub.live`,
             micclubPts: 0
           };
         }
@@ -118,6 +152,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
         localStorage.setItem('micclub_user_email', newUser.email);
         setIsLoginModalOpen(false);
+
+        const cb = pendingSuccessCallbackRef.current;
+        pendingSuccessCallbackRef.current = null;
+        if (cb) cb(newUser);
+
         resolve(true);
       });
     });
@@ -125,8 +164,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Iniciar sesión como administrador
   const loginAsAdmin = async (password: string): Promise<boolean> => {
-    // Clave de seguridad admin: 3984 (o configurada)
-    if (password.trim() === '3984' || password.trim() === 'admin3984') {
+    const clean = password.trim();
+    if (clean === '3984' || clean === '1450' || clean === 'admin3984') {
       const adminUser: AuthUser = {
         role: 'admin',
         name: 'Administrador Mic Club',
@@ -135,6 +174,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(adminUser);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(adminUser));
       setIsLoginModalOpen(false);
+
+      const cb = pendingSuccessCallbackRef.current;
+      pendingSuccessCallbackRef.current = null;
+      if (cb) cb(adminUser);
+
       return true;
     }
     return false;
@@ -160,10 +204,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         isParticipant,
         isLoginModalOpen,
+        loginModalDefaultTab,
         openLoginModal,
         closeLoginModal,
         loginAsParticipant,
         loginAsAdmin,
+        updateUserProfile,
         logout
       }}
     >

@@ -116,9 +116,17 @@ export function Navigation({
                   className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity"
                   title="Ver Mi Perfil"
                 >
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-micclub-gold to-amber-600 flex items-center justify-center text-black font-bold text-[10px] shadow-sm shrink-0">
-                    {user?.name ? user.name.slice(0, 1).toUpperCase() : 'U'}
-                  </div>
+                  {user?.photoUrl ? (
+                    <img
+                      src={user.photoUrl}
+                      alt={user.name || 'Usuario'}
+                      className="w-6 h-6 rounded-full object-cover border border-micclub-gold/40 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-micclub-gold to-amber-600 flex items-center justify-center text-black font-bold text-[10px] shadow-sm shrink-0">
+                      {user?.name ? user.name.slice(0, 1).toUpperCase() : 'U'}
+                    </div>
+                  )}
                   <div className="hidden sm:block text-left">
                     <div className="text-[11px] font-bold text-white truncate max-w-[90px]">
                       {user?.name}
@@ -142,7 +150,7 @@ export function Navigation({
               </div>
             ) : (
               <button
-                onClick={openLoginModal}
+                onClick={() => openLoginModal()}
                 className="gold-gradient-btn px-3 py-1.5 rounded-lg text-xs font-bold text-black flex items-center gap-1.5 shadow-glow-gold transition-all"
               >
                 <LogIn className="w-3.5 h-3.5" />

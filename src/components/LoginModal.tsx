@@ -6,7 +6,7 @@ import { Participant } from '@/types';
 import { User, Shield, Lock, X, Check, Mic, Sparkles, Key } from 'lucide-react';
 
 export function LoginModal() {
-  const { isLoginModalOpen, closeLoginModal, loginAsParticipant, loginAsAdmin } = useAuth();
+  const { isLoginModalOpen, loginModalDefaultTab, closeLoginModal, loginAsParticipant, loginAsAdmin } = useAuth();
   const [tab, setTab] = useState<'participant' | 'admin'>('participant');
   
   // Participante form
@@ -21,6 +21,8 @@ export function LoginModal() {
 
   useEffect(() => {
     if (isLoginModalOpen) {
+      setTab(loginModalDefaultTab || 'participant');
+      setAdminError('');
       // Cargar lista de participantes registrados para sugerencias
       const unsub = EventService.onParticipantsChange('event1', (parts) => {
         const sorted = Object.values(parts).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -28,7 +30,7 @@ export function LoginModal() {
       });
       return () => unsub();
     }
-  }, [isLoginModalOpen]);
+  }, [isLoginModalOpen, loginModalDefaultTab]);
 
   if (!isLoginModalOpen) return null;
 

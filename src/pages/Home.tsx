@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { 
   Trophy, Mic, Calendar, MapPin, Clock, Users, Sparkles, 
   ChevronDown, ChevronUp, Lock, Check, Music, Star, 
-  Award, Flame, Search, ArrowRight, LogIn, Crown, Heart, 
+  Award, Flame, Search, ArrowRight, LogIn, LogOut, Shield, Crown, Heart, 
   ChevronLeft, ChevronRight, PartyPopper
 } from 'lucide-react';
 
@@ -209,7 +209,7 @@ export function HomePage({
   selectedEventId: string;
   onSelectEvent: (id: string) => void;
 }) {
-  const { user, isLoggedIn, isParticipant, isAdmin, openLoginModal } = useAuth();
+  const { user, isLoggedIn, isParticipant, isAdmin, openLoginModal, logout } = useAuth();
 
   // Estados de datos en Firebase
   const [events, setEvents] = useState<Record<string, EventEntity>>({});
@@ -286,6 +286,18 @@ export function HomePage({
     return () => unsub();
   }, []);
 
+  // Helper para buscar foto de participante por ID, email o nombre
+  const resolveParticipantPhoto = (idOrName?: string, directPhoto?: string) => {
+    if (directPhoto) return directPhoto;
+    if (!idOrName) return '';
+    if (allParticipants[idOrName]?.photoUrl) return allParticipants[idOrName].photoUrl || '';
+    const clean = idOrName.trim().toLowerCase();
+    const found = Object.values(allParticipants).find(
+      p => (p.name && p.name.trim().toLowerCase() === clean) || (p.email && p.email.trim().toLowerCase() === clean)
+    );
+    return found?.photoUrl || '';
+  };
+
   // Lista de eventos próximos para las tarjetas
   const upcomingEvents = useMemo(() => {
     const list = Object.values(events);
@@ -323,6 +335,7 @@ export function HomePage({
       id: p.id,
       name: p.name || 'Cantante Mic Club',
       email: p.email || '',
+      photoUrl: p.photoUrl || '',
       micclubPts: p.micclubPts ?? 0,
       whatsapp: p.whatsapp || ''
     }));
@@ -397,92 +410,125 @@ export function HomePage({
     setSelectedCategoryKey(OFFICIAL_CATEGORIES[nextIdx].key);
   };
 
-  // Cálculo de puntajes por categoría para los participantes del evento seleccionado
+  // Cálculo de puntajes por categoría para los participantes del evento seleccionado (Fiel al motor V1)
   const computedCategoryResults = useMemo(() => {
     if (!currentHistoryEvent || !currentHistoryEvent.participants) return [];
 
-    const rawParts = Object.values(currentHistoryEvent.participants);
+    const rawEntries = Object.entries(currentHistoryEvent.participants);
 
-    return rawParts.map((p: any) => {
+    const sumJuryMap = (scoresObj: any): number => {
+      if (!scoresObj || typeof scoresObj !== 'object') return 0;
+      let sum = 0;
+      Object.values(scoresObj).forEach((j: any) => {
+        if (j && typeof j === 'object') {
+          Object.values(j).forEach((v: any) => {
+            sum += Number(v) || 0;
+          });
+        } else {
+          sum += Number(j) || 0;
+        }
+      });
+      return sum;
+    };
+
+    const parsedParts = rawEntries.map(([key, p]: [string, any]) => {
+      const id = p.id || key || p.email || p.name;
       const name = p.name || 'Participante';
-      const song = p.songTitle || p.song || 'Canción en vivo';
+      const songTitleVal = p.songTitle || (p.song && p.song.includes(' — ') ? p.song.split(' — ')[0] : p.song || '');
+      const songArtistVal = p.songArtist || (p.song && p.song.includes(' — ') ? p.song.split(' — ')[1] : '');
+      const song = songTitleVal
+        ? `${songTitleVal}${songArtistVal ? ' — ' + songArtistVal : ''}`
+        : 'Canción en vivo';
 
-      // 1. Puntos Mic Club de la fecha
-      let puntosMic = Number(p.eventMicclubPts ?? p.totalScore ?? 0);
-      if (puntosMic === 0) {
-        const j = Number(p.eventJuryTotal || 0);
-        const pub = Number(p.eventVotesPublico || (Number(p.voteSong || 0) + Number(p.votePerf || 0)));
-        puntosMic = j + pub + Number(p.extraPts || 0);
-      }
+      const voteSong = Number(p.voteSong ?? p.votes?.song ?? 0);
+      const votePerf = Number(p.votePerf ?? p.votes?.perf ?? 0);
 
-      // 2. Mejor Performance (Jurado)
-      let perfJurado = 0;
-      if (p.juryScoresPerf && typeof p.juryScoresPerf === 'object') {
-        Object.values(p.juryScoresPerf).forEach((j: any) => {
-          if (j && typeof j === 'object') {
-            Object.values(j).forEach((v: any) => {
-              perfJurado += Number(v) || 0;
-            });
-          } else if (typeof j === 'number') {
-            perfJurado += j;
-          }
-        });
-      }
-      if (perfJurado === 0 && p.prizePerf) perfJurado = 25;
+      let jurySong = sumJuryMap(p.juryScoresSong || p.juryScores?.song);
+      if (jurySong === 0 && (p.prizeSong || p.prizes?.bestSong)) jurySong = 25;
 
-      // 3. Mejor Canción (Jurado)
-      let cancionJurado = 0;
-      if (p.juryScoresSong && typeof p.juryScoresSong === 'object') {
-        Object.values(p.juryScoresSong).forEach((j: any) => {
-          if (j && typeof j === 'object') {
-            Object.values(j).forEach((v: any) => {
-              cancionJurado += Number(v) || 0;
-            });
-          } else if (typeof j === 'number') {
-            cancionJurado += j;
-          }
-        });
-      }
-      if (cancionJurado === 0 && p.prizeSong) cancionJurado = 25;
+      let juryPerf = sumJuryMap(p.juryScoresPerf || p.juryScores?.perf);
+      if (juryPerf === 0 && (p.prizePerf || p.prizes?.bestPerf)) juryPerf = 25;
 
-      // 4. Mejor Performance (Público)
-      const perfPublico = Number(p.votePerf || 0) + (p.prizePublicoPerf ? 10 : 0);
-
-      // 5. Mejor Canción (Público)
-      const cancionPublico = Number(p.voteSong || 0) + (p.prizePublicoSong ? 10 : 0);
-
-      // 6. Mejor Hinchada
-      let hinchadaJury = 0;
-      if (p.juryScoresHinchada && typeof p.juryScoresHinchada === 'object') {
-        Object.values(p.juryScoresHinchada).forEach((j: any) => {
-          if (j && typeof j === 'object') {
-            Object.values(j).forEach((v: any) => {
-              hinchadaJury += Number(v) || 0;
-            });
-          } else if (typeof j === 'number') {
-            hinchadaJury += j;
-          }
-        });
-      }
+      let juryHinchada = sumJuryMap(p.juryScoresHinchada || p.juryScores?.hinchada);
       const people = Number(p.people || 0);
-      const hinchadaPrize = p.prizeHinchada ? 10 : 0;
-      const hinchada = hinchadaJury + people + hinchadaPrize;
+      if (juryHinchada === 0 && (people > 0 || p.prizeHinchada || p.prizes?.bestHinchada)) {
+        juryHinchada = people + ((p.prizeHinchada || p.prizes?.bestHinchada) ? 10 : 0);
+      }
+
+      // Base score según regla oficial Mic Club
+      const extra = Number(p.extraPts || 0);
+      const hasSong = !!(p.songConfirmed || p.songTitle || p.song);
+      const hasPrizes = !!(p.prizeSong || p.prizePerf || p.prizeHinchada || p.prizeMesa || p.prizePublicoSong || p.prizePublicoPerf);
+      let basePts = 0;
+      if (hasSong || people > 0 || extra > 0 || hasPrizes) {
+        basePts = 5 + people + (p.songConfirmed ? 3 : 0) + extra;
+        if (p.prizeSong) basePts += 10;
+        if (p.prizePerf) basePts += 10;
+        if (p.prizeHinchada) basePts += 8;
+        if (p.prizeMesa) basePts += 8;
+      }
 
       return {
-        id: p.id || p.email,
+        id,
         name,
         song,
+        photoUrl: resolveParticipantPhoto(id, p.photoUrl) || resolveParticipantPhoto(name),
+        rawMicPts: Number(p.eventMicclubPts ?? p.totalScore ?? 0),
+        basePts,
+        voteSong,
+        votePerf,
+        jurySong,
+        juryPerf,
+        juryHinchada
+      };
+    });
+
+    // Calcular puntos de podio (1º = +5, 2º = +3, 3º = +2) por si algún snapshot no trajo eventMicclubPts precalculado
+    const assignPodiumBonus = (getter: (item: typeof parsedParts[0]) => number) => {
+      const positives = parsedParts.filter(x => getter(x) > 0);
+      const ranked = computeCompetitionRanks(positives, getter);
+      const map: Record<string, number> = {};
+      ranked.forEach(r => {
+        if (r.rank === 1) map[r.id] = 5;
+        else if (r.rank === 2) map[r.id] = 3;
+        else if (r.rank === 3) map[r.id] = 2;
+      });
+      return map;
+    };
+
+    const pubSongBonus = assignPodiumBonus(x => x.voteSong);
+    const pubPerfBonus = assignPodiumBonus(x => x.votePerf);
+    const jurySongBonus = assignPodiumBonus(x => x.jurySong);
+    const juryPerfBonus = assignPodiumBonus(x => x.juryPerf);
+    const juryHinchadaBonus = assignPodiumBonus(x => x.juryHinchada);
+
+    return parsedParts.map(item => {
+      const calculatedTotal =
+        item.basePts +
+        (pubSongBonus[item.id] || 0) +
+        (pubPerfBonus[item.id] || 0) +
+        (jurySongBonus[item.id] || 0) +
+        (juryPerfBonus[item.id] || 0) +
+        (juryHinchadaBonus[item.id] || 0);
+
+      const puntosMic = item.rawMicPts > 0 ? item.rawMicPts : calculatedTotal;
+
+      return {
+        id: item.id,
+        name: item.name,
+        song: item.song,
+        photoUrl: item.photoUrl,
         scores: {
           puntos_mic: puntosMic,
-          perf_jurado: perfJurado,
-          cancion_jurado: cancionJurado,
-          perf_publico: perfPublico,
-          cancion_publico: cancionPublico,
-          hinchada: hinchada
+          perf_jurado: item.juryPerf,
+          cancion_jurado: item.jurySong,
+          perf_publico: item.votePerf,
+          cancion_publico: item.voteSong,
+          hinchada: item.juryHinchada
         }
       };
     });
-  }, [currentHistoryEvent]);
+  }, [currentHistoryEvent, allParticipants]);
 
   // Lógica estricta de EMPATES ("1224") para la categoría seleccionada
   const { allRanked, activeDef } = useMemo(() => {
@@ -547,11 +593,15 @@ export function HomePage({
     if (!specialVotesData || !currentSpecialCatKey) return { fullList: [] };
 
     const counts = specialVotesData.tallies[currentSpecialCatKey] || {};
-    const rawList = Object.entries(counts).map(([name, votes]) => ({ name, votes }));
+    const rawList = Object.entries(counts).map(([name, votes]) => ({
+      name,
+      votes,
+      photoUrl: resolveParticipantPhoto(name)
+    }));
 
     const ranked = computeCompetitionRanks(rawList, s => s.votes);
     return { fullList: ranked };
-  }, [specialVotesData, currentSpecialCatKey]);
+  }, [specialVotesData, currentSpecialCatKey, allParticipants]);
 
   const formatSpecialCatName = (cat: string) => {
     switch (cat.toLowerCase()) {
@@ -564,12 +614,19 @@ export function HomePage({
     }
   };
 
-  // Manejo de clic en "Participar"
+  // Manejo de clic en "Participar": si no está logueado abre el modal y luego redirige a la inscripción de la fecha
   const handleParticipar = () => {
+    const targetEventId = currentUpcomingEvent.id || 'event1';
     if (!isLoggedIn) {
-      openLoginModal();
+      openLoginModal({
+        defaultTab: 'participant',
+        onSuccess: (loggedInUser) => {
+          onSelectEvent(targetEventId);
+          onNavigate(loggedInUser.role === 'admin' ? 'admin' : 'register');
+        }
+      });
     } else {
-      onSelectEvent(currentUpcomingEvent.id || 'event1');
+      onSelectEvent(targetEventId);
       onNavigate('register');
     }
   };
@@ -582,7 +639,7 @@ export function HomePage({
       {/* ─────────────────────────────────────────────────────────────
           1. HEADER: MIC CLUB con Las Alas de Mi Voz al lado (150%, blanco) y botón Ingresar
       ───────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between border-b border-micclub-border/40 pb-3">
+      <div className="flex items-center justify-between border-b border-micclub-border/40 pb-3 gap-2">
         <div className="flex items-baseline gap-2.5 sm:gap-3 flex-wrap">
           <h1 className="font-display text-3xl sm:text-4xl tracking-widest gold-gradient-text leading-none">
             MIC CLUB
@@ -594,28 +651,49 @@ export function HomePage({
 
         <div>
           {isLoggedIn ? (
-            <div className="flex items-center gap-2 bg-micclub-card2 border border-micclub-border rounded-xl px-3 py-1.5">
-              <div 
-                onClick={() => onNavigate('profile')}
-                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
-                title="Ver Mi Perfil"
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-micclub-card2 border border-micclub-border rounded-xl px-2.5 py-1.5">
+              {isAdmin ? (
+                <button
+                  onClick={() => onNavigate('admin')}
+                  className="flex items-center gap-1.5 text-xs font-bold text-micclub-gold hover:text-white transition-colors px-1"
+                  title="Abrir Panel de Administración"
+                >
+                  <Shield className="w-4 h-4 text-micclub-gold shrink-0" />
+                  <span>Panel Admin</span>
+                </button>
+              ) : (
+                <div 
+                  onClick={() => onNavigate('profile')}
+                  className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                  title="Ver Mi Perfil y Foto"
+                >
+                  <ParticipantAvatar
+                    name={user?.name || 'U'}
+                    photoUrl={user?.photoUrl || resolveParticipantPhoto(user?.participantId || user?.email || user?.name)}
+                    size="sm"
+                  />
+                  <div className="text-left">
+                    <div className="text-xs font-bold text-white leading-tight max-w-[100px] sm:max-w-[140px] truncate">
+                      {user?.name}
+                    </div>
+                    <div className="text-[10px] text-micclub-gold font-semibold">
+                      {user?.micclubPts || 0} pts · Perfil
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <button
+                onClick={logout}
+                className="p-1.5 rounded-lg text-micclub-text-dim hover:text-micclub-red hover:bg-white/5 transition-colors ml-0.5"
+                title="Cerrar sesión"
               >
-                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-micclub-gold to-amber-600 flex items-center justify-center text-black font-bold text-xs shadow-sm">
-                  {user?.name ? user.name.slice(0, 1).toUpperCase() : 'U'}
-                </div>
-                <div className="text-left">
-                  <div className="text-xs font-bold text-white leading-tight">
-                    {user?.name}
-                  </div>
-                  <div className="text-[10px] text-micclub-gold font-semibold">
-                    {isAdmin ? '👑 Admin' : `${user?.micclubPts || 0} pts`}
-                  </div>
-                </div>
-              </div>
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
           ) : (
             <button
-              onClick={openLoginModal}
+              onClick={() => openLoginModal()}
               className={`${ACTION_BTN_CLASSES} gold-gradient-btn text-black shadow-glow-gold hover:brightness-110`}
             >
               <LogIn className="w-3.5 h-3.5 shrink-0" />
@@ -709,7 +787,7 @@ export function HomePage({
                 <div className="absolute top-3 right-3 z-10">
                   <div className="bg-black/40 backdrop-blur-md border border-white/20 text-white font-medium text-xs px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-micclub-emerald animate-pulse" />
-                    <span>{ev.status === 'live' ? 'En vivo' : 'Inscripciones abiertas'}</span>
+                    <span>Inscripciones abiertas</span>
                   </div>
                 </div>
 
@@ -750,7 +828,10 @@ export function HomePage({
 
                   {/* Botón Ver Programa (mismo tamaño que Ingresar y Participar) */}
                   <button
-                    onClick={() => onNavigate('program')}
+                    onClick={() => {
+                      onSelectEvent(ev.id || 'event1');
+                      onNavigate('program');
+                    }}
                     className={`${ACTION_BTN_CLASSES} bg-micclub-card border border-micclub-border hover:border-micclub-gold text-white hover:text-micclub-gold shadow-sm`}
                   >
                     <Music className="w-3.5 h-3.5 text-micclub-gold shrink-0" />
@@ -828,7 +909,7 @@ export function HomePage({
                         )}
                       </div>
 
-                      <ParticipantAvatar name={p.name} size="md" />
+                      <ParticipantAvatar name={p.name} photoUrl={p.photoUrl} size="md" />
 
                       <div>
                         <div className="font-semibold text-sm text-white flex items-center gap-1.5">
@@ -988,7 +1069,7 @@ export function HomePage({
                           )}
                         </div>
 
-                        <ParticipantAvatar name={p.name} size="sm" />
+                        <ParticipantAvatar name={p.name} photoUrl={p.photoUrl} size="sm" />
 
                         <div>
                           <div className="font-bold text-white leading-tight">
@@ -1078,7 +1159,7 @@ export function HomePage({
                                   <span className={badgeStyles}>{s.rank}</span>
                                 )}
                               </div>
-                              <ParticipantAvatar name={s.name} size="sm" />
+                              <ParticipantAvatar name={s.name} photoUrl={s.photoUrl} size="sm" />
                               <span className="font-semibold text-white">{s.name}</span>
                             </div>
 
