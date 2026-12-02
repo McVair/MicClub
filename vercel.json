@@ -1,9 +1,10 @@
 {
-  "cleanUrls": false,
-  "trailingSlash": false,
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/index.html",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
         { "key": "Pragma", "value": "no-cache" },
@@ -11,11 +12,7 @@
       ]
     }
   ],
-  "routes": [
-    { "src": "/css/(.*)",      "dest": "/css/$1"      },
-    { "src": "/js/(.*)",       "dest": "/js/$1"        },
-    { "src": "/firebase/(.*)", "dest": "/firebase/$1"  },
-    { "src": "/(.*\\.json)",   "dest": "/$1"           },
-    { "src": "/(.*)",          "dest": "/index.html"   }
+  "rewrites": [
+    { "src": "/((?!assets/).*)", "dest": "/index.html" }
   ]
 }
