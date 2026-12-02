@@ -13,6 +13,6 @@
     }
   ],
   "rewrites": [
-    { "src": "/((?!assets/).*)", "dest": "/index.html" }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
