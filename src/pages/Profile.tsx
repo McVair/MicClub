@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button, Input, Badge } from '@/design-system';
-import { EventService } from '@/services/firebase/firebase';
+import { EventService, V2_READ_ONLY_MODE } from '@/services/firebase/firebase';
 import { Participant, EventEntity } from '@/types';
 import { useAuth } from '@/context/AuthContext';
+import { ReadOnlyBanner } from '@/components/ReadOnlyBanner';
 import { 
   User, Trophy, Music, Users, Share2, Check, ArrowRight, 
   ArrowLeft, Camera, Trash2, Calendar, LogOut 
@@ -133,6 +134,7 @@ export function ProfilePage({
   };
 
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (V2_READ_ONLY_MODE) return;
     const file = e.target.files?.[0];
     if (!file) return;
     try {
@@ -146,7 +148,7 @@ export function ProfilePage({
 
   const handleSaveChanges = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (V2_READ_ONLY_MODE || !name.trim()) return;
 
     setLoading(true);
     try {
@@ -263,6 +265,8 @@ export function ProfilePage({
         </Card>
       ) : (
         <div className="flex flex-col gap-5">
+          <ReadOnlyBanner />
+
           {/* Tarjeta de Resumen, Foto de Perfil & Puntos */}
           <Card className="border-micclub-gold shadow-glow-gold bg-gradient-to-r from-micclub-card to-micclub-card2">
             <div className="flex items-center justify-between gap-3 mb-4">
@@ -282,8 +286,9 @@ export function ProfilePage({
                   )}
                   <button
                     type="button"
+                    disabled={V2_READ_ONLY_MODE}
                     onClick={() => fileInputRef.current?.click()}
-                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-micclub-gold text-black flex items-center justify-center shadow-md hover:brightness-110 transition-all"
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-micclub-gold text-black flex items-center justify-center shadow-md hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Subir foto de perfil"
                   >
                     <Camera className="w-3.5 h-3.5" />
@@ -320,8 +325,9 @@ export function ProfilePage({
             <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-micclub-border/40 text-xs">
               <button
                 type="button"
+                disabled={V2_READ_ONLY_MODE}
                 onClick={() => fileInputRef.current?.click()}
-                className="text-micclub-gold hover:underline font-semibold flex items-center gap-1.5"
+                className="text-micclub-gold hover:underline font-semibold flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
               >
                 <Camera className="w-3.5 h-3.5" />
                 {photoUrl ? 'Cambiar foto de perfil' : 'Subir mi foto de perfil'}
@@ -330,8 +336,9 @@ export function ProfilePage({
               {photoUrl && (
                 <button
                   type="button"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => setPhotoUrl('')}
-                  className="text-micclub-text-dim hover:text-micclub-red flex items-center gap-1"
+                  className="text-micclub-text-dim hover:text-micclub-red flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Usar avatar genérico
                 </button>
@@ -423,10 +430,10 @@ export function ProfilePage({
                 type="submit"
                 variant="primary"
                 size="md"
-                disabled={loading}
+                disabled={V2_READ_ONLY_MODE || loading}
                 className="mt-2"
               >
-                {loading ? 'Guardando...' : 'GUARDAR CAMBIOS EN MI PERFIL Y RESERVA'}
+                {V2_READ_ONLY_MODE ? 'MODO SOLO LECTURA · EDICIÓN DESHABILITADA' : loading ? 'Guardando...' : 'GUARDAR CAMBIOS EN MI PERFIL Y RESERVA'}
               </Button>
 
               {savedSuccess && (

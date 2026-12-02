@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Badge } from '@/design-system';
-import { EventService } from '@/services/firebase/firebase';
+import { EventService, V2_READ_ONLY_MODE } from '@/services/firebase/firebase';
 import { Participant } from '@/types';
+import { ReadOnlyBanner } from '@/components/ReadOnlyBanner';
 import { ArrowLeft, Check, Sparkles, Music, Megaphone, CheckCircle2 } from 'lucide-react';
 
 // Obtener o inicializar ID único persistente para este navegador de jurado
@@ -85,7 +86,7 @@ export function JuryPage({
   const totalGeneral = totalSong + totalPerf + totalHinchada;
 
   const handleSubmitScores = async () => {
-    if (!currentPart) return;
+    if (V2_READ_ONLY_MODE || !currentPart) return;
     setSubmitting(true);
     setSuccessMsg(null);
 
@@ -129,6 +130,8 @@ export function JuryPage({
         </div>
         <Badge variant="emerald">JURADO OFICIAL</Badge>
       </div>
+
+      <ReadOnlyBanner className="mb-4" />
 
       {successMsg && (
         <div className="mb-4 p-3 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-xs text-emerald-300 font-bold text-center">
@@ -308,10 +311,10 @@ export function JuryPage({
             variant="primary"
             size="lg"
             onClick={handleSubmitScores}
-            disabled={submitting}
+            disabled={V2_READ_ONLY_MODE || submitting}
             className="w-full mt-2 shadow-glow-gold"
           >
-            {submitting ? 'GUARDANDO...' : isAlreadyScored(currentPart) ? 'ACTUALIZAR CALIFICACIÓN' : 'ENVIAR CALIFICACIÓN OFICIAL'}
+            {V2_READ_ONLY_MODE ? 'SOLO LECTURA · EDICIÓN DESHABILITADA' : submitting ? 'GUARDANDO...' : isAlreadyScored(currentPart) ? 'ACTUALIZAR CALIFICACIÓN' : 'ENVIAR CALIFICACIÓN OFICIAL'}
           </Button>
         </div>
       ) : (

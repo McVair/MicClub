@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Badge } from '@/design-system';
-import { EventService } from '@/services/firebase/firebase';
+import { EventService, V2_READ_ONLY_MODE } from '@/services/firebase/firebase';
 import { Participant, SpecialVoteDefinition, EventEntity, FreeKaraokeItem } from '@/types';
+import { ReadOnlyBanner } from '@/components/ReadOnlyBanner';
 import { ArrowLeft, Check, Sparkles, Trophy, Lock, RefreshCw } from 'lucide-react';
 
 export function VotePage({
@@ -118,6 +119,7 @@ export function VotePage({
   const isVotingOpen = event ? (event.votingOpen !== false) : true;
 
   const handleSubmitOfficialVote = async () => {
+    if (V2_READ_ONLY_MODE) return;
     if (!isVotingOpen) {
       alert('La votación está cerrada en este momento.');
       return;
@@ -144,6 +146,7 @@ export function VotePage({
   };
 
   const handleSubmitSpecialVote = async () => {
+    if (V2_READ_ONLY_MODE) return;
     if (!isVotingOpen) {
       alert('La votación está cerrada en este momento.');
       return;
@@ -187,6 +190,8 @@ export function VotePage({
           {isVotingOpen ? '🔴 ABIERTA' : '🔒 CERRADA'}
         </Badge>
       </div>
+
+      <ReadOnlyBanner className="mb-4" />
 
       {message && (
         <div className="mb-4 p-3 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-xs text-emerald-300 font-bold text-center">
@@ -333,10 +338,10 @@ export function VotePage({
             variant="primary"
             size="lg"
             onClick={handleSubmitOfficialVote}
-            disabled={submitting || !isVotingOpen || (!selectedSongPartId && !selectedPerfPartId)}
+            disabled={V2_READ_ONLY_MODE || submitting || !isVotingOpen || (!selectedSongPartId && !selectedPerfPartId)}
             className="w-full mt-2 shadow-glow-gold"
           >
-            {submitting ? 'ENVIANDO...' : hasVotedOfficial ? 'ACTUALIZAR VOTOS' : 'CONFIRMAR Y EMITIR VOTOS'}
+            {V2_READ_ONLY_MODE ? 'SOLO LECTURA · VOTACIÓN DESHABILITADA' : submitting ? 'ENVIANDO...' : hasVotedOfficial ? 'ACTUALIZAR VOTOS' : 'CONFIRMAR Y EMITIR VOTOS'}
           </Button>
         </div>
       )}
@@ -409,10 +414,10 @@ export function VotePage({
                 variant="purple"
                 size="lg"
                 onClick={handleSubmitSpecialVote}
-                disabled={submitting || !isVotingOpen || Object.values(specialSelections).filter(Boolean).length === 0}
+                disabled={V2_READ_ONLY_MODE || submitting || !isVotingOpen || Object.values(specialSelections).filter(Boolean).length === 0}
                 className="w-full mt-2 shadow-glow-purple"
               >
-                {submitting ? 'ENVIANDO...' : hasVotedSpecial ? 'ACTUALIZAR VOTOS ESPECIALES' : 'CONFIRMAR VOTOS ESPECIALES'}
+                {V2_READ_ONLY_MODE ? 'SOLO LECTURA · VOTACIÓN DESHABILITADA' : submitting ? 'ENVIANDO...' : hasVotedSpecial ? 'ACTUALIZAR VOTOS ESPECIALES' : 'CONFIRMAR VOTOS ESPECIALES'}
               </Button>
             </>
           )}

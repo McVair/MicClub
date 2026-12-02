@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Input, Badge } from '@/design-system';
-import { EventService } from '@/services/firebase/firebase';
+import { EventService, V2_READ_ONLY_MODE } from '@/services/firebase/firebase';
 import { FreeKaraokeItem, EventEntity } from '@/types';
+import { ReadOnlyBanner } from '@/components/ReadOnlyBanner';
 import { Mic, CheckCircle2, Clock, Music, AlertCircle } from 'lucide-react';
 
 export function FreeKaraokePage({
@@ -41,7 +42,7 @@ export function FreeKaraokePage({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !songTitle.trim() || isFull) return;
+    if (V2_READ_ONLY_MODE || !name.trim() || !songTitle.trim() || isFull) return;
 
     setLoading(true);
     const newItem: FreeKaraokeItem = {
@@ -80,6 +81,8 @@ export function FreeKaraokePage({
           Pedí tu canción para cantar fuera de competencia después del certamen oficial.
         </p>
       </div>
+
+      <ReadOnlyBanner />
 
       {/* Banner de Cupos */}
       <Card className={`border ${isFull ? 'border-micclub-red/50 bg-micclub-red/10' : 'border-micclub-emerald/40 bg-micclub-card2'}`}>
@@ -164,10 +167,10 @@ export function FreeKaraokePage({
               type="submit"
               variant="primary"
               size="lg"
-              disabled={loading || !name || !songTitle}
+              disabled={V2_READ_ONLY_MODE || loading || !name || !songTitle}
               className="mt-2"
             >
-              {loading ? 'Anotando...' : 'ANOTARME A LA COLA DE KARAOKE'}
+              {V2_READ_ONLY_MODE ? 'SOLO LECTURA · INSCRIPCIÓN DESHABILITADA' : loading ? 'Anotando...' : 'ANOTARME A LA COLA DE KARAOKE'}
             </Button>
           </form>
         </Card>

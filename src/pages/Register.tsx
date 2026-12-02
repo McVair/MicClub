@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button, Input, Badge } from '@/design-system';
-import { EventService } from '@/services/firebase/firebase';
+import { EventService, V2_READ_ONLY_MODE } from '@/services/firebase/firebase';
 import { Participant, EventEntity } from '@/types';
 import { useAuth } from '@/context/AuthContext';
+import { ReadOnlyBanner } from '@/components/ReadOnlyBanner';
 import { ArrowLeft, CheckCircle2, Music, Users, Sparkles, AlertCircle, Calendar, Camera } from 'lucide-react';
 
 function resizeImageFile(file: File, maxDim = 256): Promise<string> {
@@ -134,6 +135,7 @@ export function RegisterPage({
   };
 
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (V2_READ_ONLY_MODE) return;
     const file = e.target.files?.[0];
     if (!file) return;
     try {
@@ -146,7 +148,7 @@ export function RegisterPage({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || isFull) return;
+    if (V2_READ_ONLY_MODE || !name.trim() || !email.trim() || isFull) return;
 
     setLoading(true);
     const targetId = existingParticipant?.id || user?.participantId || `p_${Date.now()}`;
@@ -264,6 +266,8 @@ export function RegisterPage({
         </Badge>
       </div>
 
+      <ReadOnlyBanner className="mb-4" />
+
       {isFull ? (
         <Card className="border-micclub-red/50 bg-micclub-red/10 text-center py-8">
           <AlertCircle className="w-12 h-12 text-micclub-red mx-auto mb-3" />
@@ -295,8 +299,9 @@ export function RegisterPage({
               <div className="flex-1">
                 <button
                   type="button"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-bold text-micclub-gold hover:underline flex items-center gap-1.5"
+                  className="text-xs font-bold text-micclub-gold hover:underline flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   {photoUrl ? 'Cambiar mi foto de perfil' : 'Subir mi foto de perfil (opcional)'}
@@ -400,10 +405,10 @@ export function RegisterPage({
             type="submit" 
             variant="primary" 
             size="lg" 
-            disabled={loading || !name.trim() || !email.trim()}
+            disabled={V2_READ_ONLY_MODE || loading || !name.trim() || !email.trim()}
             className="w-full mt-2"
           >
-            {loading ? 'Confirmando...' : 'Confirmar Inscripción'}
+            {V2_READ_ONLY_MODE ? 'Solo lectura · Inscripción deshabilitada' : loading ? 'Confirmando...' : 'Confirmar Inscripción'}
           </Button>
         </form>
       )}

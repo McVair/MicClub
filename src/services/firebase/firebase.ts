@@ -41,6 +41,15 @@ export const db = getDatabase(app);
 
 const LOCAL_SANDBOX_KEY = 'micclub_v2_sandbox_state';
 
+export const V2_READ_ONLY_MODE = true;
+export const READ_ONLY_ERROR_MSG = 'Modo Solo Lectura activo: las modificaciones están deshabilitadas temporalmente.';
+
+function assertWritable() {
+  if (V2_READ_ONLY_MODE) {
+    throw new Error(READ_ONLY_ERROR_MSG);
+  }
+}
+
 interface V2SandboxState {
   events: Record<string, Partial<EventEntity>>;
   participants: Record<string, any>;
@@ -74,6 +83,14 @@ function createEmptySandboxState(): V2SandboxState {
 }
 
 function loadLocalSandbox(): V2SandboxState {
+  if (V2_READ_ONLY_MODE) {
+    try {
+      localStorage.removeItem(LOCAL_SANDBOX_KEY);
+    } catch (e) {
+      console.warn('Error limpiando sandbox local V2 en modo solo lectura:', e);
+    }
+    return createEmptySandboxState();
+  }
   try {
     const raw = localStorage.getItem(LOCAL_SANDBOX_KEY);
     if (raw) {
@@ -334,6 +351,7 @@ export const EventService = {
 
   // Guardar / Actualizar evento y switches (SOLO en sandbox local V2, sin tocar V1)
   saveEvent: async (event: EventEntity) => {
+    assertWritable();
     const updatedEvent: EventEntity = {
       ...event,
       status: event.showRunning ? 'live' : (event.status === 'live' ? 'open_registration' : event.status),
@@ -382,6 +400,7 @@ export const EventService = {
 
   // Guardar participante (SOLO en sandbox local V2, sin pisar V1 ni otras fechas)
   saveParticipant: async (p: Participant) => {
+    assertWritable();
     const eventId = p.eventId || 'event1';
     const isEvent1 = eventId === 'event1';
     const existingOverlay = localSandbox.participants[p.id] || {};
@@ -442,6 +461,7 @@ export const EventService = {
   },
 
   deleteParticipant: async (id: string) => {
+    assertWritable();
     localSandbox.deletedParticipants[id] = true;
     saveLocalSandbox();
   },
@@ -453,6 +473,7 @@ export const EventService = {
     songPartId: string | null,
     perfPartId: string | null
   ) => {
+    assertWritable();
     let v1Parts: Record<string, any> = {};
     try {
       const snap = await get(ref(db, 'participants'));
@@ -508,6 +529,7 @@ export const EventService = {
       hinchada?: Record<string, number>;
     }
   ) => {
+    assertWritable();
     const existingOverlay = localSandbox.participants[participantId] || {};
     const existingRes = existingOverlay.reservations?.[eventId] || {};
 
@@ -540,6 +562,7 @@ export const EventService = {
 
   // Otorgar puntos automáticos de recomendación / referido (+10 pts) en sandbox local V2
   awardReferralBonus: async (referrerEmail: string) => {
+    assertWritable();
     if (!referrerEmail || !referrerEmail.includes('@')) return;
     let v1Parts: Record<string, any> = {};
     try {
@@ -593,6 +616,7 @@ export const EventService = {
   },
 
   saveProgramModules: async (eventId: string, mods: ProgramModulesConfig) => {
+    assertWritable();
     if (!localSandbox.programModules) localSandbox.programModules = {};
     localSandbox.programModules[eventId] = mods;
     saveLocalSandbox();
@@ -635,6 +659,7 @@ export const EventService = {
   },
 
   saveSponsorsList: async (sponsors: SponsorItem[]) => {
+    assertWritable();
     localSandbox.sponsors = sponsors;
     saveLocalSandbox();
   },
@@ -689,6 +714,7 @@ export const EventService = {
   },
 
   addFreeKaraoke: async (item: FreeKaraokeItem) => {
+    assertWritable();
     const eventId = item.eventId || 'event1';
     if (!localSandbox.freeKaraoke[eventId]) localSandbox.freeKaraoke[eventId] = {};
     localSandbox.freeKaraoke[eventId][item.id] = item;
@@ -696,6 +722,7 @@ export const EventService = {
   },
 
   deleteFreeKaraoke: async (eventId: string, id: string) => {
+    assertWritable();
     if (!localSandbox.deletedFreeKaraoke[eventId]) localSandbox.deletedFreeKaraoke[eventId] = {};
     localSandbox.deletedFreeKaraoke[eventId][id] = true;
     if (localSandbox.freeKaraoke[eventId]) {
@@ -753,6 +780,7 @@ export const EventService = {
   },
 
   saveGuestsList: async (guests: GuestArtist[]) => {
+    assertWritable();
     localSandbox.guests = guests;
     saveLocalSandbox();
   },
@@ -797,6 +825,7 @@ export const EventService = {
   },
 
   saveSpecialVote: async (voteDef: SpecialVoteDefinition) => {
+    assertWritable();
     if (!localSandbox.specialVotes[voteDef.eventId]) {
       localSandbox.specialVotes[voteDef.eventId] = {};
     }
@@ -806,6 +835,7 @@ export const EventService = {
 
   // Enviar Voto Especial de un dispositivo (voterId) en sandbox local V2
   castSpecialVote: async (eventId: string, voterId: string, selections: Record<string, string>) => {
+    assertWritable();
     const payload = {
       ...selections,
       updatedAt: Date.now()
@@ -917,6 +947,7 @@ export const EventService = {
     participantsSnapshot: Record<string, any>,
     specialVotesSnapshot?: Record<string, any>
   ) => {
+    assertWritable();
     const timestamp = Date.now();
     const dateFormatted = new Date().toLocaleDateString('es-AR');
 
@@ -978,6 +1009,7 @@ export const EventService = {
   },
 
   setBarDisplay: async (eventId: string, state: Partial<BarDisplayState>) => {
+    assertWritable();
     const existing = localSandbox.barDisplay?.[eventId] || {
       currentMode: 'standby',
       activeEventId: eventId,
@@ -998,6 +1030,7 @@ export const EventService = {
   // SIMULACIÓN & PRUEBAS (DEMO MODE AISLADO EN SANDBOX LOCAL V2)
   // ==========================================
   seedSimulationVotes: async (eventId: string) => {
+    assertWritable();
     let v1Parts: Record<string, any> = {};
     try {
       const snap = await get(ref(db, 'participants'));
@@ -1032,6 +1065,7 @@ export const EventService = {
   },
 
   clearSimulationVotes: async (eventId: string) => {
+    assertWritable();
     let v1Parts: Record<string, any> = {};
     try {
       const snap = await get(ref(db, 'participants'));

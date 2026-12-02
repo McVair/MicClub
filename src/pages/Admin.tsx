@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Input, Badge } from '@/design-system';
-import { EventService } from '@/services/firebase/firebase';
+import { EventService, V2_READ_ONLY_MODE } from '@/services/firebase/firebase';
 import { useAuth } from '@/context/AuthContext';
+import { ReadOnlyBanner } from '@/components/ReadOnlyBanner';
 import { 
   EventEntity, 
   Participant, 
@@ -149,6 +150,7 @@ export function AdminPage({
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (V2_READ_ONLY_MODE) return;
     if (!newEventName.trim() || !newEventDate.trim()) {
       alert('Por favor completá el Nombre y la Fecha del evento.');
       return;
@@ -206,7 +208,7 @@ export function AdminPage({
 
   const handleUpdateCurrentEvent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentEvent) return;
+    if (V2_READ_ONLY_MODE || !currentEvent) return;
 
     const updated: EventEntity = {
       ...currentEvent,
@@ -284,6 +286,7 @@ export function AdminPage({
   };
 
   const handleEndShow = async () => {
+    if (V2_READ_ONLY_MODE) return;
     if (!confirm('¿Estás seguro de que deseas cerrar el show y archivar los resultados en el historial?')) return;
     const partList = Object.values(participants).filter(
       p => p.songConfirmed || p.songTitle || p.people > 0 || (p.votes?.song || 0) > 0 || (p.votes?.perf || 0) > 0
@@ -327,37 +330,38 @@ export function AdminPage({
 
   // Master switches toggles
   const handleToggleVotingOpen = async () => {
-    if (!currentEvent) return;
+    if (V2_READ_ONLY_MODE || !currentEvent) return;
     const newVal = !currentEvent.votingOpen;
     await EventService.saveEvent({ ...currentEvent, votingOpen: newVal });
   };
 
   const handleToggleBonus = async () => {
-    if (!currentEvent) return;
+    if (V2_READ_ONLY_MODE || !currentEvent) return;
     const newVal = !currentEvent.bonusActive;
     await EventService.saveEvent({ ...currentEvent, bonusActive: newVal });
   };
 
   const handleToggleShowRunning = async () => {
-    if (!currentEvent) return;
+    if (V2_READ_ONLY_MODE || !currentEvent) return;
     const newVal = !currentEvent.showRunning;
     await EventService.saveEvent({ ...currentEvent, showRunning: newVal });
   };
 
   const handleSaveFlyer = async () => {
-    if (!currentEvent) return;
+    if (V2_READ_ONLY_MODE || !currentEvent) return;
     await EventService.saveEvent({ ...currentEvent, nextEventFlyer: flyerUrlInput.trim() });
     alert('¡Flyer del próximo evento guardado!');
   };
 
   const handleToggleModule = async (key: keyof ProgramModulesConfig) => {
+    if (V2_READ_ONLY_MODE) return;
     const updated = { ...programModules, [key]: !programModules[key] };
     setProgramModules(updated);
     await EventService.saveProgramModules(activeEventId, updated);
   };
 
   const handleAddSponsor = async () => {
-    if (!newSponsorName.trim()) return;
+    if (V2_READ_ONLY_MODE || !newSponsorName.trim()) return;
     const updated = [...sponsors, { id: `sp_${Date.now()}`, name: newSponsorName.trim(), link: newSponsorLink.trim() }];
     setSponsors(updated);
     await EventService.saveSponsorsList(updated);
@@ -366,13 +370,14 @@ export function AdminPage({
   };
 
   const handleDeleteSponsor = async (id: string) => {
+    if (V2_READ_ONLY_MODE) return;
     const updated = sponsors.filter(s => s.id !== id);
     setSponsors(updated);
     await EventService.saveSponsorsList(updated);
   };
 
   const handleAddGuest = async () => {
-    if (!newGuestName.trim()) return;
+    if (V2_READ_ONLY_MODE || !newGuestName.trim()) return;
     const currentGuests = Object.values(guests);
     const updated = [...currentGuests, { id: `g_${Date.now()}`, eventId: activeEventId, name: newGuestName.trim(), songTitle: newGuestSong.trim(), order: currentGuests.length }];
     await EventService.saveGuestsList(updated);
@@ -381,11 +386,13 @@ export function AdminPage({
   };
 
   const handleDeleteGuest = async (id: string) => {
+    if (V2_READ_ONLY_MODE) return;
     const updated = Object.values(guests).filter(g => g.id !== id);
     await EventService.saveGuestsList(updated);
   };
 
   const handleAssignPrize = async (p: Participant, prizeKey: 'bestSong' | 'bestPerf' | 'bestHinchada' | 'bestMesa') => {
+    if (V2_READ_ONLY_MODE) return;
     const currentPrizes = p.prizes || {};
     const updated = {
       ...p,
@@ -454,27 +461,31 @@ export function AdminPage({
           <Button variant="primary" size="sm" onClick={handleDownloadPlaylist} className="flex items-center gap-1.5">
             <Download className="w-4 h-4" /> Playlist HTML
           </Button>
-          <Button variant="danger" size="sm" onClick={handleEndShow} className="flex items-center gap-1.5">
+          <Button variant="danger" size="sm" onClick={handleEndShow} disabled={V2_READ_ONLY_MODE} className="flex items-center gap-1.5">
             Cerrar Show & Archivar
           </Button>
         </div>
       </div>
 
-      {/* Banner Sandbox V2 */}
-      <div className="mb-6 px-4 py-2.5 rounded-xl bg-micclub-emerald/10 border border-micclub-emerald/30 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-micclub-emerald font-semibold">
-          <Shield className="w-4 h-4 shrink-0" />
-          <span>MODO SANDBOX V2 — Producción V1 protegida (cambios solo locales)</span>
+      {/* Banner Solo Lectura o Sandbox V2 */}
+      {V2_READ_ONLY_MODE ? (
+        <ReadOnlyBanner className="mb-6" />
+      ) : (
+        <div className="mb-6 px-4 py-2.5 rounded-xl bg-micclub-emerald/10 border border-micclub-emerald/30 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-micclub-emerald font-semibold">
+            <Shield className="w-4 h-4 shrink-0" />
+            <span>MODO SANDBOX V2 — Producción V1 protegida (cambios solo locales)</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleResetSandbox}
+            className="text-xs font-bold text-micclub-text-muted hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Reiniciar pruebas locales</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleResetSandbox}
-          className="text-xs font-bold text-micclub-text-muted hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>Reiniciar pruebas locales</span>
-        </button>
-      </div>
+      )}
 
       {/* MASTER SWITCHES DEL SHOW */}
       <Card className="mb-6 bg-gradient-to-r from-micclub-card to-micclub-card2 border-micclub-gold/40">
@@ -485,7 +496,8 @@ export function AdminPage({
           {/* Switch 1: Votación */}
           <button
             onClick={handleToggleVotingOpen}
-            className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+            disabled={V2_READ_ONLY_MODE}
+            className={`p-3 rounded-xl border flex items-center justify-between transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               currentEvent?.votingOpen 
                 ? 'bg-micclub-purple/20 border-micclub-purple text-white shadow-glow-purple' 
                 : 'bg-micclub-card border-micclub-border text-micclub-text-dim'
@@ -505,7 +517,8 @@ export function AdminPage({
           {/* Switch 2: Bonus Activo */}
           <button
             onClick={handleToggleBonus}
-            className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+            disabled={V2_READ_ONLY_MODE}
+            className={`p-3 rounded-xl border flex items-center justify-between transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               currentEvent?.bonusActive 
                 ? 'bg-micclub-gold/20 border-micclub-gold text-white shadow-glow-gold' 
                 : 'bg-micclub-card border-micclub-border text-micclub-text-dim'
@@ -525,7 +538,8 @@ export function AdminPage({
           {/* Switch 3: Modo Show en Curso */}
           <button
             onClick={handleToggleShowRunning}
-            className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+            disabled={V2_READ_ONLY_MODE}
+            className={`p-3 rounded-xl border flex items-center justify-between transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               currentEvent?.showRunning 
                 ? 'bg-micclub-emerald/20 border-micclub-emerald text-white shadow-glow-emerald' 
                 : 'bg-micclub-card border-micclub-border text-micclub-text-dim'
@@ -619,22 +633,22 @@ export function AdminPage({
             </p>
 
             <div className="grid grid-cols-2 gap-2 mb-6">
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'ranking' })}>
+              <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => !V2_READ_ONLY_MODE && EventService.setBarDisplay(activeEventId, { currentMode: 'ranking' })}>
                 📊 Ranking General
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'qr_voting' })}>
+              <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => !V2_READ_ONLY_MODE && EventService.setBarDisplay(activeEventId, { currentMode: 'qr_voting' })}>
                 📱 QR de Votación
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'guests' })}>
+              <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => !V2_READ_ONLY_MODE && EventService.setBarDisplay(activeEventId, { currentMode: 'guests' })}>
                 🌟 Artistas Invitados
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'participants' })}>
+              <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => !V2_READ_ONLY_MODE && EventService.setBarDisplay(activeEventId, { currentMode: 'participants' })}>
                 🎤 Participantes
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'screensaver' })}>
+              <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => !V2_READ_ONLY_MODE && EventService.setBarDisplay(activeEventId, { currentMode: 'screensaver' })}>
                 🔄 Salvapantallas Dual
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => EventService.setBarDisplay(activeEventId, { currentMode: 'blank' })}>
+              <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => !V2_READ_ONLY_MODE && EventService.setBarDisplay(activeEventId, { currentMode: 'blank' })}>
                 ⬛ Apagón Escenario
               </Button>
             </div>
@@ -652,7 +666,9 @@ export function AdminPage({
                 <Button 
                   variant="secondary" 
                   size="sm"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => {
+                    if (V2_READ_ONLY_MODE) return;
                     const sorted = [...partList].sort((a,b) => getJuryTotal(b, 'song') - getJuryTotal(a, 'song'));
                     EventService.setBarDisplay(activeEventId, {
                       currentMode: 'reveal_category',
@@ -674,7 +690,9 @@ export function AdminPage({
                 <Button 
                   variant="secondary" 
                   size="sm"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => {
+                    if (V2_READ_ONLY_MODE) return;
                     const sorted = [...partList].sort((a,b) => getJuryTotal(b, 'perf') - getJuryTotal(a, 'perf'));
                     EventService.setBarDisplay(activeEventId, {
                       currentMode: 'reveal_category',
@@ -696,7 +714,9 @@ export function AdminPage({
                 <Button 
                   variant="secondary" 
                   size="sm"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => {
+                    if (V2_READ_ONLY_MODE) return;
                     const sorted = [...partList].sort((a,b) => getJuryTotal(b, 'hinchada') - getJuryTotal(a, 'hinchada'));
                     EventService.setBarDisplay(activeEventId, {
                       currentMode: 'reveal_category',
@@ -726,7 +746,9 @@ export function AdminPage({
                 <Button 
                   variant="purple" 
                   size="sm"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => {
+                    if (V2_READ_ONLY_MODE) return;
                     const sortedSong = [...partList].sort((a,b) => (b.votes?.song || 0) - (a.votes?.song || 0));
                     EventService.setBarDisplay(activeEventId, {
                       currentMode: 'reveal_category',
@@ -748,7 +770,9 @@ export function AdminPage({
                 <Button 
                   variant="purple" 
                   size="sm"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => {
+                    if (V2_READ_ONLY_MODE) return;
                     const sortedPerf = [...partList].sort((a,b) => (b.votes?.perf || 0) - (a.votes?.perf || 0));
                     EventService.setBarDisplay(activeEventId, {
                       currentMode: 'reveal_category',
@@ -770,7 +794,9 @@ export function AdminPage({
                 <Button 
                   variant="purple" 
                   size="sm"
+                  disabled={V2_READ_ONLY_MODE}
                   onClick={() => {
+                    if (V2_READ_ONLY_MODE) return;
                     const sortedVotes = [...partList]
                       .map(p => ({ ...p, totalVotes: (p.votes?.song || 0) + (p.votes?.perf || 0) }))
                       .sort((a,b) => b.totalVotes - a.totalVotes);
@@ -823,7 +849,9 @@ export function AdminPage({
                         key={cat.id}
                         variant="secondary"
                         size="sm"
+                        disabled={V2_READ_ONLY_MODE}
                         onClick={() => {
+                          if (V2_READ_ONLY_MODE) return;
                           EventService.setBarDisplay(activeEventId, {
                             currentMode: 'reveal_category',
                             revealedCategory: {
@@ -858,7 +886,9 @@ export function AdminPage({
               <Button 
                 variant="primary" 
                 size="md"
+                disabled={V2_READ_ONLY_MODE}
                 onClick={() => {
+                  if (V2_READ_ONLY_MODE) return;
                   EventService.setBarDisplay(activeEventId, {
                     currentMode: 'reveal_category',
                     revealedCategory: {
@@ -889,8 +919,10 @@ export function AdminPage({
                 type="number"
                 min="5"
                 max="50"
+                disabled={V2_READ_ONLY_MODE}
                 value={currentEvent?.freeKaraokeCap || 20}
                 onChange={async (e) => {
+                  if (V2_READ_ONLY_MODE) return;
                   const val = parseInt(e.target.value) || 20;
                   if (currentEvent) await EventService.saveEvent({ ...currentEvent, freeKaraokeCap: val });
                 }}
@@ -980,8 +1012,8 @@ export function AdminPage({
                 />
               </div>
 
-              <Button type="submit" variant="primary" className="w-full mt-2 shadow-glow-gold">
-                + CREAR Y ACTIVAR EVENTO
+              <Button type="submit" variant="primary" disabled={V2_READ_ONLY_MODE} className="w-full mt-2 shadow-glow-gold">
+                {V2_READ_ONLY_MODE ? 'MODO SOLO LECTURA · CREACIÓN DESHABILITADA' : '+ CREAR Y ACTIVAR EVENTO'}
               </Button>
             </form>
           </Card>
@@ -1055,8 +1087,8 @@ export function AdminPage({
                   />
                 </div>
 
-                <Button type="submit" variant="secondary" className="w-full mt-2">
-                  GUARDAR CAMBIOS DEL EVENTO
+                <Button type="submit" variant="secondary" disabled={V2_READ_ONLY_MODE} className="w-full mt-2">
+                  {V2_READ_ONLY_MODE ? 'MODO SOLO LECTURA · EDICIÓN DESHABILITADA' : 'GUARDAR CAMBIOS DEL EVENTO'}
                 </Button>
               </form>
             </Card>
@@ -1136,7 +1168,8 @@ export function AdminPage({
 
                     <button
                       onClick={() => handleAssignPrize(p, 'bestSong')}
-                      className={`px-2 py-1 rounded border text-[11px] font-bold transition-all ${
+                      disabled={V2_READ_ONLY_MODE}
+                      className={`px-2 py-1 rounded border text-[11px] font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
                         p.prizes?.bestSong ? 'bg-micclub-gold text-black border-micclub-gold' : 'border-micclub-border text-micclub-text-muted hover:text-white'
                       }`}
                       title="+10 pts Mejor Canción"
@@ -1146,7 +1179,8 @@ export function AdminPage({
 
                     <button
                       onClick={() => handleAssignPrize(p, 'bestPerf')}
-                      className={`px-2 py-1 rounded border text-[11px] font-bold transition-all ${
+                      disabled={V2_READ_ONLY_MODE}
+                      className={`px-2 py-1 rounded border text-[11px] font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
                         p.prizes?.bestPerf ? 'bg-micclub-purple text-white border-micclub-purple' : 'border-micclub-border text-micclub-text-muted hover:text-white'
                       }`}
                       title="+10 pts Mejor Performance"
@@ -1156,7 +1190,8 @@ export function AdminPage({
 
                     <button
                       onClick={() => handleAssignPrize(p, 'bestHinchada')}
-                      className={`px-2 py-1 rounded border text-[11px] font-bold transition-all ${
+                      disabled={V2_READ_ONLY_MODE}
+                      className={`px-2 py-1 rounded border text-[11px] font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
                         p.prizes?.bestHinchada ? 'bg-micclub-emerald text-white border-micclub-emerald' : 'border-micclub-border text-micclub-text-muted hover:text-white'
                       }`}
                       title="+8 pts Hinchada"
@@ -1165,20 +1200,23 @@ export function AdminPage({
                     </button>
 
                     <button
-                      onClick={() => setEditingPart(p)}
-                      className="p-1.5 bg-micclub-card2 rounded text-micclub-text-muted hover:text-micclub-gold"
+                      disabled={V2_READ_ONLY_MODE}
+                      onClick={() => !V2_READ_ONLY_MODE && setEditingPart(p)}
+                      className="p-1.5 bg-micclub-card2 rounded text-micclub-text-muted hover:text-micclub-gold disabled:opacity-40 disabled:cursor-not-allowed"
                       title="Editar"
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
 
                     <button
+                      disabled={V2_READ_ONLY_MODE}
                       onClick={async () => {
+                        if (V2_READ_ONLY_MODE) return;
                         if (confirm(`¿Eliminar participante ${p.name}?`)) {
                           await EventService.deleteParticipant(p.id);
                         }
                       }}
-                      className="p-1.5 bg-micclub-card2 rounded text-micclub-text-muted hover:text-micclub-red"
+                      className="p-1.5 bg-micclub-card2 rounded text-micclub-text-muted hover:text-micclub-red disabled:opacity-40 disabled:cursor-not-allowed"
                       title="Eliminar"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1211,8 +1249,9 @@ export function AdminPage({
                     <input
                       type="checkbox"
                       checked={isChecked}
+                      disabled={V2_READ_ONLY_MODE}
                       onChange={() => handleToggleModule(mod.key)}
-                      className="w-4 h-4 accent-micclub-gold rounded"
+                      className="w-4 h-4 accent-micclub-gold rounded disabled:opacity-40 disabled:cursor-not-allowed"
                     />
                   </label>
                 );
@@ -1236,7 +1275,7 @@ export function AdminPage({
                   onChange={e => setNewSponsorLink(e.target.value)}
                   className="text-xs"
                 />
-                <Button variant="secondary" size="sm" onClick={handleAddSponsor}>
+                <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={handleAddSponsor}>
                   + Agregar
                 </Button>
               </div>
@@ -1245,7 +1284,7 @@ export function AdminPage({
                 {sponsors.map(sp => (
                   <div key={sp.id} className="py-2 flex items-center justify-between text-xs">
                     <span className="text-white font-semibold">{sp.name}</span>
-                    <button onClick={() => handleDeleteSponsor(sp.id)} className="text-micclub-text-dim hover:text-micclub-red">
+                    <button disabled={V2_READ_ONLY_MODE} onClick={() => handleDeleteSponsor(sp.id)} className="text-micclub-text-dim hover:text-micclub-red disabled:opacity-40 disabled:cursor-not-allowed">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1268,7 +1307,7 @@ export function AdminPage({
                   onChange={e => setNewGuestSong(e.target.value)}
                   className="text-xs"
                 />
-                <Button variant="secondary" size="sm" onClick={handleAddGuest}>
+                <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={handleAddGuest}>
                   + Agregar
                 </Button>
               </div>
@@ -1277,7 +1316,7 @@ export function AdminPage({
                 {Object.values(guests).map(g => (
                   <div key={g.id} className="py-2 flex items-center justify-between text-xs">
                     <span className="text-white font-semibold">{g.name} ({g.songTitle})</span>
-                    <button onClick={() => handleDeleteGuest(g.id)} className="text-micclub-text-dim hover:text-micclub-red">
+                    <button disabled={V2_READ_ONLY_MODE} onClick={() => handleDeleteGuest(g.id)} className="text-micclub-text-dim hover:text-micclub-red disabled:opacity-40 disabled:cursor-not-allowed">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1309,8 +1348,8 @@ export function AdminPage({
                   value={newCatLabel}
                   onChange={e => setNewCatLabel(e.target.value)}
                 />
-                <Button variant="secondary" size="sm" onClick={() => {
-                  if (!newCatLabel) return;
+                <Button variant="secondary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={() => {
+                  if (V2_READ_ONLY_MODE || !newCatLabel) return;
                   setCategoriesList([...categoriesList, { id: `cat_${Date.now()}`, label: newCatLabel }]);
                   setNewCatLabel('');
                 }} className="mb-0.5">
@@ -1330,7 +1369,7 @@ export function AdminPage({
                 variant="purple" 
                 size="md" 
                 onClick={async () => {
-                  if (!newVoteTitle || categoriesList.length === 0) return;
+                  if (V2_READ_ONLY_MODE || !newVoteTitle || categoriesList.length === 0) return;
                   await EventService.saveSpecialVote({
                     id: `vote_${Date.now()}`,
                     eventId: activeEventId,
@@ -1343,10 +1382,10 @@ export function AdminPage({
                   setCategoriesList([]);
                   alert('¡Votación publicada!');
                 }}
-                disabled={!newVoteTitle || categoriesList.length === 0}
+                disabled={V2_READ_ONLY_MODE || !newVoteTitle || categoriesList.length === 0}
                 className="mt-2"
               >
-                Publicar Votación Especial
+                {V2_READ_ONLY_MODE ? 'Solo lectura · Publicación deshabilitada' : 'Publicar Votación Especial'}
               </Button>
             </div>
           </Card>
@@ -1377,8 +1416,10 @@ export function AdminPage({
                             <Button 
                               variant="purple" 
                               size="sm"
+                              disabled={V2_READ_ONLY_MODE}
                               className="text-[10px] py-1 px-2"
                               onClick={() => {
+                                if (V2_READ_ONLY_MODE) return;
                                 EventService.setBarDisplay(activeEventId, {
                                   currentMode: 'reveal_category',
                                   revealedCategory: {
@@ -1482,7 +1523,7 @@ export function AdminPage({
                 value={flyerUrlInput || currentEvent?.nextEventFlyer || ''}
                 onChange={e => setFlyerUrlInput(e.target.value)}
               />
-              <Button variant="primary" size="sm" onClick={handleSaveFlyer}>
+              <Button variant="primary" size="sm" disabled={V2_READ_ONLY_MODE} onClick={handleSaveFlyer}>
                 Guardar Flyer
               </Button>
             </div>
@@ -1506,7 +1547,9 @@ export function AdminPage({
               <Button
                 variant="purple"
                 size="md"
+                disabled={V2_READ_ONLY_MODE}
                 onClick={async () => {
+                  if (V2_READ_ONLY_MODE) return;
                   await EventService.seedSimulationVotes(activeEventId);
                   alert('¡Votos simulados inyectados con éxito! Verificá el ranking.');
                 }}
@@ -1517,7 +1560,9 @@ export function AdminPage({
               <Button
                 variant="danger"
                 size="md"
+                disabled={V2_READ_ONLY_MODE}
                 onClick={async () => {
+                  if (V2_READ_ONLY_MODE) return;
                   if (confirm('¿Restablecer los votos del público a cero?')) {
                     await EventService.clearSimulationVotes(activeEventId);
                     alert('¡Votos reiniciados a cero!');
@@ -1543,6 +1588,7 @@ export function AdminPage({
             </div>
             <form onSubmit={async (e) => {
               e.preventDefault();
+              if (V2_READ_ONLY_MODE) return;
               await EventService.saveParticipant(editingPart);
               setEditingPart(null);
             }} className="flex flex-col gap-3">
@@ -1578,7 +1624,7 @@ export function AdminPage({
                 value={editingPart.extraPts}
                 onChange={e => setEditingPart({ ...editingPart, extraPts: parseInt(e.target.value) || 0 })}
               />
-              <Button type="submit" variant="primary" className="mt-2">
+              <Button type="submit" variant="primary" disabled={V2_READ_ONLY_MODE} className="mt-2">
                 Guardar Cambios
               </Button>
             </form>
