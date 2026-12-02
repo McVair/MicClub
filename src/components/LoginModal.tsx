@@ -23,12 +23,15 @@ export function LoginModal() {
     if (isLoginModalOpen) {
       setTab(loginModalDefaultTab || 'participant');
       setAdminError('');
+      setLoading(false);
       // Cargar lista de participantes registrados para sugerencias
       const unsub = EventService.onParticipantsChange('event1', (parts) => {
         const sorted = Object.values(parts).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         setAvailableParticipants(sorted);
       });
       return () => unsub();
+    } else {
+      setLoading(false);
     }
   }, [isLoginModalOpen, loginModalDefaultTab]);
 
@@ -39,14 +42,17 @@ export function LoginModal() {
     if (!nameOrEmail.trim() && !selectedParticipantId) return;
 
     setLoading(true);
-    let target = nameOrEmail.trim();
-    if (selectedParticipantId) {
-      const found = availableParticipants.find(p => p.id === selectedParticipantId);
-      if (found) target = found.email || found.name;
-    }
+    try {
+      let target = nameOrEmail.trim();
+      if (selectedParticipantId) {
+        const found = availableParticipants.find(p => p.id === selectedParticipantId);
+        if (found) target = found.email || found.name;
+      }
 
-    await loginAsParticipant(target);
-    setLoading(false);
+      await loginAsParticipant(target);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAdminSubmit = async (e: React.FormEvent) => {
@@ -54,10 +60,13 @@ export function LoginModal() {
     setAdminError('');
     setLoading(true);
 
-    const success = await loginAsAdmin(adminPin);
-    setLoading(false);
-    if (!success) {
-      setAdminError('Contraseña o PIN incorrecto. Intentá nuevamente.');
+    try {
+      const success = await loginAsAdmin(adminPin);
+      if (!success) {
+        setAdminError('Contraseña o PIN incorrecto. Intentá nuevamente.');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -118,8 +127,9 @@ export function LoginModal() {
         <div className="p-6">
           {tab === 'participant' ? (
             <form onSubmit={handleParticipantSubmit} className="space-y-4">
-              <div className="p-3 rounded-xl bg-micclub-gold/5 border border-micclub-gold/20 text-xs text-micclub-text-muted">
-                🎤 Al ingresar como participante podés anotarte al próximo Mic Club, acumular puntos y personalizar tu perfil.
+              <div className="p-3 rounded-xl bg-micclub-gold/5 border border-micclub-gold/20 text-xs text-micclub-text-muted flex items-center gap-2">
+                <Mic className="w-4 h-4 text-micclub-gold shrink-0" />
+                <span>Al ingresar como participante podés anotarte al próximo Mic Club, acumular puntos y personalizar tu perfil.</span>
               </div>
 
               {/* Selector de cantantes registrados frecuentes */}

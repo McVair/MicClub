@@ -12,7 +12,7 @@ import {
 } from '@/types';
 import { 
   Sparkles, Users, Music, Trophy, Vote, Mic, 
-  Search, ExternalLink, Calendar, MapPin, Clock, MessageCircle 
+  Search, ExternalLink, Calendar, MapPin, Clock, MessageCircle, Star 
 } from 'lucide-react';
 
 export function ProgramPage({
@@ -136,7 +136,10 @@ export function ProgramPage({
       {modules.extraVote && (
         <div className="p-4 rounded-xl bg-gradient-to-r from-micclub-purple/30 via-purple-900/20 to-micclub-purple/30 border border-micclub-purple flex items-center justify-between gap-4">
           <div>
-            <div className="font-display text-lg text-white">🎃 VOTACIÓN ESPECIAL HELLOWEN</div>
+            <div className="font-display text-lg text-white flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-micclub-gold shrink-0" />
+              <span>VOTACIÓN ESPECIAL HELLOWEN</span>
+            </div>
             <div className="text-xs text-micclub-purple-light">Elegí el Mejor Disfraz de la noche desde tu celular</div>
           </div>
           <Button variant="purple" size="sm" onClick={() => onNavigate('vote')}>
@@ -174,8 +177,9 @@ export function ProgramPage({
               <div className="font-bold text-sm text-white">Apertura Musical · Artistas Invitados</div>
               <div className="text-xs text-micclub-text-muted mt-1 flex flex-col gap-1">
                 {guestList.map(g => (
-                  <span key={g.id} className="text-micclub-gold-light">
-                    🌟 <strong>{g.name}</strong> {g.songTitle ? `(${g.songTitle})` : ''}
+                  <span key={g.id} className="text-micclub-gold-light flex items-center gap-1.5">
+                    <Star className="w-3.5 h-3.5 text-micclub-gold shrink-0" />
+                    <span><strong>{g.name}</strong> {g.songTitle ? `(${g.songTitle})` : ''}</span>
                   </span>
                 ))}
               </div>

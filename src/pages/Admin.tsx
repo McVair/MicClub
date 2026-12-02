@@ -232,12 +232,18 @@ export function AdminPage({
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passInput === '3984' || passInput === 'admin') {
-      await loginAsAdmin('3984');
+    const ok = await loginAsAdmin(passInput);
+    if (ok) {
       setAuthed(true);
     } else {
       alert('Contraseña incorrecta (por defecto: 3984)');
     }
+  };
+
+  const handleResetSandbox = () => {
+    if (!confirm('¿Reiniciar todos los cambios locales de prueba en V2? La versión 1 en producción no se toca.')) return;
+    EventService.resetLocalSandbox();
+    onSelectEvent('event1');
   };
 
   const handleDownloadPlaylist = () => {
@@ -452,6 +458,22 @@ export function AdminPage({
             Cerrar Show & Archivar
           </Button>
         </div>
+      </div>
+
+      {/* Banner Sandbox V2 */}
+      <div className="mb-6 px-4 py-2.5 rounded-xl bg-micclub-emerald/10 border border-micclub-emerald/30 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-micclub-emerald font-semibold">
+          <Shield className="w-4 h-4 shrink-0" />
+          <span>MODO SANDBOX V2 — Producción V1 protegida (cambios solo locales)</span>
+        </div>
+        <button
+          type="button"
+          onClick={handleResetSandbox}
+          className="text-xs font-bold text-micclub-text-muted hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Reiniciar pruebas locales</span>
+        </button>
       </div>
 
       {/* MASTER SWITCHES DEL SHOW */}

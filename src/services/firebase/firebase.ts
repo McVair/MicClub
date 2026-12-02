@@ -2,10 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { 
   getDatabase, 
   ref, 
-  set, 
   onValue, 
-  update,
-  remove,
   get
 } from 'firebase/database';
 import { 
@@ -37,9 +34,9 @@ export const db = getDatabase(app);
 
 // ============================================================================
 // CAPA DE AISLAMIENTO V2 SANDBOX (PROTECCIÓN 100% DE PRODUCCIÓN V1)
-// - Lee en tiempo real los nodos de V1 (settings, participants, history, freeKaraoke, primaveraVotes)
-// - Todas las escrituras de V2 van exclusivamente a `v2_sandbox/...` y cache local,
-//   garantizando que ninguna prueba o cambio en V2 afecte la app en producción.
+// - Lee en vivo (SOLO LECTURA) los nodos de V1 (settings, participants, history, freeKaraoke, primaveraVotes)
+// - Todas las escrituras de V2 quedan estrictamente en el sandbox local (localStorage + memoria),
+//   garantizando cero escrituras contra Firebase y cero errores PERMISSION_DENIED en consola.
 // ============================================================================
 
 const LOCAL_SANDBOX_KEY = 'micclub_v2_sandbox_state';
@@ -59,36 +56,44 @@ interface V2SandboxState {
   barDisplay: Record<string, BarDisplayState>;
 }
 
-const defaultSandboxState: V2SandboxState = {
-  events: {},
-  participants: {},
-  deletedParticipants: {},
-  programModules: {},
-  sponsors: null,
-  freeKaraoke: {},
-  deletedFreeKaraoke: {},
-  guests: null,
-  specialVotes: {},
-  specialVotesCast: {},
-  history: {},
-  barDisplay: {}
-};
+function createEmptySandboxState(): V2SandboxState {
+  return {
+    events: {},
+    participants: {},
+    deletedParticipants: {},
+    programModules: {},
+    sponsors: null,
+    freeKaraoke: {},
+    deletedFreeKaraoke: {},
+    guests: null,
+    specialVotes: {},
+    specialVotesCast: {},
+    history: {},
+    barDisplay: {}
+  };
+}
 
 function loadLocalSandbox(): V2SandboxState {
   try {
     const raw = localStorage.getItem(LOCAL_SANDBOX_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return { ...defaultSandboxState, ...parsed };
+      return { ...createEmptySandboxState(), ...parsed };
     }
   } catch (e) {
     console.warn('Error cargando sandbox local V2:', e);
   }
-  return { ...defaultSandboxState };
+  return createEmptySandboxState();
 }
 
 let localSandbox: V2SandboxState = loadLocalSandbox();
 const sandboxListeners = new Set<() => void>();
+
+function notifySandboxListeners() {
+  sandboxListeners.forEach(fn => {
+    try { fn(); } catch (err) { console.error(err); }
+  });
+}
 
 function saveLocalSandbox() {
   try {
@@ -96,9 +101,7 @@ function saveLocalSandbox() {
   } catch (e) {
     console.warn('Error guardando sandbox local V2:', e);
   }
-  sandboxListeners.forEach(fn => {
-    try { fn(); } catch (err) { console.error(err); }
-  });
+  notifySandboxListeners();
 }
 
 function subscribeSandbox(listener: () => void): () => void {
@@ -108,27 +111,12 @@ function subscribeSandbox(listener: () => void): () => void {
   };
 }
 
-// Intentar sincronizar con nodo aislado `v2_sandbox` en Firebase sin tocar nodos raíz de V1
-async function safeFirebaseUpdate(subPath: string, data: any) {
-  try {
-    await update(ref(db, `v2_sandbox/${subPath}`), data);
-  } catch (e) {
-    // Si las reglas de Firebase restringen el nodo nuevo, el estado local mantiene todo funcionando
-  }
-}
-
-async function safeFirebaseSet(subPath: string, data: any) {
-  try {
-    await set(ref(db, `v2_sandbox/${subPath}`), data);
-  } catch (e) {}
-}
-
-// Helper para adaptar un participante crudo (V1 + overlay V2) al modelo Participant de V2
+// Helper para adaptar un participante crudo (V1 + overlay local V2) al modelo Participant de V2
 function adaptParticipantRecord(id: string, p: any, eventId: string): Participant {
   const res = p.reservations?.[eventId] || {};
   const isEvent1 = eventId === 'event1';
 
-  const songTitle = res.songTitle ?? (isEvent1 ? p.songTitle : '') ?? p.song ?? '';
+  const songTitle = res.songTitle ?? (isEvent1 ? p.songTitle : '') ?? '';
   const songArtist = res.songArtist ?? (isEvent1 ? p.songArtist : '') ?? '';
   const karaokeLink = res.karaokeLink ?? (isEvent1 ? p.karaokeLink : '') ?? '';
   const songConfirmed = !!(res.songConfirmed ?? (isEvent1 && p.songConfirmed));
@@ -147,8 +135,8 @@ function adaptParticipantRecord(id: string, p: any, eventId: string): Participan
     }
   });
 
-  const voteSong = hasPublicVotes ? calcSong : (parseInt(res.voteSong ?? p.voteSong) || 0);
-  const votePerf = hasPublicVotes ? calcPerf : (parseInt(res.votePerf ?? p.votePerf) || 0);
+  const voteSong = hasPublicVotes ? calcSong : (parseInt(res.voteSong ?? (isEvent1 ? p.voteSong : 0)) || 0);
+  const votePerf = hasPublicVotes ? calcPerf : (parseInt(res.votePerf ?? (isEvent1 ? p.votePerf : 0)) || 0);
 
   return {
     id,
@@ -158,7 +146,7 @@ function adaptParticipantRecord(id: string, p: any, eventId: string): Participan
     whatsapp: p.whatsapp || '',
     photoUrl: p.photoUrl || '',
     people: parseInt(people) || 0,
-    songTitle,
+    songTitle: songTitle || (isEvent1 && p.song ? String(p.song) : ''),
     songArtist,
     karaokeLink,
     songConfirmed,
@@ -167,10 +155,10 @@ function adaptParticipantRecord(id: string, p: any, eventId: string): Participan
     micclubPts: parseInt(p.micclubPts) || 0,
     referrerEmail: p.referrer || p.referrerEmail || '',
     prizes: {
-      bestSong: !!(res.prizeSong ?? p.prizeSong),
-      bestPerf: !!(res.prizePerf ?? p.prizePerf),
-      bestHinchada: !!(res.prizeHinchada ?? p.prizeHinchada),
-      bestMesa: !!(res.prizeMesa ?? p.prizeMesa),
+      bestSong: !!(res.prizeSong ?? (isEvent1 && p.prizeSong)),
+      bestPerf: !!(res.prizePerf ?? (isEvent1 && p.prizePerf)),
+      bestHinchada: !!(res.prizeHinchada ?? (isEvent1 && p.prizeHinchada)),
+      bestMesa: !!(res.prizeMesa ?? (isEvent1 && p.prizeMesa)),
     },
     publicVotes,
     votes: {
@@ -178,9 +166,9 @@ function adaptParticipantRecord(id: string, p: any, eventId: string): Participan
       perf: votePerf,
     },
     juryScores: {
-      song: res.juryScoresSong || p.juryScoresSong || res.juryScores?.song || p.juryScores?.song || {},
-      perf: res.juryScoresPerf || p.juryScoresPerf || res.juryScores?.perf || p.juryScores?.perf || {},
-      hinchada: res.juryScoresHinchada || p.juryScoresHinchada || res.juryScores?.hinchada || p.juryScores?.hinchada || {},
+      song: res.juryScoresSong || (isEvent1 ? p.juryScoresSong : null) || res.juryScores?.song || (isEvent1 ? p.juryScores?.song : null) || {},
+      perf: res.juryScoresPerf || (isEvent1 ? p.juryScoresPerf : null) || res.juryScores?.perf || (isEvent1 ? p.juryScores?.perf : null) || {},
+      hinchada: res.juryScoresHinchada || (isEvent1 ? p.juryScoresHinchada : null) || res.juryScores?.hinchada || (isEvent1 ? p.juryScores?.hinchada : null) || {},
     },
     createdAt: p.timestamp || p.createdAt || Date.now()
   };
@@ -228,10 +216,20 @@ function mergeParticipantRaw(basePart: any, overlayPart: any): any {
 }
 
 export const EventService = {
-  // 1. Escuchar eventos (Lee `settings` de V1 + superpone `v2_sandbox/events`)
+  // Reiniciar pruebas locales del sandbox V2 sin afectar V1
+  resetLocalSandbox: () => {
+    localSandbox = createEmptySandboxState();
+    try {
+      localStorage.removeItem(LOCAL_SANDBOX_KEY);
+    } catch (e) {
+      console.warn('Error limpiando sandbox local V2:', e);
+    }
+    notifySandboxListeners();
+  },
+
+  // 1. Escuchar eventos (Lee `settings` de V1 + superpone sandbox local V2)
   onEventsChange: (callback: (events: Record<string, EventEntity>) => void) => {
     let v1Settings: any = {};
-    let v2RemoteEvents: Record<string, any> = {};
 
     const emit = () => {
       const legacyEvents = v1Settings.events || (v1Settings.currentEvent ? { [v1Settings.currentEvent.id || 'event1']: v1Settings.currentEvent } : {});
@@ -247,7 +245,12 @@ export const EventService = {
         const venueName = ev.venue || 'Stanley Bar';
         const isStanley = venueName.toLowerCase().includes('stanley');
         const defaultAddress = isStanley ? '25 de Mayo 3301' : 'San Martín y Belgrano';
-        const defaultCity = (venueName.toLowerCase().includes('humboldt') || (ev.name || '').toLowerCase().includes('humboldt'))
+        const venueLower = venueName.toLowerCase();
+        const nameLower = (ev.name || '').toLowerCase();
+        const defaultCity = (
+          venueLower.includes('humboldt') || venueLower.includes('humbolt') ||
+          nameLower.includes('humboldt') || nameLower.includes('humbolt')
+        )
           ? 'Humboldt'
           : 'Santa Fe';
         const isRunning = ev.showRunning !== undefined ? !!ev.showRunning : false;
@@ -281,9 +284,8 @@ export const EventService = {
         };
       });
 
-      // Superponer eventos de v2_sandbox remoto y local
-      const combinedOverlay = { ...v2RemoteEvents, ...(localSandbox.events || {}) };
-      Object.entries(combinedOverlay).forEach(([id, ev]: [string, any]) => {
+      // Superponer eventos del sandbox local V2
+      Object.entries(localSandbox.events || {}).forEach(([id, ev]: [string, any]) => {
         if (!ev) return;
         merged[id] = {
           ...(merged[id] || {
@@ -318,11 +320,6 @@ export const EventService = {
     const unsubV1 = onValue(ref(db, 'settings'), (snap) => {
       v1Settings = snap.val() || {};
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, 'v2_sandbox/events'), (snap) => {
-      v2RemoteEvents = snap.val() || {};
-      emit();
     }, () => {
       emit();
     });
@@ -331,12 +328,11 @@ export const EventService = {
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
 
-  // Guardar / Actualizar evento y switches (SOLO en v2_sandbox, sin tocar V1)
+  // Guardar / Actualizar evento y switches (SOLO en sandbox local V2, sin tocar V1)
   saveEvent: async (event: EventEntity) => {
     const updatedEvent: EventEntity = {
       ...event,
@@ -346,21 +342,15 @@ export const EventService = {
 
     localSandbox.events[event.id] = updatedEvent;
     saveLocalSandbox();
-    await safeFirebaseSet(`events/${event.id}`, updatedEvent);
   },
 
-  // 2. Escuchar participantes (Lee `participants` de V1 + superpone `v2_sandbox/participants`)
+  // 2. Escuchar participantes (Lee `participants` de V1 + superpone sandbox local V2)
   onParticipantsChange: (eventId: string, callback: (participants: Record<string, Participant>) => void) => {
     let v1Parts: Record<string, any> = {};
-    let v2RemoteParts: Record<string, any> = {};
-    let v2RemoteDeleted: Record<string, boolean> = {};
 
     const emit = () => {
-      const deletedMap = { ...v2RemoteDeleted, ...(localSandbox.deletedParticipants || {}) };
-      const overlayParts = { ...v2RemoteParts };
-      Object.entries(localSandbox.participants || {}).forEach(([id, ov]) => {
-        overlayParts[id] = mergeParticipantRaw(overlayParts[id], ov);
-      });
+      const deletedMap = localSandbox.deletedParticipants || {};
+      const overlayParts = localSandbox.participants || {};
 
       const allIds = new Set([...Object.keys(v1Parts), ...Object.keys(overlayParts)]);
       const adapted: Record<string, Participant> = {};
@@ -378,33 +368,22 @@ export const EventService = {
     const unsubV1 = onValue(ref(db, 'participants'), (snap) => {
       v1Parts = snap.val() || {};
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, 'v2_sandbox/participants'), (snap) => {
-      v2RemoteParts = snap.val() || {};
-      emit();
     }, () => {
       emit();
     });
-
-    const unsubDel = onValue(ref(db, 'v2_sandbox/deletedParticipants'), (snap) => {
-      v2RemoteDeleted = snap.val() || {};
-      emit();
-    }, () => {});
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
-      unsubDel();
       unsubLocal();
     };
   },
 
-  // Guardar participante (SOLO en v2_sandbox, sin tocar V1)
+  // Guardar participante (SOLO en sandbox local V2, sin pisar V1 ni otras fechas)
   saveParticipant: async (p: Participant) => {
     const eventId = p.eventId || 'event1';
+    const isEvent1 = eventId === 'event1';
     const existingOverlay = localSandbox.participants[p.id] || {};
     const existingRes = existingOverlay.reservations?.[eventId] || {};
 
@@ -415,15 +394,19 @@ export const EventService = {
       email: p.email,
       whatsapp: p.whatsapp || '',
       photoUrl: p.photoUrl !== undefined ? p.photoUrl : (existingOverlay.photoUrl || ''),
-      people: p.people,
-      songTitle: p.songTitle,
-      songArtist: p.songArtist,
-      song: p.songTitle && p.songArtist ? `${p.songTitle} - ${p.songArtist}` : p.songTitle,
-      karaokeLink: p.karaokeLink,
-      songConfirmed: p.songConfirmed,
       extraPts: p.extraPts,
       referrer: p.referrerEmail || existingOverlay.referrer || '',
       updatedAt: Date.now(),
+      ...(isEvent1
+        ? {
+            people: p.people,
+            songTitle: p.songTitle,
+            songArtist: p.songArtist,
+            song: p.songTitle && p.songArtist ? `${p.songTitle} - ${p.songArtist}` : p.songTitle,
+            karaokeLink: p.karaokeLink,
+            songConfirmed: p.songConfirmed,
+          }
+        : {}),
       reservations: {
         ...(existingOverlay.reservations || {}),
         [eventId]: {
@@ -456,24 +439,28 @@ export const EventService = {
 
     localSandbox.participants[p.id] = rawUpdate;
     saveLocalSandbox();
-    await safeFirebaseUpdate(`participants/${p.id}`, rawUpdate);
   },
 
   deleteParticipant: async (id: string) => {
     localSandbox.deletedParticipants[id] = true;
     saveLocalSandbox();
-    await safeFirebaseSet(`deletedParticipants/${id}`, true);
   },
 
-  // Voto Público Seguro por Dispositivo (voterId) - guardado en v2_sandbox
+  // Voto Público Seguro por Dispositivo (voterId) - guardado solo en sandbox local V2
   castPublicVote: async (
     eventId: string,
     voterId: string,
     songPartId: string | null,
     perfPartId: string | null
   ) => {
-    const snap = await get(ref(db, 'participants'));
-    const v1Parts = snap.val() || {};
+    let v1Parts: Record<string, any> = {};
+    try {
+      const snap = await get(ref(db, 'participants'));
+      v1Parts = snap.val() || {};
+    } catch {
+      v1Parts = {};
+    }
+
     const allIds = new Set([...Object.keys(v1Parts), ...Object.keys(localSandbox.participants || {})]);
 
     for (const pid of allIds) {
@@ -495,7 +482,7 @@ export const EventService = {
         delete nextPubVotes[voterId];
       }
 
-      const nextOverlay = {
+      localSandbox.participants[pid] = {
         ...existingOverlay,
         reservations: {
           ...(existingOverlay.reservations || {}),
@@ -505,17 +492,12 @@ export const EventService = {
           }
         }
       };
-
-      localSandbox.participants[pid] = nextOverlay;
-      await safeFirebaseUpdate(`participants/${pid}/reservations/${eventId}/publicVotes`, {
-        [voterId]: Object.keys(updatedVoterEntry).length > 0 ? updatedVoterEntry : null
-      });
     }
 
     saveLocalSandbox();
   },
 
-  // Calificación del Jurado por Dispositivo (jurorId) - guardado en v2_sandbox
+  // Calificación del Jurado por Dispositivo (jurorId) - guardado solo en sandbox local V2
   submitJurorScores: async (
     eventId: string,
     jurorId: string,
@@ -554,14 +536,18 @@ export const EventService = {
     };
 
     saveLocalSandbox();
-    await safeFirebaseUpdate(`participants/${participantId}/reservations/${eventId}`, nextRes);
   },
 
-  // Otorgar puntos automáticos de recomendación / referido (+10 pts) en v2_sandbox
+  // Otorgar puntos automáticos de recomendación / referido (+10 pts) en sandbox local V2
   awardReferralBonus: async (referrerEmail: string) => {
     if (!referrerEmail || !referrerEmail.includes('@')) return;
-    const snap = await get(ref(db, 'participants'));
-    const v1Parts = snap.val() || {};
+    let v1Parts: Record<string, any> = {};
+    try {
+      const snap = await get(ref(db, 'participants'));
+      v1Parts = snap.val() || {};
+    } catch {
+      v1Parts = {};
+    }
     const emailClean = referrerEmail.trim().toLowerCase();
 
     const allIds = new Set([...Object.keys(v1Parts), ...Object.keys(localSandbox.participants || {})]);
@@ -575,7 +561,6 @@ export const EventService = {
           micclubPts: nextPts
         };
         saveLocalSandbox();
-        await safeFirebaseUpdate(`participants/${rId}`, { micclubPts: nextPts });
         break;
       }
     }
@@ -584,14 +569,12 @@ export const EventService = {
   // Escuchar Módulos del Programa
   onProgramModulesChange: (eventId: string, callback: (mods: ProgramModulesConfig) => void) => {
     let v1Mods: any = null;
-    let v2Mods: any = null;
 
     const emit = () => {
       const localMods = localSandbox.programModules?.[eventId];
       callback({
         ...DEFAULT_PROGRAM_MODULES,
         ...(v1Mods || {}),
-        ...(v2Mods || {}),
         ...(localMods || {})
       });
     };
@@ -599,18 +582,12 @@ export const EventService = {
     const unsubV1 = onValue(ref(db, `settings/events/${eventId}/programModules`), (snap) => {
       v1Mods = snap.val();
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, `v2_sandbox/programModules/${eventId}`), (snap) => {
-      v2Mods = snap.val();
-      emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
@@ -619,19 +596,15 @@ export const EventService = {
     if (!localSandbox.programModules) localSandbox.programModules = {};
     localSandbox.programModules[eventId] = mods;
     saveLocalSandbox();
-    await safeFirebaseSet(`programModules/${eventId}`, mods);
   },
 
   // Escuchar Sponsors
   onSponsorsChange: (callback: (sponsors: SponsorItem[]) => void) => {
     let v1Sponsors: SponsorItem[] = [];
-    let v2Sponsors: SponsorItem[] | null = null;
 
     const emit = () => {
       if (localSandbox.sponsors) {
         callback(localSandbox.sponsors);
-      } else if (v2Sponsors) {
-        callback(v2Sponsors);
       } else {
         callback(v1Sponsors);
       }
@@ -651,18 +624,12 @@ export const EventService = {
       }
       v1Sponsors = list;
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, 'v2_sandbox/sponsors'), (snap) => {
-      v2Sponsors = snap.val() || null;
-      emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
@@ -670,18 +637,16 @@ export const EventService = {
   saveSponsorsList: async (sponsors: SponsorItem[]) => {
     localSandbox.sponsors = sponsors;
     saveLocalSandbox();
-    await safeFirebaseSet('sponsors', sponsors);
   },
 
   // Escuchar Karaoke Libre
   onFreeKaraokeChange: (eventId: string, callback: (list: Record<string, FreeKaraokeItem>) => void) => {
     let v1Free: Record<string, FreeKaraokeItem> = {};
-    let v2Free: Record<string, FreeKaraokeItem> = {};
 
     const emit = () => {
       const deleted = localSandbox.deletedFreeKaraoke?.[eventId] || {};
       const localItems = localSandbox.freeKaraoke?.[eventId] || {};
-      const combined = { ...v1Free, ...v2Free, ...localItems };
+      const combined = { ...v1Free, ...localItems };
       const finalResult: Record<string, FreeKaraokeItem> = {};
       Object.entries(combined).forEach(([id, item]) => {
         if (!deleted[id] && item && item.name) {
@@ -693,7 +658,7 @@ export const EventService = {
 
     const unsubV1 = onValue(ref(db, 'freeKaraoke'), (snap) => {
       const data = snap.val() || {};
-      const evData = data[eventId] || data['event1'] || data;
+      const evData = data[eventId] || (eventId === 'event1' ? (data['event1'] || data) : {});
       const result: Record<string, FreeKaraokeItem> = {};
 
       if (evData && typeof evData === 'object') {
@@ -713,18 +678,12 @@ export const EventService = {
       }
       v1Free = result;
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, `v2_sandbox/freeKaraoke/${eventId}`), (snap) => {
-      v2Free = snap.val() || {};
-      emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
@@ -734,7 +693,6 @@ export const EventService = {
     if (!localSandbox.freeKaraoke[eventId]) localSandbox.freeKaraoke[eventId] = {};
     localSandbox.freeKaraoke[eventId][item.id] = item;
     saveLocalSandbox();
-    await safeFirebaseSet(`freeKaraoke/${eventId}/${item.id}`, item);
   },
 
   deleteFreeKaraoke: async (eventId: string, id: string) => {
@@ -744,16 +702,14 @@ export const EventService = {
       delete localSandbox.freeKaraoke[eventId][id];
     }
     saveLocalSandbox();
-    await safeFirebaseSet(`freeKaraoke/${eventId}/${id}`, null);
   },
 
   // Escuchar Artistas Invitados
   onGuestsChange: (eventId: string, callback: (guests: Record<string, GuestArtist>) => void) => {
     let v1Guests: Record<string, GuestArtist> = {};
-    let v2Guests: GuestArtist[] | null = null;
 
     const emit = () => {
-      const activeList = localSandbox.guests || v2Guests;
+      const activeList = localSandbox.guests;
       if (activeList) {
         const res: Record<string, GuestArtist> = {};
         activeList.forEach((g, idx) => {
@@ -786,18 +742,12 @@ export const EventService = {
       }
       v1Guests = result;
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, 'v2_sandbox/guests'), (snap) => {
-      v2Guests = snap.val() || null;
-      emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
@@ -805,17 +755,15 @@ export const EventService = {
   saveGuestsList: async (guests: GuestArtist[]) => {
     localSandbox.guests = guests;
     saveLocalSandbox();
-    await safeFirebaseSet('guests', guests);
   },
 
   // Escuchar Votaciones Especiales
   onSpecialVotesChange: (eventId: string, callback: (votes: Record<string, SpecialVoteDefinition>) => void) => {
     let v1Special: Record<string, SpecialVoteDefinition> = {};
-    let v2Special: Record<string, SpecialVoteDefinition> = {};
 
     const emit = () => {
       const localSpecial = localSandbox.specialVotes?.[eventId] || {};
-      callback({ ...v1Special, ...v2Special, ...localSpecial });
+      callback({ ...v1Special, ...localSpecial });
     };
 
     const unsubV1 = onValue(ref(db, `settings/events/${eventId}/extraVote`), (snap) => {
@@ -829,7 +777,7 @@ export const EventService = {
           isOpen: true,
           categories: (extra.categories || []).map((c: any) => ({
             id: c.id,
-            label: `${c.emoji || '✨'} ${c.name || c.label}`,
+            label: `${c.emoji ? c.emoji + ' ' : ''}${c.name || c.label}`,
             allowContestants: true,
             allowFreeKaraoke: true
           })),
@@ -838,18 +786,12 @@ export const EventService = {
       }
       v1Special = result;
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, `v2_sandbox/specialVotes/${eventId}`), (snap) => {
-      v2Special = snap.val() || {};
-      emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
@@ -860,10 +802,9 @@ export const EventService = {
     }
     localSandbox.specialVotes[voteDef.eventId][voteDef.id] = voteDef;
     saveLocalSandbox();
-    await safeFirebaseSet(`specialVotes/${voteDef.eventId}/${voteDef.id}`, voteDef);
   },
 
-  // Enviar Voto Especial de un dispositivo (voterId) en v2_sandbox
+  // Enviar Voto Especial de un dispositivo (voterId) en sandbox local V2
   castSpecialVote: async (eventId: string, voterId: string, selections: Record<string, string>) => {
     const payload = {
       ...selections,
@@ -874,89 +815,85 @@ export const EventService = {
     }
     localSandbox.specialVotesCast[eventId][voterId] = payload;
     saveLocalSandbox();
-    await safeFirebaseSet(`specialVotesCast/${eventId}/${voterId}`, payload);
   },
 
-  // Escuchar Votos Especiales emitidos para conteo de resultados
+  // Escuchar Votos Especiales emitidos para conteo de resultados (ambos nodos V1 + sandbox local)
   onSpecialVotesCastChange: (eventId: string, callback: (votes: Record<string, any>) => void) => {
-    let v1Votes: Record<string, any> = {};
-    let v2Votes: Record<string, any> = {};
+    let v1SettingsVotes: Record<string, any> = {};
+    let v1RootVotes: Record<string, any> = {};
 
     const emit = () => {
       const localVotes = localSandbox.specialVotesCast?.[eventId] || {};
-      callback({ ...v1Votes, ...v2Votes, ...localVotes });
+      callback({ ...v1RootVotes, ...v1SettingsVotes, ...localVotes });
     };
 
-    const unsubV1 = onValue(ref(db, `settings/primaveraVotes/${eventId}`), (snap) => {
-      const val = snap.val() || {};
-      if (Object.keys(val).length > 0) {
-        v1Votes = val;
-        emit();
-      } else {
-        get(ref(db, `primaveraVotes/${eventId}`)).then(rootSnap => {
-          v1Votes = rootSnap.val() || {};
-          emit();
-        }).catch(() => emit());
-      }
-    });
+    const unsubV1Settings = onValue(ref(db, `settings/primaveraVotes/${eventId}`), (snap) => {
+      v1SettingsVotes = snap.val() || {};
+      emit();
+    }, () => emit());
 
-    const unsubV2 = onValue(ref(db, `v2_sandbox/specialVotesCast/${eventId}`), (snap) => {
-      v2Votes = snap.val() || {};
+    const unsubV1Root = onValue(ref(db, `primaveraVotes/${eventId}`), (snap) => {
+      v1RootVotes = snap.val() || {};
       emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
-      unsubV1();
-      unsubV2();
+      unsubV1Settings();
+      unsubV1Root();
       unsubLocal();
     };
   },
 
+  // Escuchar TODAS las votaciones especiales de V1 (`settings/primaveraVotes` Y `primaveraVotes`) + sandbox local V2
   onAllSpecialVotesChange: (callback: (allVotes: Record<string, any>) => void) => {
-    let v1All: Record<string, any> = {};
-    let v2All: Record<string, any> = {};
+    let v1SettingsAll: Record<string, any> = {};
+    let v1RootAll: Record<string, any> = {};
 
     const emit = () => {
-      const merged: Record<string, any> = { ...v1All };
-      Object.entries(v2All).forEach(([evId, votes]) => {
-        merged[evId] = { ...(merged[evId] || {}), ...(votes as any) };
-      });
-      Object.entries(localSandbox.specialVotesCast || {}).forEach(([evId, votes]) => {
-        merged[evId] = { ...(merged[evId] || {}), ...(votes as any) };
-      });
+      const merged: Record<string, any> = {};
+      const mergeSource = (source: Record<string, any>) => {
+        Object.entries(source || {}).forEach(([evId, votes]) => {
+          if (votes && typeof votes === 'object') {
+            merged[evId] = { ...(merged[evId] || {}), ...votes };
+          }
+        });
+      };
+
+      mergeSource(v1RootAll);
+      mergeSource(v1SettingsAll);
+      mergeSource(localSandbox.specialVotesCast || {});
+
       callback(merged);
     };
 
-    const unsubV1 = onValue(ref(db, 'settings/primaveraVotes'), (snap) => {
-      v1All = snap.val() || {};
+    const unsubV1Settings = onValue(ref(db, 'settings/primaveraVotes'), (snap) => {
+      v1SettingsAll = snap.val() || {};
       emit();
-    });
+    }, () => emit());
 
-    const unsubV2 = onValue(ref(db, 'v2_sandbox/specialVotesCast'), (snap) => {
-      v2All = snap.val() || {};
+    const unsubV1Root = onValue(ref(db, 'primaveraVotes'), (snap) => {
+      v1RootAll = snap.val() || {};
       emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
-      unsubV1();
-      unsubV2();
+      unsubV1Settings();
+      unsubV1Root();
       unsubLocal();
     };
   },
 
-  // Escuchar Historial (Lee `history` de V1 + superpone `v2_sandbox/history`)
+  // Escuchar Historial (Lee `history` de V1 + superpone sandbox local V2)
   onHistoryChange: (callback: (history: Record<string, HistoryItem>) => void) => {
     let v1History: Record<string, HistoryItem> = {};
-    let v2History: Record<string, HistoryItem> = {};
 
     const emit = () => {
       callback({
         ...v1History,
-        ...v2History,
         ...(localSandbox.history || {})
       });
     };
@@ -964,24 +901,18 @@ export const EventService = {
     const unsubV1 = onValue(ref(db, 'history'), (snap) => {
       v1History = snap.val() || {};
       emit();
-    });
-
-    const unsubV2 = onValue(ref(db, 'v2_sandbox/history'), (snap) => {
-      v2History = snap.val() || {};
-      emit();
     }, () => emit());
 
     const unsubLocal = subscribeSandbox(emit);
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
 
   archiveEventSnapshot: async (
-    eventId: string,
+    _eventId: string,
     eventInfo: any,
     participantsSnapshot: Record<string, any>,
     specialVotesSnapshot?: Record<string, any>
@@ -1007,7 +938,7 @@ export const EventService = {
 
     localSandbox.history[String(timestamp)] = historyItem;
 
-    // Sumar puntos al ranking general en el sandbox de V2
+    // Sumar puntos al ranking general en el sandbox local de V2
     Object.entries(participantsSnapshot).forEach(([id, p]: [string, any]) => {
       const addedPts = p.eventMicclubPts || p.totalScore || 0;
       const currentPts = p.micclubPts || 0;
@@ -1018,30 +949,23 @@ export const EventService = {
     });
 
     saveLocalSandbox();
-    await safeFirebaseSet(`history/${timestamp}`, historyItem);
   },
 
   // Emisión en Pantalla Bar
   onBarDisplayChange: (eventId: string, callback: (state: BarDisplayState) => void) => {
     let v1Bar: BarDisplayState | null = null;
-    let v2Bar: BarDisplayState | null = null;
 
     const emit = () => {
       const localBar = localSandbox.barDisplay?.[eventId];
       callback(
         localBar ||
-        v2Bar ||
-        v1Bar || { currentMode: 'standby', activeEventId: eventId, updatedAt: Date.now() }
+        v1Bar ||
+        { currentMode: 'standby', activeEventId: eventId, updatedAt: Date.now() }
       );
     };
 
     const unsubV1 = onValue(ref(db, `settings/barDisplay/${eventId}`), (snap) => {
       v1Bar = snap.val();
-      emit();
-    });
-
-    const unsubV2 = onValue(ref(db, `v2_sandbox/barDisplay/${eventId}`), (snap) => {
-      v2Bar = snap.val();
       emit();
     }, () => emit());
 
@@ -1049,7 +973,6 @@ export const EventService = {
 
     return () => {
       unsubV1();
-      unsubV2();
       unsubLocal();
     };
   },
@@ -1069,18 +992,23 @@ export const EventService = {
     if (!localSandbox.barDisplay) localSandbox.barDisplay = {};
     localSandbox.barDisplay[eventId] = nextState;
     saveLocalSandbox();
-    await safeFirebaseSet(`barDisplay/${eventId}`, nextState);
   },
 
   // ==========================================
-  // SIMULACIÓN & PRUEBAS (DEMO MODE AISLADO EN V2 SANDBOX)
+  // SIMULACIÓN & PRUEBAS (DEMO MODE AISLADO EN SANDBOX LOCAL V2)
   // ==========================================
   seedSimulationVotes: async (eventId: string) => {
-    const snap = await get(ref(db, 'participants'));
-    const parts = snap.val() || {};
-    const partIds = Object.keys(parts);
+    let v1Parts: Record<string, any> = {};
+    try {
+      const snap = await get(ref(db, 'participants'));
+      v1Parts = snap.val() || {};
+    } catch {
+      v1Parts = {};
+    }
+    const partIds = Array.from(new Set([...Object.keys(v1Parts), ...Object.keys(localSandbox.participants || {})]));
     if (partIds.length === 0) return;
 
+    const isEvent1 = eventId === 'event1';
     for (const id of partIds) {
       const randomSongVotes = Math.floor(Math.random() * 8);
       const randomPerfVotes = Math.floor(Math.random() * 8);
@@ -1089,8 +1017,7 @@ export const EventService = {
 
       localSandbox.participants[id] = {
         ...existingOverlay,
-        voteSong: randomSongVotes,
-        votePerf: randomPerfVotes,
+        ...(isEvent1 ? { voteSong: randomSongVotes, votePerf: randomPerfVotes } : {}),
         reservations: {
           ...(existingOverlay.reservations || {}),
           [eventId]: {
@@ -1105,16 +1032,23 @@ export const EventService = {
   },
 
   clearSimulationVotes: async (eventId: string) => {
-    const snap = await get(ref(db, 'participants'));
-    const parts = snap.val() || {};
-    for (const id of Object.keys(parts)) {
+    let v1Parts: Record<string, any> = {};
+    try {
+      const snap = await get(ref(db, 'participants'));
+      v1Parts = snap.val() || {};
+    } catch {
+      v1Parts = {};
+    }
+    const partIds = Array.from(new Set([...Object.keys(v1Parts), ...Object.keys(localSandbox.participants || {})]));
+    const isEvent1 = eventId === 'event1';
+
+    for (const id of partIds) {
       const existingOverlay = localSandbox.participants[id] || {};
       const existingRes = existingOverlay.reservations?.[eventId] || {};
 
       localSandbox.participants[id] = {
         ...existingOverlay,
-        voteSong: 0,
-        votePerf: 0,
+        ...(isEvent1 ? { voteSong: 0, votePerf: 0 } : {}),
         reservations: {
           ...(existingOverlay.reservations || {}),
           [eventId]: {

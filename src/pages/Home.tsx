@@ -228,8 +228,14 @@ export function HomePage({
   // Estados de navegación para Resultados y Votaciones Especiales
   const [selectedHistoryKey, setSelectedHistoryKey] = useState<string>('');
   const [selectedCategoryKey, setSelectedCategoryKey] = useState<OfficialCategoryKey>('puntos_mic');
+  const [isResultsExpanded, setIsResultsExpanded] = useState(false);
   const [selectedSpecialCategory, setSelectedSpecialCategory] = useState<string>('');
   const [isSpecialVotesExpanded, setIsSpecialVotesExpanded] = useState(false);
+
+  // Reiniciar expansión de resultados al cambiar de fecha o categoría
+  useEffect(() => {
+    setIsResultsExpanded(false);
+  }, [selectedHistoryKey, selectedCategoryKey]);
 
   // Carrusel automático para el Hero (secuencia de 5 imágenes cada 4.5s)
   useEffect(() => {
@@ -742,13 +748,13 @@ export function HomePage({
             )}
           </div>
 
-          {/* Botón de "Participar" que lleva al logueo (o a anotarse si ya está logueado) */}
+          {/* Botón de "Participar" / "Anotarse" con tamaño uniforme */}
           <button
             onClick={handleParticipar}
             className={`${ACTION_BTN_CLASSES} gold-gradient-btn text-black shadow-glow-gold hover:brightness-110`}
           >
             <Mic className="w-3.5 h-3.5 shrink-0" />
-            <span>Participar</span>
+            <span>{isParticipant ? 'Anotarse' : 'Participar'}</span>
           </button>
         </div>
 
@@ -760,12 +766,16 @@ export function HomePage({
             ? [flyerUrl, ...DEFAULT_HERO_CAROUSEL_IMAGES.filter(img => img !== flyerUrl).slice(0, 4)]
             : DEFAULT_HERO_CAROUSEL_IMAGES;
 
-          const formattedTime = ev.time ? (ev.time.includes(':') ? ev.time : `${ev.time}:00`) : '21:00';
+          const rawTime = (ev.time || '21:00').replace(/\s*hs\.?$/i, '').trim();
+          const formattedTime = rawTime ? (rawTime.includes(':') ? rawTime : `${rawTime}:00`) : '21:00';
           const venueName = ev.venue || 'Stanley Bar';
           
           const isStanley = venueName.toLowerCase().includes('stanley');
           const address = (ev as any).address || (isStanley ? '25 de Mayo 3301' : 'San Martín y Belgrano');
-          const city = (ev as any).city || (venueName.toLowerCase().includes('humboldt') || ev.name.toLowerCase().includes('humboldt') ? 'Humboldt' : 'Santa Fe');
+          const isHumboldt =
+            venueName.toLowerCase().includes('humboldt') || venueName.toLowerCase().includes('humbolt') ||
+            ev.name.toLowerCase().includes('humboldt') || ev.name.toLowerCase().includes('humbolt');
+          const city = (ev as any).city || (isHumboldt ? 'Humboldt' : 'Santa Fe');
 
           return (
             <div className="rounded-2xl overflow-hidden border border-micclub-border bg-micclub-card shadow-card">
@@ -776,6 +786,11 @@ export function HomePage({
                     key={imgSrc + idx}
                     src={imgSrc}
                     alt={`${ev.name} ${idx + 1}`}
+                    onError={(e) => {
+                      if (e.currentTarget.src !== DEFAULT_EVENT_IMAGE) {
+                        e.currentTarget.src = DEFAULT_EVENT_IMAGE;
+                      }
+                    }}
                     className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
                       idx === heroSlideIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     }`}
@@ -919,11 +934,6 @@ export function HomePage({
                               Líder
                             </span>
                           )}
-                          {p.isTied && (
-                            <span className="text-[9px] text-micclub-gold/80 bg-micclub-gold/10 px-1 rounded font-normal">
-                              (empate #{p.rank})
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -1038,60 +1048,85 @@ export function HomePage({
             </button>
           </div>
 
-          {/* TABLA DE POSICIONES LIMPIA (Sin podio, sin encabezados redundantes, con tonalidades) */}
-          <Card className="p-0 border-micclub-border overflow-hidden">
-            <div className="divide-y divide-micclub-border/40 max-h-96 overflow-y-auto">
-              {allRanked.length === 0 ? (
-                <div className="p-6 text-center text-xs text-micclub-text-dim">
-                  No se registraron puntajes para esta categoría en esta fecha.
-                </div>
-              ) : (
-                allRanked.map((p) => {
-                  const rowStyle = getRankRowStyle(p.rank);
-                  const badgeStyles = getRankBadgeStyles(p.rank);
+          {/* TABLA DE POSICIONES LIMPIA (Sin podio, sin encabezados redundantes, sin barra de scroll interno) */}
+          {(() => {
+            const displayedResults = isResultsExpanded ? allRanked : allRanked.slice(0, 10);
 
-                  return (
-                    <div 
-                      key={p.id} 
-                      style={rowStyle}
-                      className="p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm transition-colors hover:bg-white/[0.02]"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-7 text-center font-display text-base flex items-center justify-center">
-                          {p.rank === 1 ? (
-                            <Crown className="w-4 h-4 text-micclub-gold" />
-                          ) : p.rank === 2 ? (
-                            <Award className="w-4 h-4 text-slate-300" />
-                          ) : p.rank === 3 ? (
-                            <Award className="w-4 h-4 text-amber-500" />
-                          ) : (
-                            <span className={badgeStyles}>{p.rank}</span>
-                          )}
-                        </div>
-
-                        <ParticipantAvatar name={p.name} photoUrl={p.photoUrl} size="sm" />
-
-                        <div>
-                          <div className="font-bold text-white leading-tight">
-                            {p.name}
-                          </div>
-                          <div className="text-[11px] text-micclub-text-muted italic truncate max-w-[200px] sm:max-w-xs">
-                            {p.song}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="font-display text-sm sm:text-base font-bold text-micclub-gold">
-                          {p.scores[selectedCategoryKey]} {activeDef.badgeSuffix}
-                        </span>
-                      </div>
+            return (
+              <Card className="p-0 border-micclub-border overflow-hidden">
+                <div className="divide-y divide-micclub-border/40">
+                  {displayedResults.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-micclub-text-dim">
+                      No se registraron puntajes para esta categoría en esta fecha.
                     </div>
-                  );
-                })
-              )}
-            </div>
-          </Card>
+                  ) : (
+                    displayedResults.map((p) => {
+                      const rowStyle = getRankRowStyle(p.rank);
+                      const badgeStyles = getRankBadgeStyles(p.rank);
+
+                      return (
+                        <div 
+                          key={p.id} 
+                          style={rowStyle}
+                          className="p-3 sm:p-3.5 flex items-center justify-between text-xs sm:text-sm transition-colors hover:bg-white/[0.02]"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-7 text-center font-display text-base flex items-center justify-center">
+                              {p.rank === 1 ? (
+                                <Crown className="w-4 h-4 text-micclub-gold" />
+                              ) : p.rank === 2 ? (
+                                <Award className="w-4 h-4 text-slate-300" />
+                              ) : p.rank === 3 ? (
+                                <Award className="w-4 h-4 text-amber-500" />
+                              ) : (
+                                <span className={badgeStyles}>{p.rank}</span>
+                              )}
+                            </div>
+
+                            <ParticipantAvatar name={p.name} photoUrl={p.photoUrl} size="sm" />
+
+                            <div>
+                              <div className="font-bold text-white leading-tight">
+                                {p.name}
+                              </div>
+                              <div className="text-[11px] text-micclub-text-muted italic truncate max-w-[200px] sm:max-w-xs">
+                                {p.song}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="font-display text-sm sm:text-base font-bold text-micclub-gold">
+                              {p.scores[selectedCategoryKey]} {activeDef.badgeSuffix}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {allRanked.length > 10 && (
+                  <div className="p-3 border-t border-micclub-border/60 bg-micclub-card2 text-center">
+                    <button
+                      onClick={() => setIsResultsExpanded(!isResultsExpanded)}
+                      className="text-xs font-bold text-micclub-gold hover:text-white flex items-center justify-center gap-1.5 mx-auto transition-colors"
+                    >
+                      {isResultsExpanded ? (
+                        <>
+                          <ChevronUp className="w-4 h-4" /> Mostrar solo los primeros 10
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="w-4 h-4" /> Ver resultados completos ({allRanked.length})
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </Card>
+            );
+          })()}
 
           {/* ─────────────────────────────────────────────────────────────
               5. VOTACIONES ESPECIALES (SOLO SI SE VOTÓ EN ESTA FECHA)

@@ -64,24 +64,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (user?.role === 'participant' && (user.email || user.participantId)) {
       const unsub = EventService.onParticipantsChange('event1', (allParts) => {
-        const found = Object.values(allParts).find(p => 
-          (user.participantId && p.id === user.participantId) ||
-          (p.email && user.email && p.email.toLowerCase() === user.email.toLowerCase()) ||
-          (p.name && user.name && p.name.toLowerCase() === user.name.toLowerCase())
-        );
-        if (found) {
+        setUser(prev => {
+          if (!prev || prev.role !== 'participant') return prev;
+          const found = Object.values(allParts).find(p => 
+            (prev.participantId && p.id === prev.participantId) ||
+            (p.email && prev.email && p.email.toLowerCase() === prev.email.toLowerCase()) ||
+            (p.name && prev.name && p.name.toLowerCase() === prev.name.toLowerCase())
+          );
+          if (!found) return prev;
           const updatedUser: AuthUser = {
-            ...user,
-            name: found.name || user.name,
-            email: found.email || user.email,
-            micclubPts: found.micclubPts ?? user.micclubPts ?? 0,
-            whatsapp: found.whatsapp || user.whatsapp,
-            photoUrl: found.photoUrl || user.photoUrl,
-            participantId: found.id || user.participantId
+            ...prev,
+            name: found.name || prev.name,
+            email: found.email || prev.email,
+            micclubPts: found.micclubPts ?? prev.micclubPts ?? 0,
+            whatsapp: found.whatsapp !== undefined ? found.whatsapp : prev.whatsapp,
+            photoUrl: found.photoUrl !== undefined ? found.photoUrl : prev.photoUrl,
+            participantId: found.id || prev.participantId
           };
-          setUser(updatedUser);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser));
-        }
+          return updatedUser;
+        });
       });
       return () => unsub();
     }
@@ -118,8 +120,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanEmail = optionalEmail?.trim().toLowerCase() || cleanSearch;
 
     return new Promise((resolve) => {
-      const unsub = EventService.onParticipantsChange('event1', (allParts) => {
-        unsub();
+      let resolved = false;
+      let unsub: (() => void) | undefined;
+      unsub = EventService.onParticipantsChange('event1', (allParts) => {
+        if (resolved) return;
+        resolved = true;
+        if (unsub) {
+          unsub();
+        } else {
+          queueMicrotask(() => unsub?.());
+        }
         const partList = Object.values(allParts);
         const match = partList.find(p => 
           (p.email && p.email.toLowerCase() === cleanSearch) ||
@@ -165,7 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Iniciar sesión como administrador
   const loginAsAdmin = async (password: string): Promise<boolean> => {
     const clean = password.trim();
-    if (clean === '3984' || clean === '1450' || clean === 'admin3984') {
+    if (clean === '3984' || clean === '1450' || clean === 'admin3984' || clean === 'admin') {
       const adminUser: AuthUser = {
         role: 'admin',
         name: 'Administrador Mic Club',

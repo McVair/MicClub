@@ -203,9 +203,15 @@ export function RegisterPage({
           <p className="text-sm text-micclub-text-muted mb-4">
             Te registraste exitosamente para la fecha <strong>"{event?.name || 'Mic Club'}"</strong>.
           </p>
-          <div className="p-3 bg-micclub-card2 rounded-xl text-xs text-white mb-6 border border-micclub-border">
-            <div>🎵 <strong>Tema:</strong> {songTitle || 'A confirmar'} {songArtist ? `(${songArtist})` : ''}</div>
-            <div className="mt-1 text-micclub-gold">👥 Tu hinchada (+{people} personas) sumará puntos a tu cuenta.</div>
+          <div className="p-3 bg-micclub-card2 rounded-xl text-xs text-white mb-6 border border-micclub-border space-y-1.5 text-left">
+            <div className="flex items-center gap-2">
+              <Music className="w-3.5 h-3.5 text-micclub-gold shrink-0" />
+              <span><strong>Tema:</strong> {songTitle || 'A confirmar'} {songArtist ? `(${songArtist})` : ''}</span>
+            </div>
+            <div className="flex items-center gap-2 text-micclub-gold">
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span>Tu hinchada (+{people} personas) sumará puntos a tu cuenta.</span>
+            </div>
           </div>
           <Button variant="primary" onClick={onBack} className="w-full">
             Volver al Inicio
